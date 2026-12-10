@@ -1,0 +1,14 @@
+# Optional isolated Qdrant for an existing Windows MySQL installation.
+# Run from project root: docker compose -f deploy/compose.ai-vector.yml up -d
+# Does not create or overwrite MySQL databases or volumes.
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.15.5
+    ports:
+      - "127.0.0.1:6333:6333"
+    volumes:
+      - bluethink-qdrant-data:/qdrant/storage
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+volumes:
+  bluethink-qdrant-data:

@@ -1,0 +1,72 @@
+# Docker Desktop deployment over existing Windows-host services.
+# - DOES NOT define or recreate existing MySQL, Qdrant or ClamAV containers.
+# - Starts private Kafka/Redis for the Dockerized backend; these do not bind host ports.
+# - Access the portal through https://localhost:8443 through the HTTPS overlay.
+# Compose from project root:
+# docker compose --env-file deploy/.env -f deploy/compose.yml -f deploy/compose.existing-windows.yml up -d --build --wait
+name: bluethink-portal-app
+services:
+  backend:
+    environment:
+      DB_URL: ${DB_URL:?Set a reviewed, existing JDBC DB_URL in deploy/.env}
+      DB_USERNAME: ${DB_USERNAME:?Set DB_USERNAME in deploy/.env}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in deploy/.env}
+      JWT_SECRET: ${JWT_SECRET:?Set a strong JWT_SECRET in deploy/.env}
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      BLUETHINK_CHAT_REDIS_ENABLED: "true"
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD in deploy/.env}
+      REDIS_SSL_ENABLED: "false"
+      CHAT_ANTIVIRUS_REQUIRED: "true"
+      CHAT_ANTIVIRUS_HOST: ${CHAT_ANTIVIRUS_HOST:-host.docker.internal}
+      CHAT_ANTIVIRUS_PORT: ${CHAT_ANTIVIRUS_PORT:-3310}
+      QDRANT_URL: ${QDRANT_URL:-http://host.docker.internal:6333}
+      PORTAL_FRONTEND_URL: ${PORTAL_FRONTEND_URL:?Set the HTTPS portal URL}
+    depends_on:
+      kafka:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD in deploy/.env}
+    command: [sh, -c, 'exec redis-server --appendonly yes --requirepass "$${REDIS_PASSWORD}"']
+    volumes:
+      - docker-redis-data:/data
+    healthcheck:
+      test: [CMD-SHELL, 'REDISCLI_AUTH="$${REDIS_PASSWORD}" redis-cli ping | grep -q PONG']
+      interval: 10s
+      timeout: 5s
+      retries: 15
+    security_opt: ["no-new-privileges:true"]
+  kafka:
+    image: apache/kafka:4.1.0
+    restart: unless-stopped
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+    volumes:
+      - docker-kafka-data:/var/lib/kafka/data
+    healthcheck:
+      test: [CMD-SHELL, '/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1']
+      interval: 20s
+      timeout: 10s
+      start_period: 45s
+      retries: 15
+    security_opt: ["no-new-privileges:true"]
+volumes:
+  docker-kafka-data:
+  docker-redis-data:

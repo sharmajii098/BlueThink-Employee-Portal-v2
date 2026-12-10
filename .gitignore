@@ -1,0 +1,62 @@
+﻿# Environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+*credentials*
+*secrets*
+*private-settings*
+
+# Java
+target/
+*.jar
+*.class
+*.war
+
+# Frontend
+node_modules/
+dist/
+build/
+coverage/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Private data
+uploads/
+backups/
+logs/
+PRIVATE-Recovery*/
+*.sql
+*.dump
+*.bak
+
+# Archives
+*.zip
+*.tar
+*.tar.gz
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Internal company documents and data
+*.pdf
+*.doc
+*.docx
+*.xls
+*.xlsx
+*.csv
+*.db
+*.sqlite
+*.sqlite3
+*.pfx
+*.dump
+*.backup
+PRIVATE-Recovery*/

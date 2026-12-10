@@ -1,0 +1,50 @@
+# Bring your own reviewed MySQL, Redis, Kafka, ClamAV and TLS ingress.
+# Start only after staging migrations, configuration review and successful verification.
+services:
+  backend:
+    build:
+      context: ..
+      dockerfile: deploy/backend.Dockerfile
+    env_file: .env
+    # Never silently fall back to application.properties (dev port/schema mutation).
+    # A separate explicitly opted-in, one-off bootstrap command may override these.
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      PORT: "8080"
+      TZ: ${BLUETHINK_BUSINESS_ZONE:-Asia/Kolkata}
+      JPA_DDL_AUTO: validate
+      HRMS_BOOTSTRAP_ADMIN_ENABLED: "false"
+      JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=70 -XX:+ExitOnOutOfMemoryError"
+    # Linux Docker Engine does not resolve host.docker.internal by default.
+    # Keep host gateway for explicitly configured host services (e.g. Qdrant/antivirus).
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    stop_grace_period: 45s
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "5"}
+    init: true
+    restart: unless-stopped
+    volumes:
+      - portal-data:/data
+    expose: ["8080"]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+  frontend:
+    build:
+      context: ..
+      dockerfile: deploy/frontend.Dockerfile
+    ports: ["127.0.0.1:8089:8080"]
+    depends_on:
+      backend:
+        condition: service_healthy
+    stop_grace_period: 45s
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "5"}
+    init: true
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+volumes:
+  portal-data:

@@ -1,0 +1,16 @@
+# Local acceptance only. Trust the Caddy CA before using GPS sign-in.
+services:
+  edge:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["127.0.0.1:8444:443"]
+    volumes:
+      - ./Caddyfile.local:/etc/caddy/Caddyfile:ro
+      - local-caddy-data:/data
+      - local-caddy-config:/config
+    depends_on:
+      frontend:
+        condition: service_healthy
+volumes:
+  local-caddy-data:
+  local-caddy-config:

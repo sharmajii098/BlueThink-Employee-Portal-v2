@@ -1,0 +1,19 @@
+# Java / Maven build output
+target/
+
+# Local secrets and environment configuration
+.jwt-secret
+.env
+.env.*
+!.env.example
+
+# Runtime uploads are intentionally retained in the working project.
+# Uncomment if uploads should never be tracked:
+# uploads/
+
+# IDE / OS files
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db

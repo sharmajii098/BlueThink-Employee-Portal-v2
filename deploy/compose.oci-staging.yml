@@ -1,0 +1,33 @@
+# OCI Compute staging only. Final overlay after compose.yml,
+# compose.infrastructure.yml, compose.https.yml.
+# Does not reuse any Windows/local Docker volume or original DB.
+# Source image tags are non-digest and must be pinned/scanned before production.
+name: bluethink-oci-staging
+services:
+  backend:
+    build:
+      args:
+        BLUETHINK_RELEASE_ID: ${BLUETHINK_RELEASE_ID:?Set audited release ZIP SHA-256}
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      JPA_DDL_AUTO: validate
+      HRMS_BOOTSTRAP_ADMIN_ENABLED: "false"
+      BLUETHINK_AI_EXTERNAL_DATA_APPROVED: "false"
+      BLUETHINK_AI_KNOWLEDGE_ENABLED: "false"
+    # The application is only reachable through the internal frontend network.
+    ports: []
+  frontend:
+    build:
+      args:
+        BLUETHINK_RELEASE_ID: ${BLUETHINK_RELEASE_ID:?Set audited release ZIP SHA-256}
+  mysql:
+    # No host-port mapping; data stored in a distinct Compose volume.
+    ports: []
+  redis:
+    ports: []
+  kafka:
+    ports: []
+  antivirus:
+    ports: []
+  qdrant:
+    ports: []

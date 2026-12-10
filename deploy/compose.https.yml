@@ -1,0 +1,19 @@
+# Optional public HTTPS edge. DNS must point PORTAL_DOMAIN to this server.
+services:
+  edge:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      PORTAL_DOMAIN: ${PORTAL_DOMAIN:?Set a real DNS name}
+      TLS_EMAIL: ${TLS_EMAIL:?Set certificate renewal email}
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      frontend:
+        condition: service_healthy
+volumes:
+  caddy-data:
+  caddy-config:
