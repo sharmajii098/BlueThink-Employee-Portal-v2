@@ -8,7 +8,7 @@ permissions:
 
 concurrency:
   group: bluethink-ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   backend:
@@ -41,6 +41,50 @@ jobs:
 
       - name: Backend regression and build
         run: mvn --batch-mode --no-transfer-progress clean verify
+
+      - name: Prepare verified backend artifact
+        shell: bash
+        working-directory: .
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/bluethink-backend"
+          python3 - <<'PY'
+          import pathlib
+          import shutil
+          import os
+          import zipfile
+
+          target = pathlib.Path("Bluethink-Portal-Backend/target")
+          candidates = []
+
+          for jar in target.glob("*.jar"):
+              with zipfile.ZipFile(jar) as z:
+                  if any(n.startswith("BOOT-INF/classes/") for n in z.namelist()):
+                      candidates.append(jar)
+
+          if len(candidates) != 1:
+              raise SystemExit("Expected exactly one executable Spring Boot JAR")
+
+          destination = pathlib.Path(os.environ["RUNNER_TEMP"]) / "bluethink-backend" / "portal.jar"
+          shutil.copyfile(candidates[0], destination)
+          print("Verified application JAR:", candidates[0])
+          PY
+          cd "$RUNNER_TEMP/bluethink-backend"
+          sha256sum portal.jar > portal.jar.sha256
+          cat portal.jar.sha256
+
+      - name: Upload verified backend artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: verified-backend
+          path: |
+            ${{ runner.temp }}/bluethink-backend/portal.jar
+            ${{ runner.temp }}/bluethink-backend/portal.jar.sha256
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0
+          overwrite: true
+
 
   frontend:
     name: React frontend verification
@@ -87,10 +131,45 @@ jobs:
         with:
           persist-credentials: false
 
+
+      - name: Download verified backend artifact
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: verified-backend
+          path: ${{ runner.temp }}/bluethink-backend
+
       - name: Build backend image
         id: backend_build
         run: |
-          docker build --pull --file "deploy/backend.Dockerfile" --tag bluethink-ci/backend:verification "."
+          set -euo pipefail
+          cd "$RUNNER_TEMP/bluethink-backend"
+          sha256sum --check portal.jar.sha256
+          cd "$GITHUB_WORKSPACE"
+          python3 - <<'PY'
+          import os
+          import pathlib
+
+          source = pathlib.Path("deploy/backend.Dockerfile").read_text()
+          marker = "FROM eclipse-temurin:21-jre-noble"
+          copy_line = "COPY --from=build /app/target/*.jar /app/portal.jar"
+
+          if source.count(marker) != 1 or source.count(copy_line) != 1:
+              raise SystemExit("Unexpected backend Dockerfile structure")
+
+          runtime = source[source.index(marker):]
+          runtime = runtime.replace(copy_line, "COPY portal.jar /app/portal.jar")
+
+          if "mvn " in runtime or "COPY --from=" in runtime:
+              raise SystemExit("Unexpected build-stage dependency")
+
+          context = pathlib.Path(os.environ["RUNNER_TEMP"]) / "bluethink-backend"
+          (context / "Dockerfile").write_text(runtime)
+          PY
+          docker build --pull --file "$RUNNER_TEMP/bluethink-backend/Dockerfile" --build-arg "BLUETHINK_RELEASE_ID=$GITHUB_SHA" --tag bluethink-ci/backend:verification "$RUNNER_TEMP/bluethink-backend"
+          expected=$(cut -d ' ' -f 1 "$RUNNER_TEMP/bluethink-backend/portal.jar.sha256")
+          actual=$(docker run --rm --network none --entrypoint sha256sum bluethink-ci/backend:verification /app/portal.jar | cut -d ' ' -f 1)
+          test "$expected" = "$actual"
+          echo "Packaged application JAR integrity: PASS"
 
       - name: Build frontend image
         id: frontend_build
