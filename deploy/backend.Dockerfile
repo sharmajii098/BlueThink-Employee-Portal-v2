@@ -3,10 +3,10 @@ WORKDIR /app
 COPY Bluethink-Portal-Backend/pom.xml .
 COPY Bluethink-Portal-Backend/src ./src
 RUN mvn -B verify
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:21-jre-noble
 ARG BLUETHINK_RELEASE_ID=unknown
 LABEL org.opencontainers.image.revision="${BLUETHINK_RELEASE_ID}"
-RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
 RUN groupadd --system portal && useradd --system --gid portal portal && mkdir -p /data && chown portal:portal /data
 WORKDIR /app
 COPY --from=build /app/target/*.jar /app/portal.jar

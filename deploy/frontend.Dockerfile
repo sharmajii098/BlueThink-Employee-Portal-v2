@@ -11,6 +11,9 @@ ENV VITE_API_BASE_URL=/api
 RUN npm test && npm run build
 
 FROM nginxinc/nginx-unprivileged:stable-alpine
+USER root
+RUN apk upgrade --no-cache
+USER 101
 ARG BLUETHINK_RELEASE_ID=unknown
 LABEL org.opencontainers.image.revision="${BLUETHINK_RELEASE_ID}"
 COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf

@@ -90,18 +90,24 @@ jobs:
       - name: Build backend image
         id: backend_build
         run: |
-          docker build --file "deploy/backend.Dockerfile" --tag bluethink-ci/backend:verification "."
+          docker build --pull --file "deploy/backend.Dockerfile" --tag bluethink-ci/backend:verification "."
 
       - name: Build frontend image
         id: frontend_build
         run: |
-          docker build --file "deploy/frontend.Dockerfile" --tag bluethink-ci/frontend:verification "."
+          docker build --pull --file "deploy/frontend.Dockerfile" --tag bluethink-ci/frontend:verification "."
 
       - name: Verify generated images
         run: |
           docker image inspect bluethink-ci/backend:verification --format '{{.Id}}'
           docker image inspect bluethink-ci/frontend:verification --format '{{.Id}}'
 
+
+
+      - name: Inspect runtime package versions
+        run: |
+          docker run --rm --entrypoint /bin/sh bluethink-ci/backend:verification -c 'cat /etc/os-release; id; java -version; dpkg-query -W libc6 libc-bin curl openssl'
+          docker run --rm --entrypoint /bin/sh bluethink-ci/frontend:verification -c 'cat /etc/alpine-release; id; nginx -v; apk info -v; test -s /usr/share/nginx/html/index.html; nginx -t'
 
       - name: Scan backend Docker image
         if: ${{ !cancelled() && steps.backend_build.outcome == 'success' }}
