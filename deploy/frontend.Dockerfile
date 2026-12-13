@@ -10,7 +10,7 @@ COPY Bluethink-Portal-Backend/src/main/java/ /workspace/Bluethink-Portal-Backend
 ENV VITE_API_BASE_URL=/api
 RUN npm test && npm run build
 
-FROM nginxinc/nginx-unprivileged:stable-alpine
+FROM nginx/nginx-unprivileged:1.30.9-alpine3.24@sha256:46616058d7d2fc49ef4c690a474cff668ad5a97e161e1e76b71d66a764c24330
 USER root
 RUN apk upgrade --no-cache
 USER 101
