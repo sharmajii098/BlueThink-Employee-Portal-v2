@@ -159,6 +159,8 @@ public class EmployeeProfile {
     private String panNumber;
 
     @Column(name = "password")
+    @com.fasterxml.jackson.annotation.JsonProperty(access = com.fasterxml.jackson.annotation.JsonProperty.Access.WRITE_ONLY)
+    @lombok.ToString.Exclude
     private String password;
 
     @Column(name = "email_sent")

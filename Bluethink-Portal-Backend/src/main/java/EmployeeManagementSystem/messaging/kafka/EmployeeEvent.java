@@ -44,10 +44,6 @@ public class EmployeeEvent {
 
     @Override
     public String toString() {
-        return "EmployeeEvent{" +
-                "employeeId=" + employeeId +
-                ", fullName='" + fullName + '\'' +
-                ", email='" + email + '\'' +
-                '}';
+        return "EmployeeEvent{payload=REDACTED}";
     }
 }

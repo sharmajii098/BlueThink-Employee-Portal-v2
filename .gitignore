@@ -1,4 +1,4 @@
-﻿# Environment
+# Environment
 .env
 .env.*
 !.env.example
@@ -60,3 +60,24 @@ Thumbs.db
 *.dump
 *.backup
 PRIVATE-Recovery*/
+
+# Approved database schema files
+!/Bluethink-Portal-Backend/database/migrations/manual/2026-10-19_policy_description_longtext.sql
+!/deploy/initdb/001_initial_schema.sql
+!/deploy/initdb/002_rc4_chat_tables.sql
+!/deploy/migrations/20261019_approved_payroll_policies.sql
+!/deploy/migrations/20261019_collaboration_payroll_letters.sql
+!/deploy/migrations/20261019_staff_requests_attendance.sql
+!/deploy/migrations/20261020_ai_action_previews.sql
+!/deploy/migrations/20261021_ai_action_commit_receipts.sql
+!/deploy/migrations/20261021_v26_ai_knowledge.sql
+!/deploy/migrations/20261021_v26_session_fingerprints.sql
+!/deploy/migrations/20261021_v26_standup_timesheet.sql
+!/deploy/migrations/20261022_login_location_index.sql
+!/deploy/migrations/20261023_v28_ai_timesheet_lookup_index.sql
+!/deploy/migrations/20261027_attendance_status_enum.sql
+!/deploy/migrations/20261208_ai_document_security.sql
+!/deploy/vector-migrations/20261208_mariadb_vectors.sql
+!/Bluethink-Portal-Backend/src/main/java/EmployeeManagementSystem/dto/EmployeeCredentialsDTO.java
+
+!/Bluethink-Portal-Backend/src/test/java/EmployeeManagementSystem/dto/EmployeeCredentialsSerializationTest.java

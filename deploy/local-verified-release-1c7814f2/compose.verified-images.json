@@ -1,0 +1,32 @@
+{
+    "services":  {
+                     "backend":  {
+                                     "image":  "bluethink-appsecurity/backend:2663cf61",
+                                     "pull_policy":  "never"
+                                 },
+                     "frontend":  {
+                                      "image":  "bluethink-assetfix/frontend:c6b87ffb",
+                                      "pull_policy":  "never"
+                                  },
+                     "mysql":  {
+                                   "image":  "bluethink-minimalfix/mysql:a8279eb9",
+                                   "pull_policy":  "never"
+                               },
+                     "vector":  {
+                                    "image":  "bluethink-infrafix/vector:21d37f9a",
+                                    "pull_policy":  "never"
+                                },
+                     "redis":  {
+                                   "image":  "bluethink-final/redis:91dcfb72",
+                                   "pull_policy":  "never"
+                               },
+                     "antivirus":  {
+                                       "image":  "bluethink-final/antivirus:91dcfb72",
+                                       "pull_policy":  "never"
+                                   },
+                     "edge":  {
+                                  "image":  "bluethink-final/edge:91dcfb72",
+                                  "pull_policy":  "never"
+                              }
+                 }
+}

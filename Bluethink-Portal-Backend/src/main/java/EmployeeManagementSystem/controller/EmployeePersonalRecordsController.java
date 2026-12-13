@@ -24,6 +24,9 @@ import java.util.*;
 @RestController
 @RequestMapping("/api/profile/me")
 public class EmployeePersonalRecordsController {
+    @org.springframework.beans.factory.annotation.Autowired
+    private EmployeeManagementSystem.service.ProfilePhotoSafety profilePhotoSafety;
+
 
     private final EmployeeProfileRepository profiles;
     private final EmployeeEducationRecordRepository educationRepo;
@@ -191,7 +194,8 @@ public class EmployeePersonalRecordsController {
         }
 
         try {
-            Files.copy(file.getInputStream(), target, StandardCopyOption.REPLACE_EXISTING);
+            var verifiedPhoto = profilePhotoSafety.validate(file);
+            Files.write(target, verifiedPhoto.bytes(), java.nio.file.StandardOpenOption.CREATE_NEW);
             deleteOldPhoto(profile.getPhoto(), stored);
             profile.setPhoto(stored);
             profiles.save(profile);

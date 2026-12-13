@@ -30,6 +30,9 @@ import java.util.*;
 @Service
 @RequiredArgsConstructor
 public class EmployeeProfileServiceImpl implements EmployeeProfileService {
+    @org.springframework.beans.factory.annotation.Autowired
+    private EmployeeManagementSystem.service.ProfilePhotoSafety profilePhotoSafety;
+
 
     private final SalaryRepository salaryRepository;
 
@@ -41,6 +44,9 @@ public class EmployeeProfileServiceImpl implements EmployeeProfileService {
 
     @Autowired
     private DepartmentService departmentService;
+
+    @Autowired
+    private org.springframework.security.crypto.password.PasswordEncoder profilePasswordEncoder;
 
     // ===== Basic CRUD Operations =====
 
@@ -55,7 +61,7 @@ public class EmployeeProfileServiceImpl implements EmployeeProfileService {
         }
 
         employeeProfile.setUserId(employeeProfile.getUserId().trim());
-        employeeProfile.setPassword(employeeProfile.getPassword().trim());
+        employeeProfile.setPassword(profilePasswordEncoder.encode(employeeProfile.getPassword()));
 
         if (employeeProfile.getCreatedAt() == null) {
             employeeProfile.setCreatedAt(LocalDateTime.now());
@@ -247,7 +253,7 @@ public class EmployeeProfileServiceImpl implements EmployeeProfileService {
         }
 
         employeeProfile.setUserId(employeeProfile.getUserId().trim());
-        employeeProfile.setPassword(employeeProfile.getPassword().trim());
+        employeeProfile.setPassword(profilePasswordEncoder.encode(employeeProfile.getPassword()));
         employeeProfile.setRegisteredAt(LocalDateTime.now());
         employeeProfile.setCreatedAt(LocalDateTime.now());
         employeeProfile.setUpdatedAt(LocalDateTime.now());
@@ -265,7 +271,10 @@ public class EmployeeProfileServiceImpl implements EmployeeProfileService {
     public void updateEmployeePassword(Long id, String newPassword) {
         EmployeeProfile existing = employeeProfileRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("EmployeeProfile not found with id: " + id));
-        existing.setPassword(newPassword);
+        if (newPassword == null || newPassword.isBlank()) {
+            throw new IllegalArgumentException("Password is required");
+        }
+        existing.setPassword(profilePasswordEncoder.encode(newPassword));
         existing.setUpdatedAt(LocalDateTime.now());
         employeeProfileRepository.save(existing);
     }
@@ -287,7 +296,7 @@ public class EmployeeProfileServiceImpl implements EmployeeProfileService {
 
         EmployeeCredentialsDTO credentials = new EmployeeCredentialsDTO();
         credentials.setUserId(savedProfile.getUserId());
-        credentials.setPassword(savedProfile.getPassword());
+        // Passwords must not be copied into response DTOs.
         credentials.setEmail(savedProfile.getEmail());
         credentials.setFullName(savedProfile.getFullName());
 
@@ -297,42 +306,21 @@ public class EmployeeProfileServiceImpl implements EmployeeProfileService {
     @Override
     public String uploadPhoto(MultipartFile photoFile, String userId) {
         try {
-            // Get employee by userId
             EmployeeProfile employee = getEmployeeProfileByUserId(userId);
 
-            // Define upload directory
-            String uploadDir = "C:/New folder/uploadFile/";
-            Path uploadPath = Paths.get(uploadDir);
+            var verifiedPhoto = profilePhotoSafety.validate(photoFile);
+            String filename = profilePhotoSafety.store(userId, verifiedPhoto);
 
-            // Create directory if it doesn't exist
-            if (!Files.exists(uploadPath)) {
-                Files.createDirectories(uploadPath);
-            }
-
-            // Generate unique filename
-            String originalFilename = photoFile.getOriginalFilename();
-            String fileExtension = "";
-            if (originalFilename != null && originalFilename.contains(".")) {
-                fileExtension = originalFilename.substring(originalFilename.lastIndexOf("."));
-            }
-            String fileName = userId + "_" + System.currentTimeMillis() + fileExtension;
-            Path filePath = uploadPath.resolve(fileName);
-
-            // Save file
-            Files.write(filePath, photoFile.getBytes());
-
-            // Update employee profile with photo path
-            employee.setPhoto(fileName);
+            employee.setPhoto(filename);
             employee.setUpdatedAt(LocalDateTime.now());
             employeeProfileRepository.save(employee);
 
-            // Return the photo path
-            return fileName;
-
-        } catch (IOException e) {
-            throw new RuntimeException("Failed to upload photo: " + e.getMessage());
-        } catch (Exception e) {
-            throw new RuntimeException("Error uploading photo: " + e.getMessage());
+            return filename;
+        } catch (java.io.IOException e) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.INTERNAL_SERVER_ERROR,
+                "Unable to save profile image."
+            );
         }
     }
 
@@ -391,23 +379,8 @@ public class EmployeeProfileServiceImpl implements EmployeeProfileService {
 
             // Upload photo if provided
             if (photoFile != null && !photoFile.isEmpty()) {
-                // Define upload directory
-                String uploadDir = "uploads/employee_photos/";
-                Path uploadPath = Paths.get(uploadDir);
-
-                if (!Files.exists(uploadPath)) {
-                    Files.createDirectories(uploadPath);
-                }
-
-                String originalFilename = photoFile.getOriginalFilename();
-                String fileExtension = "";
-                if (originalFilename != null && originalFilename.contains(".")) {
-                    fileExtension = originalFilename.substring(originalFilename.lastIndexOf("."));
-                }
-                String fileName = existing.getUserId() + "_" + System.currentTimeMillis() + fileExtension;
-                Path filePath = uploadPath.resolve(fileName);
-                Files.write(filePath, photoFile.getBytes());
-                photoPath = filePath.toString();
+                var verifiedPhoto = profilePhotoSafety.validate(photoFile);
+                photoPath = profilePhotoSafety.store(existing.getUserId(), verifiedPhoto);
                 existing.setPhoto(photoPath);
             }
 
@@ -418,6 +391,8 @@ public class EmployeeProfileServiceImpl implements EmployeeProfileService {
 
         } catch (IOException e) {
             throw new RuntimeException("Failed to update employee with photo: " + e.getMessage());
+        } catch (org.springframework.web.server.ResponseStatusException e) {
+            throw e;
         } catch (Exception e) {
             throw new RuntimeException("Error updating employee: " + e.getMessage());
         }

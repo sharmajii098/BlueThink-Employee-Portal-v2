@@ -18,7 +18,6 @@ import EmployeeManagementSystem.repository.*;
 import EmployeeManagementSystem.repository.LeaveBalanceRepository;
 import EmployeeManagementSystem.repository.LeaveTypeRepository;
 import EmployeeManagementSystem.service.DashboardService;
-import EmployeeManagementSystem.service.CredentialSmsService;
 import EmployeeManagementSystem.service.LeaveWorkflowRules;
 import EmployeeManagementSystem.service.WorkflowApprovalPolicy;
 import EmployeeManagementSystem.service.EmployeeReportService;
@@ -86,7 +85,6 @@ public class FrontendApiController {
     private final ObjectMapper objectMapper;
     private final PasswordEncoder passwordEncoder;
     private final JavaMailSender mailSender;
-    private final CredentialSmsService credentialSmsService;
     private final EmployeeManagementSystem.service.AccountInvitationService invitationService;
     private final EmployeeManagementSystem.service.NotificationSseService notificationSseService;
 
@@ -101,7 +99,7 @@ public class FrontendApiController {
                                  MonthlySalaryService monthlySalaryService, SalaryStructureService salaryStructureService,
                                  LeaveBalanceRepository leaveBalanceRepo, LeaveTypeRepository leaveTypeRepo,
                                  HolidayRepository holidayRepo, WfhRequestRepository wfhRepo, MentorshipAssignmentRepository mentorshipRepo, ObjectMapper objectMapper, PasswordEncoder passwordEncoder,
-                                 JavaMailSender mailSender, CredentialSmsService credentialSmsService, EmployeeManagementSystem.service.AccountInvitationService invitationService, EmployeeManagementSystem.service.NotificationSseService notificationSseService) {
+                                 JavaMailSender mailSender, EmployeeManagementSystem.service.AccountInvitationService invitationService, EmployeeManagementSystem.service.NotificationSseService notificationSseService) {
         this.profileRepo = profileRepo; this.registerRepo = registerRepo; this.employeeRepo = employeeRepo;
         this.departmentRepo = departmentRepo; this.attendanceRepo = attendanceRepo;
         this.shiftAssignmentRepo = shiftAssignmentRepo; this.leaveRepo = leaveRepo;
@@ -112,7 +110,7 @@ public class FrontendApiController {
         this.employeeReportService = employeeReportService; this.employeeHierarchyService = employeeHierarchyService;
         this.adminLeaveService = adminLeaveService; this.monthlySalaryService = monthlySalaryService;
         this.salaryStructureService = salaryStructureService; this.leaveBalanceRepo = leaveBalanceRepo;
-        this.leaveTypeRepo = leaveTypeRepo; this.holidayRepo = holidayRepo; this.wfhRepo = wfhRepo; this.mentorshipRepo = mentorshipRepo; this.objectMapper = objectMapper; this.passwordEncoder = passwordEncoder; this.mailSender = mailSender; this.credentialSmsService = credentialSmsService; this.invitationService = invitationService; this.notificationSseService = notificationSseService;
+        this.leaveTypeRepo = leaveTypeRepo; this.holidayRepo = holidayRepo; this.wfhRepo = wfhRepo; this.mentorshipRepo = mentorshipRepo; this.objectMapper = objectMapper; this.passwordEncoder = passwordEncoder; this.mailSender = mailSender;  this.invitationService = invitationService; this.notificationSseService = notificationSseService;
     }
 
     // ==================== DASHBOARD ====================

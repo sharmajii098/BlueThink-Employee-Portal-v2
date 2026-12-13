@@ -1,0 +1,69 @@
+{
+    "GitBaseline":  "4d435755638df9f384c010cb6ad9fdb064e28a56",
+    "Images":  {
+                   "backend":  {
+                                   "Runtime":  "PASS - PREVIOUS EVIDENCE",
+                                   "Critical":  0,
+                                   "High":  0,
+                                   "ImageId":  "sha256:fdcd65daccf7328d13bc72fba9f2d2177f70df282e0c40e820f790167f582e6f",
+                                   "Image":  "bluethink-appsecurity/backend:2663cf61"
+                               },
+                   "frontend":  {
+                                    "Runtime":  "PASS - PREVIOUS EVIDENCE",
+                                    "Critical":  0,
+                                    "High":  2,
+                                    "ImageId":  "sha256:3f489944dff79ad1e7d9c6ba46d923ff0e29c668bbef7a8d3dd1286d7a866ec7",
+                                    "Image":  "bluethink-assetfix/frontend:c6b87ffb"
+                                },
+                   "mysql":  {
+                                 "Image":  "bluethink-minimalfix/mysql:a8279eb9",
+                                 "High":  30,
+                                 "ImageId":  "sha256:06a5d11cbd6fd92d8c0e3667c4bd332ee034fb7c7d713732ef66bc7290790150",
+                                 "Critical":  4,
+                                 "Runtime":  "PASS - TARGETED RUNTIME"
+                             },
+                   "vector":  {
+                                  "Image":  "bluethink-infrafix/vector:21d37f9a",
+                                  "High":  30,
+                                  "ImageId":  "sha256:31724928d71cf1805a603163e326f4995b7dfa04677f362effb9b9e1cb845b4a",
+                                  "Critical":  4,
+                                  "Runtime":  "PASS - PREVIOUS EVIDENCE"
+                              },
+                   "redis":  {
+                                 "Runtime":  "PASS - PREVIOUS EVIDENCE",
+                                 "Critical":  0,
+                                 "High":  0,
+                                 "ImageId":  "sha256:9b7d69c629a4bebef810fd65d7cd04072e297ee1923a812476746ffe8e3294f3",
+                                 "Image":  "bluethink-final/redis:91dcfb72"
+                             },
+                   "antivirus":  {
+                                     "Runtime":  "PASS - PREVIOUS EVIDENCE",
+                                     "Critical":  0,
+                                     "High":  2,
+                                     "ImageId":  "sha256:725c752d9cc82646086ed072c81594e0d2743dcc1d9e6b085f3f7d70cc7d7fa2",
+                                     "Image":  "bluethink-final/antivirus:91dcfb72"
+                                 },
+                   "edge":  {
+                                "Image":  "bluethink-final/edge:91dcfb72",
+                                "High":  5,
+                                "ImageId":  "sha256:daa5702448609e0b08bffd8a7e6b5d1af9faa8ad492e0f4538056d74bc3a8809",
+                                "Critical":  0,
+                                "Runtime":  "PASS - PREVIOUS EVIDENCE"
+                            }
+               },
+    "RegressionTestsPassed":  493,
+    "RegressionTestsSkipped":  9,
+    "RuntimeGroupsPreviouslyPassed":  26,
+    "RoleAccessTestsPassed":  12,
+    "SourceFilesSynchronized":  9,
+    "BuildInstructionsPreserved":  13,
+    "CriticalFindings":  8,
+    "HighFindings":  69,
+    "FindingsExcluded":  0,
+    "LocalDockerization":  "VERIFIED",
+    "MergedComposeValidation":  "PENDING",
+    "ReproducibleBuildVerification":  "PENDING",
+    "KafkaDelivery":  "PENDING",
+    "SMTPDelivery":  "PENDING",
+    "ProductionRelease":  "HOLD"
+}

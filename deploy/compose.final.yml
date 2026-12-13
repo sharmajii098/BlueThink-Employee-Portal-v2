@@ -1,0 +1,190 @@
+services:
+
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: employees_db
+      MYSQL_USER: portal
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Required}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Required}
+      TZ: Asia/Kolkata
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+    networks:
+      - internal
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          MYSQL_PWD="$${MYSQL_PASSWORD}"
+          mysql --protocol=TCP --host=127.0.0.1 --port=3306
+          --user="$${MYSQL_USER}" --database="$${MYSQL_DATABASE}"
+          --connect-timeout=3 --batch --skip-column-names
+          --execute="SELECT COUNT(*) FROM register_employee; SELECT COUNT(*) FROM chat_read_receipts;"
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 180s
+
+  vector:
+    image: mariadb:11.8
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: bluethink_vectors
+      MARIADB_USER: vectoruser
+      MARIADB_PASSWORD: ${VECTOR_PASSWORD:?Required}
+      MARIADB_ROOT_PASSWORD: ${VECTOR_ROOT_PASSWORD:?Required}
+      TZ: Asia/Kolkata
+    volumes:
+      - vector-data:/var/lib/mysql
+      - ./vector-migrations:/docker-entrypoint-initdb.d:ro
+    networks:
+      - internal
+    healthcheck:
+      test:
+        - CMD
+        - healthcheck.sh
+        - --connect
+        - --innodb_initialized
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Required}
+    command: [sh, -c, 'exec redis-server --appendonly yes --requirepass "$${REDIS_PASSWORD}"']
+    volumes:
+      - redis-data:/data
+    networks:
+      - internal
+    healthcheck:
+      test: [CMD-SHELL, 'REDISCLI_AUTH="$${REDIS_PASSWORD}" redis-cli ping | grep -q PONG']
+      interval: 10s
+      timeout: 5s
+      retries: 15
+    security_opt: ["no-new-privileges:true"]
+
+  antivirus:
+    image: clamav/clamav:stable
+    restart: unless-stopped
+    volumes:
+      - antivirus-data:/var/lib/clamav
+    networks:
+      - internal
+      - antivirus-updates
+
+  backend:
+    build:
+      context: ..
+      dockerfile: deploy/backend.Dockerfile
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SERVER_PORT: "8080"
+      PORT: "8080"
+      DB_URL: jdbc:mysql://mysql:3306/employees_db
+      DB_USERNAME: portal
+      DB_PASSWORD: ${MYSQL_PASSWORD:?Required}
+      JWT_SECRET: ${JWT_SECRET:?Required}
+      JPA_DDL_AUTO: validate
+
+      BLUETHINK_AI_VECTOR_STORE: mariadb
+      BLUETHINK_AI_MARIADB_URL: jdbc:mariadb://vector:3306/bluethink_vectors
+      BLUETHINK_AI_MARIADB_USERNAME: vectoruser
+      BLUETHINK_AI_MARIADB_PASSWORD: ${VECTOR_PASSWORD:?Required}
+
+      BLUETHINK_AI_PROVIDER: groq
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: openai/gpt-oss-120b
+      JINA_API_KEY: ${JINA_API_KEY:-}
+      BLUETHINK_AI_JINA_KEY: ${JINA_API_KEY:-}
+      JINA_MODEL: jina-embeddings-v3
+
+      BLUETHINK_AI_EXTERNAL_DATA_APPROVED: "false"
+      BLUETHINK_AI_KNOWLEDGE_ENABLED: "false"
+      BLUETHINK_AI_CHAT_REDIS_ENABLED: "false"
+      BLUETHINK_CHAT_REDIS_ENABLED: "true"
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      REDIS_USERNAME: default
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Required}
+      REDIS_SSL_ENABLED: "false"
+
+      HRMS_BOOTSTRAP_ADMIN_ENABLED: "false"
+      HRMS_BOOTSTRAP_ADMIN_PASSWORD: ""
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_HOST: ${MAIL_HOST:-localhost}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      GOOGLE_CALENDAR_CLIENT_SECRET: ${GOOGLE_CALENDAR_CLIENT_SECRET:-}
+      MICROSOFT_CALENDAR_CLIENT_SECRET: ${MICROSOFT_CALENDAR_CLIENT_SECRET:-}
+      QDRANT_API_KEY: ${QDRANT_API_KEY:-}
+
+      CHAT_ANTIVIRUS_HOST: antivirus
+      CHAT_ANTIVIRUS_PORT: "3310"
+      CHAT_ANTIVIRUS_REQUIRED: "true"
+
+      APP_UPLOAD_DIR: /data/uploads
+      PROFILE_PHOTO_DIR: /data/profile-photos
+      CHAT_ATTACHMENTS_DIR: /data/chat
+      ATTENDANCE_TIMEZONE: Asia/Kolkata
+      BLUETHINK_BUSINESS_ZONE: Asia/Kolkata
+      TZ: Asia/Kolkata
+      JAVA_TOOL_OPTIONS: -Duser.timezone=Asia/Kolkata
+
+      SPRING_KAFKA_LISTENER_AUTO_STARTUP: "false"
+      SPRING_TASK_SCHEDULING_ENABLED: "true"
+      BLUETHINK_GOOGLE_CALENDAR_ENABLED: "false"
+      BLUETHINK_MICROSOFT_CALENDAR_ENABLED: "false"
+      BLUETHINK_MEETINGS_EMAIL_ENABLED: "false"
+
+      PORTAL_FRONTEND_URL: ${PORTAL_FRONTEND_URL:?Set HTTPS portal origin}
+
+    volumes:
+      - uploads:/data
+    networks:
+      - internal
+      - frontend-access
+    depends_on:
+      mysql:
+        condition: service_healthy
+      vector:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      antivirus:
+        condition: service_started
+
+  frontend:
+    build:
+      context: ..
+      dockerfile: deploy/frontend.Dockerfile
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${PORTAL_PORT:-25173}:8080"
+    networks:
+      - frontend-access
+      - default
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  mysql-data:
+  vector-data:
+  uploads:
+  antivirus-data:
+  redis-data:
+
+networks:
+  internal:
+    internal: true
+  frontend-access:
+    internal: false
+  antivirus-updates:
+    internal: false

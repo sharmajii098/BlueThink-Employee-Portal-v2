@@ -28,13 +28,13 @@ public class EmployeeProducer {
                         "KAFKA PRODUCER: Employee event sent successfully"
                 );
 
-                System.out.println(event);
+                // Employee event payload must not be logged.
 
             } else {
 
                 System.err.println(
                         "KAFKA PRODUCER ERROR: "
-                                + exception.getMessage()
+                                + exception.getClass().getSimpleName()
                 );
             }
         });
