@@ -1,0 +1,127 @@
+name: BlueThink Continuous Integration
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bluethink-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Java backend verification
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+
+    defaults:
+      run:
+        working-directory: Bluethink-Portal-Backend
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Configure Java 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: Bluethink-Portal-Backend/pom.xml
+
+      - name: Java and Maven versions
+        run: |
+          java -version
+          mvn -version
+
+      - name: Backend regression and build
+        run: mvn --batch-mode --no-transfer-progress clean verify
+
+  frontend:
+    name: React frontend verification
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+
+    defaults:
+      run:
+        working-directory: Bluethink-Portal_Frontend
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Configure Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: Bluethink-Portal_Frontend/package-lock.json
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Frontend regression tests
+        run: npm test -- --run
+
+      - name: Frontend production build
+        run: npm run build
+
+      - name: Dependency security gate
+        run: npm audit --audit-level=high
+
+  application-images:
+    name: Docker application build verification
+    needs: [backend, frontend]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Build backend image
+        id: backend_build
+        run: |
+          docker build --file "deploy/backend.Dockerfile" --tag bluethink-ci/backend:verification "."
+
+      - name: Build frontend image
+        id: frontend_build
+        run: |
+          docker build --file "deploy/frontend.Dockerfile" --tag bluethink-ci/frontend:verification "."
+
+      - name: Verify generated images
+        run: |
+          docker image inspect bluethink-ci/backend:verification --format '{{.Id}}'
+          docker image inspect bluethink-ci/frontend:verification --format '{{.Id}}'
+
+
+      - name: Scan backend Docker image
+        if: ${{ !cancelled() && steps.backend_build.outcome == 'success' }}
+        uses: anchore/scan-action@e1165082ffb1fe366ebaf02d8526e7c4989ea9d2 # v7
+        with:
+          image: bluethink-ci/backend:verification
+          fail-build: true
+          severity-cutoff: high
+          output-format: table
+
+      - name: Scan frontend Docker image
+        if: ${{ !cancelled() && steps.frontend_build.outcome == 'success' }}
+        uses: anchore/scan-action@e1165082ffb1fe366ebaf02d8526e7c4989ea9d2 # v7
+        with:
+          image: bluethink-ci/frontend:verification
+          fail-build: true
+          severity-cutoff: high
+          output-format: table
+
+      - name: Release safety
+        run: |
+          echo "CI build verification only."
+          echo "No image publication or deployment."
