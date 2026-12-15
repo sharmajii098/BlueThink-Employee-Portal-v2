@@ -35,6 +35,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     // =========================
     private final EmployeeProfileRepository employeeProfileRepository;
 
+    @org.springframework.transaction.annotation.Transactional(rollbackFor = Exception.class)
     @Override
     public Employee saveEmployee(Employee employee) {
 
@@ -83,7 +84,7 @@ public class EmployeeServiceImpl implements EmployeeService {
             EmployeeEvent employeeEvent = new EmployeeEvent(savedEmployee.getId(), employeeName, savedEmployee.getEmail());
 
             // Publish event
-            employeeProducer.sendEmployeeCreatedEvent(employeeEvent);
+            employeeProducer.enqueueEmployeeCreatedEvent(employeeEvent);
 
             return savedEmployee;
         }

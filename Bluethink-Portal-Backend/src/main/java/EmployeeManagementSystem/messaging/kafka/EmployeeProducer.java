@@ -39,4 +39,20 @@ public class EmployeeProducer {
             }
         });
     }
+
+    // Required Spring injection; retains the existing direct-publisher constructor/API.
+    private EmployeeCreationOutbox creationOutbox;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    void connectEmployeeCreationOutbox(EmployeeCreationOutbox outbox) {
+        this.creationOutbox = java.util.Objects.requireNonNull(outbox);
+    }
+
+    /** Account creation must enqueue in the active database transaction. */
+    public void enqueueEmployeeCreatedEvent(EmployeeEvent event) {
+        if (creationOutbox == null) {
+            throw new IllegalStateException("Employee outbox is not configured");
+        }
+        creationOutbox.enqueue(event);
+    }
 }
