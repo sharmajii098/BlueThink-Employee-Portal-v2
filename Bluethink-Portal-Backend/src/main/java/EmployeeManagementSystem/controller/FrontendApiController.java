@@ -86,6 +86,8 @@ public class FrontendApiController {
     private final PasswordEncoder passwordEncoder;
     private final JavaMailSender mailSender;
     private final EmployeeManagementSystem.service.AccountInvitationService invitationService;
+    @org.springframework.beans.factory.annotation.Autowired
+    private EmployeeManagementSystem.messaging.kafka.EmployeeCreationOutbox employeeCreationOutbox;
     private final EmployeeManagementSystem.service.NotificationSseService notificationSseService;
 
     public FrontendApiController(EmployeeProfileRepository profileRepo, RegisterEmployeeRepository registerRepo,
@@ -549,6 +551,8 @@ public class FrontendApiController {
         account.setEmployee(employee);
         employee.setEmployeeProfile(profile);
         registerRepo.saveAndFlush(account);
+        // Record the welcome event within the same account transaction.
+        employeeCreationOutbox.enqueue(new EmployeeManagementSystem.messaging.kafka.EmployeeEvent(employee.getId(), fullName, email));
         // Catch database constraint errors before triggering any external credential delivery.
         // Transaction commit still occurs after this method returns.
 
