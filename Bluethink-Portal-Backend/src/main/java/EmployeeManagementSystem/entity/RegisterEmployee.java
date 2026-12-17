@@ -17,9 +17,9 @@ public class RegisterEmployee {
     private String name;
     private String email;
     private String phoneNumber;
-    private String password;
+    @lombok.ToString.Exclude private String password;
     private String role;
-    private String otp;
+    @lombok.ToString.Exclude private String otp;
     private LocalDateTime otpExpiryTime;
     private String designation;
     private Long departmentId;

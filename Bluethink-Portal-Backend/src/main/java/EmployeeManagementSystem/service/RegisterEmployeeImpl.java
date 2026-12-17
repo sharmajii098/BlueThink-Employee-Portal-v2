@@ -23,7 +23,7 @@ public class RegisterEmployeeImpl implements RegisterEmployeeService {
                 repository.findByUserId(request.getUserId());
 
         if (employee == null) {
-            throw new RuntimeException("Invalid username");
+            throw new RuntimeException("Invalid credentials");
         }
 
         if (employee.getEmployee() != null && employee.getEmployee().getEmployeeProfile() != null
@@ -41,7 +41,7 @@ public class RegisterEmployeeImpl implements RegisterEmployeeService {
             );
         }
 
-        throw new RuntimeException("Invalid password");
+        throw new RuntimeException("Invalid credentials");
     }
     @Override
     public RegisterEmployee save(RegisterEmployee employee) {

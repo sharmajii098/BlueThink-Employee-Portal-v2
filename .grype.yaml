@@ -1,0 +1,19 @@
+# Temporary scanner discrepancy documented 2026-12-17.
+# Ubuntu Security Notice USN-9867-1 confirms these versions are fixed.
+# https://ubuntu.com/security/notices/USN-9867-1
+# Review by 2026-12-24 and remove when upstream data is corrected.
+
+show-suppressed: true
+
+ignore:
+  - vulnerability: CVE-2026-150246
+    package:
+      name: login
+      version: "1:4.13+dfsg1-4ubuntu3.4"
+      type: deb
+
+  - vulnerability: CVE-2026-150246
+    package:
+      name: passwd
+      version: "1:4.13+dfsg1-4ubuntu3.4"
+      type: deb
