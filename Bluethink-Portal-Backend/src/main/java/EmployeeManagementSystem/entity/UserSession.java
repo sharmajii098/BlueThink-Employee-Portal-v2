@@ -15,7 +15,7 @@ public class UserSession {
 
     @com.fasterxml.jackson.annotation.JsonIgnore
     @Column(length = 71)
-    private String jwtToken;
+    @lombok.ToString.Exclude private String jwtToken;
 
     private Boolean isActive;
 

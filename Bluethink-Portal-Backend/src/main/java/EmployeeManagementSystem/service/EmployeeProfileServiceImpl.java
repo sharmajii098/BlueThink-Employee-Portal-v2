@@ -240,7 +240,7 @@ public class EmployeeProfileServiceImpl implements EmployeeProfileService {
 
     @Override
     public String generateDefaultPassword() {
-        return UUID.randomUUID().toString().substring(0, 8).toUpperCase();
+        return "Aa9!" + UUID.randomUUID().toString().replace("-", "");
     }
 
     @Override
