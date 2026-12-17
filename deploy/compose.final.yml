@@ -70,7 +70,9 @@ services:
     security_opt: ["no-new-privileges:true"]
 
   antivirus:
-    image: clamav/clamav:1.5.5-debian13-slim@sha256:e079692100c1c8b4d615dcecf9f198f192193cd384c66575680859823868676a
+    build:
+      context: ..
+      dockerfile: deploy/antivirus.Dockerfile
     restart: unless-stopped
     volumes:
       - antivirus-data:/var/lib/clamav

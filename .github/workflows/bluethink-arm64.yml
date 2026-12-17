@@ -61,31 +61,47 @@ jobs:
           output-format: table
 
   antivirus:
-    name: ARM64 antivirus verification
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 20
+    name: ${{ matrix.arch }} antivirus verification
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: ARM64
+            runner: ubuntu-24.04-arm
+            platform: linux/arm64
+          - arch: AMD64
+            runner: ubuntu-24.04
+            platform: linux/amd64
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
-      - name: Test antivirus daemon
+      - name: Build hardened antivirus
+        run: |
+          docker build \
+            --platform "${{ matrix.platform }}" \
+            -f deploy/antivirus.Dockerfile \
+            -t bluethink-ci/antivirus:verification .
+
+      - name: Verify antivirus daemon
         run: |
           set -euo pipefail
-          test "$(uname -m)" = "aarch64"
 
-          image="clamav/clamav:1.5.5-debian13-slim@sha256:e079692100c1c8b4d615dcecf9f198f192193cd384c66575680859823868676a"
-          name="bluethink-arm64-antivirus-test"
+          name="bluethink-antivirus-test"
 
           trap 'docker rm -f -v "$name" >/dev/null 2>&1 || true' EXIT
 
           docker run -d \
             --name "$name" \
-            --platform linux/arm64 \
+            --platform "${{ matrix.platform }}" \
             --network none \
             --memory 4g \
             -e CLAMAV_NO_FRESHCLAMD=true \
-            "$image"
+            bluethink-ci/antivirus:verification
 
           ready=false
 
@@ -111,12 +127,12 @@ jobs:
           docker exec "$name" sh -c \
             'echo BlueThink-test > /tmp/test.txt && clamdscan --stream /tmp/test.txt'
 
-          echo "ARM64 ANTIVIRUS: PASS"
+          echo "ANTIVIRUS DAEMON AND SCAN: PASS"
 
-      - name: Scan antivirus image
+      - name: Security scan
         uses: anchore/scan-action@e1165082ffb1fe366ebaf02d8526e7c4989ea9d2
         with:
-          image: clamav/clamav:1.5.5-debian13-slim@sha256:e079692100c1c8b4d615dcecf9f198f192193cd384c66575680859823868676a
+          image: bluethink-ci/antivirus:verification
           fail-build: true
           severity-cutoff: high
           output-format: table
