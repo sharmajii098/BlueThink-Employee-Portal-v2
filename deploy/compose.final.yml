@@ -70,7 +70,9 @@ services:
     security_opt: ["no-new-privileges:true"]
 
   antivirus:
-    image: clamav/clamav:stable
+    build:
+      context: ..
+      dockerfile: deploy/antivirus.Dockerfile
     restart: unless-stopped
     volumes:
       - antivirus-data:/var/lib/clamav
