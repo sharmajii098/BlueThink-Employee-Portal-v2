@@ -55,7 +55,7 @@ export default function HRCalendarPage() {
   const today = new Date();
   const [month, setMonth] = useState(monthKey(today));
   const [holidays, setHolidays] = useState<Holiday[]>([]);
-  const [events, setEvents] = useState<EventItem[]>([]);
+  const [events, setEvents] = useState<EventItem[]>([]); const [milestones, setMilestones] = useState<EventItem[]>([]);
   const [meetings, setMeetings] = useState<any[]>([]);
   const [meetingOpen, setMeetingOpen] = useState(false);
   const [recurrence, setRecurrence] = useState("NONE");
@@ -81,7 +81,7 @@ export default function HRCalendarPage() {
       setHolidays([]);
     }
     const sources: [string, string, string[]][] = [
-      ["MILESTONE", "/employee-milestones", ["milestoneDate", "date", "eventDate", "createdAt"]],
+      
       ["LEAVE", canManage ? "/leaves" : role === "MANAGER" ? "/leaves/team" : "/leaves/my", ["startDate", "fromDate", "date"]],
       ["TRAINING", "/training", ["startDate", "trainingDate", "date"]],
     ];
@@ -103,7 +103,7 @@ export default function HRCalendarPage() {
     setEvents(out); setLoading(false);
   };
 
-  useEffect(() => { load(); }, [role]);
+  useEffect(() => { load(); }, [role]); useEffect(() => { let active = true; const [year, monthNumber] = month.split("-").map(Number); setMilestones([]); api.get("/employee-milestones/month", { params: { year, month: monthNumber } }).then(r => { if (!active) return; setMilestones((Array.isArray(r.data) ? r.data : []).filter((x: any) => x?.date).map((x: any, j: number) => ({ id: `MILESTONE-${j}-${x.date}`, date: String(x.date).slice(0, 10), type: "MILESTONE", title: x.employeeName ? `${x.employeeName} - ${x.label || "Milestone"}` : String(x.label || "Milestone"), detail: String(x.label || "") }))); }).catch(() => { if (active) setMessage("Birthdays and work anniversaries could not be loaded."); }); return () => { active = false; }; }, [month, role]);
   useEffect(() => { let active=true; api.get(`/meetings?month=${month}`).then(r=>{if(active)setMeetings(Array.isArray(r.data)?r.data:[])}).catch(()=>{if(active)setMessage("Meeting calendar could not be loaded.")});return ()=>{active=false}; }, [month]);
   const refreshMeetings = async () => { const r=await api.get(`/meetings?month=${month}`);setMeetings(Array.isArray(r.data)?r.data:[]); };
   const saveMeeting = async () => { try {
@@ -147,18 +147,18 @@ export default function HRCalendarPage() {
   const meetingEvents:EventItem[] = useMemo(()=>meetings.filter(m=>m.status!=="CANCELLED").map(m=>({id:`MEETING-${m.id}`,date:localInput(m.startsAt).slice(0,10),title:m.title,type:"MEETING",detail:m.agenda||""})),[meetings]);
   const eventMap = useMemo(() => {
     const map: Record<number, EventItem[]> = {};
-    [...events,...meetingEvents].filter(e => e.date.startsWith(month)).forEach(e => {
+    [...events,...milestones,...meetingEvents].filter(e => e.date.startsWith(month)).forEach(e => {
       const d = Number(e.date.slice(8, 10)); (map[d] ??= []).push(e);
     });
     return map;
-  }, [events, meetingEvents, month]);
+  }, [events, milestones, meetingEvents, month]);
   const calendarCells = useMemo(() => {
     const first = new Date(year, monthNumber - 1, 1).getDay();
     const count = new Date(year, monthNumber, 0).getDate();
     return { first, count };
   }, [year, monthNumber]);
   const selectedHoliday = selectedDate ? holidays.filter(h => h.holidayDate === selectedDate && h.active !== false) : [];
-  const selectedEvents = selectedDate ? [...events,...meetingEvents].filter(e => e.date === selectedDate) : [];
+  const selectedEvents = selectedDate ? [...events,...milestones,...meetingEvents].filter(e => e.date === selectedDate) : [];
 
   const shift = (delta: number) => {
     const d = new Date(year, monthNumber - 1 + delta, 1);
