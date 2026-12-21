@@ -57,6 +57,18 @@ public class FaceEnrollmentVault {
         return repository.existsByEmployeeId(employeeId);
     }
 
+    /** Returns a plaintext template that the caller must wipe immediately after use. */
+    @Transactional(readOnly = true)
+    public byte[] openTemplateForSelf(Long authenticatedEmployeeId, long employeeId, String trustedModelSha256) {
+        requireSameEmployee(authenticatedEmployeeId, employeeId);
+        FaceEnrollment enrollment = repository.findByEmployeeId(employeeId)
+                .orElseThrow(() -> new IllegalStateException("EMPLOYEE_NOT_ENROLLED"));
+        if (!enrollment.getModelSha256().equals(trustedModelSha256)) {
+            throw new IllegalStateException("FACE_MODEL_CHANGED_REGISTER_AGAIN");
+        }
+        return cipher.open(employeeId, enrollment.getEncryptedTemplate());
+    }
+
     /** Physical deletion of the live row; backups and audit retention need separate policy. */
     @Transactional
     public void revokeForSelf(Long authenticatedEmployeeId, long employeeId) {

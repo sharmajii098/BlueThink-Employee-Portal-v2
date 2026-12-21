@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { dateInZone } from "../utils/collaboration";
 import { CircularProgress } from "@mui/material";
 import { useSelector } from "react-redux";
+import { Link } from "react-router-dom";
 import { api } from "../services/api";
 import type { RootState } from "../store";
 import PaginationBar from "../components/PaginationBar";
@@ -210,6 +211,13 @@ export default function AttendancePage() {
   }
 
   const canPunch = role !== "ADMIN" && personalView;
+  const [faceAvailable, setFaceAvailable] = useState(false);
+  useEffect(() => {
+    if (!canPunch) return;
+    let active = true;
+    api.get("/face-attendance/status").then(({ data }) => { if (active) setFaceAvailable(data?.available === true); }).catch(() => undefined);
+    return () => { active = false; };
+  }, [canPunch]);
   const title = personalView ? "My Attendance" : role === "MANAGER" ? "Team Attendance" : "Attendance Management";
   const showEmployeeColumns = scopedView;
 
@@ -240,6 +248,7 @@ export default function AttendancePage() {
       </select>
       <button className="th-primary" disabled={loading || punchBusy || !!todayRecord?.checkInTime} onClick={() => punch("/attendance/punch-in")}>Punch In</button>
       <button className="th-outline" disabled={loading || punchBusy || !todayRecord?.checkInTime || !!todayRecord?.checkOutTime || expiredToday} onClick={() => punch("/attendance/punch-out")}>Punch Out</button>
+      {faceAvailable && <Link className="th-outline" to={`/${role.toLowerCase()}/face-registration`}>Face registration</Link>}
     </div>}
 
     <div className="th-card" style={{ marginBottom: 16 }}>

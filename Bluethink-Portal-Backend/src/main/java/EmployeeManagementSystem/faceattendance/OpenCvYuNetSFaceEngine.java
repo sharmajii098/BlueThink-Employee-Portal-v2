@@ -28,7 +28,7 @@ import java.util.Iterator;
  * have been implemented. Consequently verify() ALWAYS denies authorization.
  * Do not register as a Spring bean or use in the live attendance gate yet.
  */
-public final class OpenCvYuNetSFaceEngine implements FaceRecognitionEngine {
+public final class OpenCvYuNetSFaceEngine implements FaceRecognitionEngine, FaceTemplateExtractor {
     private static final long MAX_IMAGE_BYTES = 3L * 1024 * 1024;
     private static final int MIN_SIDE = 160;
     private static final int MAX_SIDE = 1920;
@@ -53,6 +53,7 @@ public final class OpenCvYuNetSFaceEngine implements FaceRecognitionEngine {
      * Generate a plaintext biometric embedding IN MEMORY only. The caller must
      * obtain approved, voluntary test input and must not persist the result.
      */
+    @Override
     public byte[] createTemplate(byte[] jpegOrPng) {
         validateImageHeader(jpegOrPng);
         MatOfByte compressed = new MatOfByte(jpegOrPng);
