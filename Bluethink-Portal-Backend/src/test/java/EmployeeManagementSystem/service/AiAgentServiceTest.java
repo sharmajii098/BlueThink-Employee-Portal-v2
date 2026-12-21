@@ -58,17 +58,20 @@ class AiAgentServiceTest {
         Map<String, Object> toolResult = second.get(second.size() - 1);
         assertEquals("tool", toolResult.get("role"));
         assertEquals("c1", toolResult.get("tool_call_id"));
-        assertEquals("Casual leave: 4 days remaining", toolResult.get("content"));
+        assertEquals("Casual leave: 4 days remaining" + AiAgentService.RESULT_NOTE, toolResult.get("content"));
     }
 
-    @Test void earlierTurnsAreSentOldestFirst() {
+    @Test void onlyEarlierQuestionsAreRememberedOldestFirst() {
         ScriptedProvider provider = new ScriptedProvider(text("Done."));
-        new AiAgentService(provider, Map.of(), n -> List.of(new String[]{"second", "B"}, new String[]{"first", "A"}))
-                .answer("and last month?");
+        new AiAgentService(provider, Map.of(), n -> List.of(new String[]{"second question", "All other days PRESENT"},
+                new String[]{"first question", "View Attendance"})).answer("and last month?");
         List<Map<String, Object>> sent = provider.requests.get(0);
-        assertEquals(List.of("system", "user", "assistant", "user", "assistant", "user"), sent.stream().map(m -> m.get("role")).toList());
-        assertEquals("first", sent.get(1).get("content"));
-        assertEquals("and last month?", sent.get(5).get("content"));
+        assertEquals(List.of("system", "user"), sent.stream().map(m -> m.get("role")).toList());
+        String system = (String) sent.get(0).get("content");
+        assertTrue(system.indexOf("first question") < system.indexOf("second question"));
+        assertFalse(system.contains("View Attendance"));
+        assertFalse(system.contains("All other days PRESENT"));
+        assertEquals("and last month?", sent.get(1).get("content"));
     }
 
     @Test void relativeDatesAreGivenExactlyIncludingTheYear() {
@@ -93,7 +96,7 @@ class AiAgentServiceTest {
         assertEquals("Unknown tool.", agent.runTool("delete_everything", "{\"query\":\"x\"}"));
         assertTrue(agent.runTool("portal_records", "not json").contains("not valid JSON"));
         assertTrue(agent.runTool("portal_records", "{}").contains("short query"));
-        assertEquals("ok", agent.runTool("portal_records", "{\"query\":\"my attendance\"}"));
+        assertEquals("ok" + AiAgentService.RESULT_NOTE, agent.runTool("portal_records", "{\"query\":\"my attendance\"}"));
     }
 
     @Test void aFailingToolDoesNotEndTheConversation() {

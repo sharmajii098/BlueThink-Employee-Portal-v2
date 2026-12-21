@@ -32,6 +32,8 @@ public class AiAgentService {
     static final int HISTORY_TURNS = 3;
     private static final Pattern EMAIL = Pattern.compile("(?iu)[\\p{L}\\p{N}._%+\\-]+@[\\p{L}\\p{N}.\\-]+\\.[\\p{L}]{2,}");
     private static final Pattern PHONE = Pattern.compile("(?<!\\d)(?:\\+?91[ -]?)?[6-9]\\d{4}[ -]?\\d{5}(?!\\d)");
+    static final String RESULT_NOTE = "\n[Only the dates and items listed above have records. Every other date has no record: "
+            + "do not call it present, absent or anything else. Mention the Actions panel only if the user asked to create or submit something.]";
     static final String BLOCKED = "This result contains bank, card or identity numbers, so it was not shared with the AI. Tell the user to open the matching portal page to see it.";
 
     private final AiProviderClient provider;
@@ -61,13 +63,7 @@ public class AiAgentService {
     public String answer(String question) {
         AiPrivacyGuard.requireSafe(question);
         List<Map<String, Object>> messages = new ArrayList<>();
-        messages.add(message("system", systemPrompt()));
-        List<String[]> earlier = new ArrayList<>(safeHistory());
-        java.util.Collections.reverse(earlier);
-        for (String[] turn : earlier) {
-            messages.add(message("user", turn[0]));
-            messages.add(message("assistant", shorten(turn[1], 1500)));
-        }
+        messages.add(message("system", systemPrompt() + earlierQuestions()));
         messages.add(message("user", question));
         for (int round = 0; round <= MAX_TOOL_ROUNDS; round++) {
             JsonNode reply = provider.chatCompletion(messages, round < MAX_TOOL_ROUNDS ? toolSchemas() : List.of());
@@ -107,7 +103,7 @@ public class AiAgentService {
         if (query.isBlank() || query.length() > 500) return "Give a short query of up to 500 characters.";
         log.info("AI agent tool={}", name);
         try {
-            return sanitize(tool.apply(query));
+            return sanitize(tool.apply(query)) + RESULT_NOTE;
         } catch (org.springframework.security.access.AccessDeniedException denied) {
             return "Access denied for this account.";
         } catch (RuntimeException failed) {
@@ -128,15 +124,25 @@ public class AiAgentService {
         }
     }
 
-    private List<String[]> safeHistory() {
+    /**
+     * Only the user's earlier questions, oldest first, so follow-ups like "and last month?" work.
+     * Earlier answers are left out: the model would copy their mistakes instead of looking up again.
+     */
+    String earlierQuestions() {
+        List<String> questions;
         try {
-            return history.apply(HISTORY_TURNS).stream()
-                    .filter(turn -> turn[0] != null && turn[1] != null)
-                    .filter(turn -> AiPrivacyGuard.inspect(turn[0] + "\n" + turn[1]).isEmpty())
-                    .toList();
+            questions = new ArrayList<>(history.apply(HISTORY_TURNS).stream()
+                    .map(turn -> turn[0])
+                    .filter(q -> q != null && !q.isBlank() && AiPrivacyGuard.inspect(q).isEmpty())
+                    .map(q -> shorten(q, 300))
+                    .toList());
         } catch (RuntimeException unavailable) {
-            return List.of();
+            return "";
         }
+        if (questions.isEmpty()) return "";
+        java.util.Collections.reverse(questions);
+        return "\n- The user's earlier questions in this chat, oldest first (look the data up again; do not reuse old answers): "
+                + String.join(" | ", questions);
     }
 
     private String systemPrompt() {
