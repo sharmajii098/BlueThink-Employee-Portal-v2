@@ -166,6 +166,19 @@ public class AiAssistantService {
         return multiModuleReport(requested, auth.getName(), manager);
     }
 
+    private static final ThreadLocal<Boolean> LOCAL_ONLY = ThreadLocal.withInitial(() -> false);
+    static final String NO_LOCAL_RECORD = "No portal record matches this request. Rephrase it as a specific portal record, or answer it from general knowledge.";
+
+    /** For the AI agent's tools: the same permission-checked readers, but never an external model call. */
+    public String replyLocal(String rawMessage) {
+        LOCAL_ONLY.set(true);
+        try {
+            return reply(rawMessage);
+        } finally {
+            LOCAL_ONLY.remove();
+        }
+    }
+
     public String reply(String rawMessage) {
         if (rawMessage == null || rawMessage.isBlank()) throw new IllegalArgumentException("Please enter a question.");
         if (rawMessage.length() > 2000) throw new IllegalArgumentException("Question is too long. Maximum is 2,000 characters.");
@@ -312,6 +325,7 @@ public class AiAssistantService {
         if (!conceptual) {
             return "I could not match your question to a verified portal feature. Please specify the attendance, leave, payroll, timesheet or other record you need.";
         }
+        if (LOCAL_ONLY.get()) return NO_LOCAL_RECORD;
         String context = "Current date: " +
                 LocalDate.now(java.time.ZoneId.of("Asia/Kolkata")) +
                 ". General public knowledge only. No employee records are supplied. Company-specific policies are not verified.";

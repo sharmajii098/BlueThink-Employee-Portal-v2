@@ -71,6 +71,26 @@ import java.util.concurrent.Flow;
   return "https://api.groq.com/openai/v1/chat/completions".equals(endpoint)?groqTimeoutSeconds():cloudTimeoutSeconds();
  }
  public String provider(){return env.getProperty("bluethink.ai.provider","groq").toLowerCase(Locale.ROOT);}
+ /** Conversational agent: explicitly switched on, approved for external processing and not limited to a fixed question list. */
+ public boolean agentEnabled(){
+  return env.getProperty("bluethink.ai.agent-enabled",Boolean.class,false)&&cloudApproved()
+      &&!env.getProperty("bluethink.ai.restricted-questions",Boolean.class,false);
+ }
+ /** One chat completion with optional tools, for the agent. Messages are already privacy-checked by the caller. */
+ public JsonNode chatCompletion(List<Map<String,Object>> messages,List<Map<String,Object>> tools){
+  if(!agentEnabled())throw unavailable("The AI agent is not switched on");
+  boolean groq="groq".equals(provider());
+  String key=env.getProperty(groq?"bluethink.ai.groq-key":"bluethink.ai.openai-key","");
+  String model=groq?env.getProperty("bluethink.ai.groq-model","llama-3.3-70b-versatile"):env.getProperty("bluethink.ai.openai-model","");
+  if(key.isBlank()||model.isBlank())throw unavailable("AI provider credentials are not configured");
+  Map<String,Object> body=new java.util.LinkedHashMap<>();
+  body.put("model",model);body.put("messages",messages);
+  body.put(groq?"max_tokens":"max_completion_tokens",Math.max(512,Math.min(4096,env.getProperty("bluethink.ai.agent-max-output-tokens",Integer.class,2048))));
+  // Reasoning models spend output tokens on thinking; keep it short for a chat reply.
+  if(model.startsWith("openai/gpt-oss"))body.put("reasoning_effort","low");
+  if(tools!=null&&!tools.isEmpty()){body.put("tools",tools);body.put("tool_choice","auto");}
+  return post(groq?"https://api.groq.com/openai/v1/chat/completions":"https://api.openai.com/v1/chat/completions",key,body);
+ }
  public boolean cloudApproved(){return env.getProperty("bluethink.ai.external-data-approved",Boolean.class,false);}
  public boolean knowledgeEnabled(){return env.getProperty("bluethink.ai.knowledge-enabled",Boolean.class,false)&&cloudApproved();}
  public String embeddingModel(){
