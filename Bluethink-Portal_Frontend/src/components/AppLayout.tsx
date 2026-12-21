@@ -46,6 +46,7 @@ import {
   type WorkSession,
 } from "../services/workSessionService";
 import { logout } from "../store/authSlice";
+import { findOpenPunch, logoutWarning } from "../utils/openPunch";
 import type { RootState } from "../store";
 import type { Role } from "../types/auth";
 import { readUiSettings } from "../utils/uiPreferences";
@@ -419,10 +420,19 @@ function PortalLayout() {
   }
 
   async function doLogout() {
+    let warning: string | null = null;
+    try {
+      const { data } = await api.get("/attendance/my", { timeout: 3000 });
+      warning = logoutWarning(Array.isArray(data) && !!findOpenPunch(data, ""), workSession?.active === true);
+    } catch {
+      warning = logoutWarning(false, workSession?.active === true);
+    }
+    if (warning && !window.confirm(warning)) return;
+
     try {
       const raw = localStorage.getItem("hrms_ui_settings");
       const settings = raw ? JSON.parse(raw) : {};
-      if (settings.confirmLogout && !window.confirm("Are you sure you want to logout?")) {
+      if (!warning && settings.confirmLogout && !window.confirm("Are you sure you want to logout?")) {
         return;
       }
     } catch {

@@ -1,6 +1,7 @@
 import { downloadBrandedCsv } from "../utils/brandedExport";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { dateInZone } from "../utils/collaboration";
+import { findOpenPunch } from "../utils/openPunch";
 import { CircularProgress } from "@mui/material";
 import { useSelector } from "react-redux";
 import { Link } from "react-router-dom";
@@ -152,7 +153,7 @@ export default function AttendancePage() {
     hours: filtered.reduce((n, r) => n + Number(r.workingHours || 0), 0),
   }), [filtered]);
 
-  const todayRecord = useMemo(() => personalView ? rows.find(r=>r.checkInTime&&!r.checkOutTime&&r.workingHours==null)||rows.find((r) => String(r.date || "") === companyToday) : undefined, [rows, personalView, companyToday]);
+  const todayRecord = useMemo(() => personalView ? findOpenPunch(rows, companyToday)||rows.find((r) => String(r.date || "") === companyToday) : undefined, [rows, personalView, companyToday]);
   const checkedIn = !!todayRecord?.checkInTime;
   const checkedOut = !!todayRecord?.checkOutTime;
   const expiredPunch = String(todayRecord?.status || "") === "UNVERIFIED";

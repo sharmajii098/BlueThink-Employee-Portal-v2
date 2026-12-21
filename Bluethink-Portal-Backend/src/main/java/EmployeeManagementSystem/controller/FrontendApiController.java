@@ -932,21 +932,24 @@ public class FrontendApiController {
         faceAttendanceGuard.requireVerifiedPunchOrAuthorizedFallback();
         Employee e = currentEmployee(auth);
         expireForgottenAttendance(e);
+        LocalDateTime now = LocalDateTime.now();
+        // A shift can end after midnight, so look for the open punch before today's record.
+        Attendance open = EmployeeManagementSystem.service.OpenPunchRules.find(attendanceRepo.findByEmployee(e), now).orElse(null);
+        if (open != null) {
+            EmployeeManagementSystem.service.OpenPunchRules.close(open, now);
+            return attendanceMap(attendanceRepo.save(open));
+        }
         Attendance a = attendanceRepo.findByEmployeeAndDate(e, LocalDate.now());
-        if (a == null || a.getCheckInTime() == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Punch in first");
+        if (a == null || a.getCheckInTime() == null) {
+            boolean forgotten = attendanceRepo.findByEmployee(e).stream().anyMatch(record -> record.getCheckInTime() != null
+                    && record.getCheckOutTime() == null && record.getWorkingHours() == null);
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, forgotten
+                    ? "Your last punch is too old to close here. Request an attendance correction." : "Punch in first");
+        }
         if (a.getCheckOutTime() != null) throw new ResponseStatusException(HttpStatus.CONFLICT, "Already punched out today");
         if (a.getWorkingHours() != null && a.getWorkingHours() == 0.0)
             throw new ResponseStatusException(HttpStatus.CONFLICT, "This session expired after 24 hours; request attendance regularization.");
-        if (java.time.Duration.between(a.getCheckInTime(), LocalDateTime.now()).toHours() >= 24) {
-            a.setWorkingHours(0.0);
-            a.setStatus(AttendanceStatus.UNVERIFIED);
-            // Return the saved unverified record; throwing inside @Transactional would roll back the update.
-            return attendanceMap(attendanceRepo.save(a));
-        }
-        java.time.LocalTime checkOut = java.time.LocalTime.now();
-        a.setCheckOutTime(checkOut);
-        a.setWorkingHours(Math.max(0, java.time.Duration.between(a.getCheckInTime(), LocalDateTime.of(LocalDate.now(), checkOut)).toMinutes() / 60.0));
-        return attendanceMap(attendanceRepo.save(a));
+        throw new ResponseStatusException(HttpStatus.CONFLICT, "This punch cannot be closed; request attendance regularization.");
     }
 
     /** Close forgotten punches after 24 hours. Zero hours require a regularization approval.
