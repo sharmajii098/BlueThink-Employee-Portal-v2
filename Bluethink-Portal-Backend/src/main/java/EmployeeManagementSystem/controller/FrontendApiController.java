@@ -52,6 +52,7 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/api")
 public class FrontendApiController {
+    private final EmployeeManagementSystem.faceattendance.FaceAttendanceGuard faceAttendanceGuard;
     // Configure shift start and grace using ATTENDANCE_OFFICE_START and ATTENDANCE_GRACE_MINUTES.
     private final EmployeeProfileRepository profileRepo;
     private final RegisterEmployeeRepository registerRepo;
@@ -101,7 +102,9 @@ public class FrontendApiController {
                                  MonthlySalaryService monthlySalaryService, SalaryStructureService salaryStructureService,
                                  LeaveBalanceRepository leaveBalanceRepo, LeaveTypeRepository leaveTypeRepo,
                                  HolidayRepository holidayRepo, WfhRequestRepository wfhRepo, MentorshipAssignmentRepository mentorshipRepo, ObjectMapper objectMapper, PasswordEncoder passwordEncoder,
-                                 JavaMailSender mailSender, EmployeeManagementSystem.service.AccountInvitationService invitationService, EmployeeManagementSystem.service.NotificationSseService notificationSseService) {
+                                 JavaMailSender mailSender, EmployeeManagementSystem.service.AccountInvitationService invitationService, EmployeeManagementSystem.service.NotificationSseService notificationSseService,
+                                 EmployeeManagementSystem.faceattendance.FaceAttendanceGuard faceAttendanceGuard) {
+        this.faceAttendanceGuard = faceAttendanceGuard;
         this.profileRepo = profileRepo; this.registerRepo = registerRepo; this.employeeRepo = employeeRepo;
         this.departmentRepo = departmentRepo; this.attendanceRepo = attendanceRepo;
         this.shiftAssignmentRepo = shiftAssignmentRepo; this.leaveRepo = leaveRepo;
@@ -870,6 +873,7 @@ public class FrontendApiController {
     @PostMapping("/attendance/punch-in")
     @Transactional
     public Map<String, Object> punchIn(Authentication auth, @RequestBody(required = false) Map<String, Object> body) {
+        faceAttendanceGuard.requireVerifiedPunchOrAuthorizedFallback();
         Employee e = currentEmployee(auth);
         expireForgottenAttendance(e);
         LocalDate today = LocalDate.now();
@@ -925,6 +929,7 @@ public class FrontendApiController {
     @PostMapping("/attendance/punch-out")
     @Transactional
     public Map<String, Object> punchOut(Authentication auth) {
+        faceAttendanceGuard.requireVerifiedPunchOrAuthorizedFallback();
         Employee e = currentEmployee(auth);
         expireForgottenAttendance(e);
         Attendance a = attendanceRepo.findByEmployeeAndDate(e, LocalDate.now());

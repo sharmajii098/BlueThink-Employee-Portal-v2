@@ -140,6 +140,12 @@
             <artifactId>mariadb-java-client</artifactId>
             <version>3.5.10</version>
         </dependency>
+    <!-- Face attendance (off by default): OpenCV Java bindings and native libraries. -->
+        <dependency>
+            <groupId>org.openpnp</groupId>
+            <artifactId>opencv</artifactId>
+            <version>4.9.0-0</version>
+        </dependency>
 </dependencies>
 
     <build>
