@@ -88,6 +88,8 @@ import java.util.concurrent.Flow;
   body.put(groq?"max_tokens":"max_completion_tokens",Math.max(512,Math.min(4096,env.getProperty("bluethink.ai.agent-max-output-tokens",Integer.class,2048))));
   // Reasoning models spend output tokens on thinking; keep it short for a chat reply.
   if(model.startsWith("openai/gpt-oss"))body.put("reasoning_effort","low");
+  // Low randomness: answers must follow the looked-up records.
+  body.put("temperature",0.2);
   if(tools!=null&&!tools.isEmpty()){body.put("tools",tools);body.put("tool_choice","auto");}
   return post(groq?"https://api.groq.com/openai/v1/chat/completions":"https://api.openai.com/v1/chat/completions",key,body);
  }

@@ -71,6 +71,15 @@ class AiAgentServiceTest {
         assertEquals("and last month?", sent.get(5).get("content"));
     }
 
+    @Test void relativeDatesAreGivenExactlyIncludingTheYear() {
+        String dates = AiAgentService.dateContext(java.time.LocalDate.of(2026, 12, 22));
+        assertTrue(dates.contains("today is Tuesday 2026-12-22"));
+        assertTrue(dates.contains("this week 2026-12-21 to 2026-12-22"));
+        assertTrue(dates.contains("last month 2026-11-01 to 2026-11-30"));
+        assertTrue(dates.contains("tomorrow 2026-12-23"));
+        assertTrue(AiAgentService.dateContext(java.time.LocalDate.of(2027, 1, 5)).contains("last month 2026-12-01 to 2026-12-31"));
+    }
+
     @Test void contactDetailsAreMaskedAndIdentityNumbersAreWithheld() {
         String masked = AiAgentService.sanitize("Manager: asha@example.com, 9876543210");
         assertFalse(masked.contains("asha@example.com"));
