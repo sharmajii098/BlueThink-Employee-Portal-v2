@@ -409,7 +409,7 @@ public class AuthRestController {
 
         String employeeId = authentication.getName();
         expiredWorkSessionService.closeExpiredForUser(employeeId);
-        LocalDate today = LocalDate.now();
+        LocalDate today = workDay(employeeId);
         List<AttendanceTracking> intervals = attendanceTrackingRepository
                 .findByEmployeeIdAndDateOrderByLoginTimeAsc(employeeId, today);
 
@@ -429,7 +429,7 @@ public class AuthRestController {
 
         String employeeId = authentication.getName();
         expiredWorkSessionService.closeExpiredForUser(employeeId);
-        LocalDate today = LocalDate.now();
+        LocalDate today = workDay(employeeId);
 
         Optional<AttendanceTracking> activeOptional = attendanceTrackingRepository
                 .findTopByEmployeeIdAndDateAndLogoutTimeIsNullOrderByLoginTimeDesc(employeeId, today);
@@ -479,7 +479,7 @@ public class AuthRestController {
 
         String employeeId = authentication.getName();
         expiredWorkSessionService.closeExpiredForUser(employeeId);
-        LocalDate today = LocalDate.now();
+        LocalDate today = workDay(employeeId);
 
         Optional<AttendanceTracking> activeOptional = attendanceTrackingRepository
                 .findTopByEmployeeIdAndDateAndLogoutTimeIsNullOrderByLoginTimeDesc(employeeId, today);
@@ -556,6 +556,16 @@ public class AuthRestController {
         return ResponseEntity.ok(history);
     }
 
+    /** The day the current shift belongs to: yesterday while an overnight interval is still open. */
+    private LocalDate workDay(String employeeId) {
+        LocalDateTime now = LocalDateTime.now();
+        return attendanceTrackingRepository.findByEmployeeIdAndLogoutTimeIsNull(employeeId).stream()
+                .filter(row -> row.getDate() != null && WorkSessionRules.current(row.getLoginTime(), now))
+                .max(java.util.Comparator.comparing(AttendanceTracking::getLoginTime))
+                .map(AttendanceTracking::getDate)
+                .orElse(now.toLocalDate());
+    }
+
     private Map<String, Object> dailyWorkSessionMap(
             String employeeId,
             LocalDate date,
@@ -588,7 +598,7 @@ public class AuthRestController {
 
             boolean active = logoutTime == null;
             LocalDateTime effectiveEnd = logoutTime;
-            if (active && date != null && date.equals(LocalDate.now())) {
+            if (active && date != null && WorkSessionRules.current(loginTime, now)) {
                 effectiveEnd = now;
                 if (activeInterval == null || loginTime.isAfter(activeInterval.getLoginTime())) {
                     activeInterval = interval;
@@ -614,7 +624,7 @@ public class AuthRestController {
             segment.put("workingMinutes", segmentMinutes);
             segment.put("workingHours", roundHours(segmentMinutes));
             segment.put("workMode", interval.getWorkMode());
-            segment.put("active", active && date != null && date.equals(LocalDate.now()));
+            segment.put("active", active && date != null && WorkSessionRules.current(loginTime, now));
             segment.put("unverified", unverified);
             segment.put("status", interval.getStatus());
             segments.add(segment);
@@ -854,8 +864,9 @@ public class AuthRestController {
             String workMode) {
 
         try {
-            LocalDate today = LocalDate.now();
+            
             expiredWorkSessionService.closeExpiredForUser(employeeId);
+            LocalDate today = workDay(employeeId);
 
             /*
              * AttendanceTracking now stores work intervals, not one immutable

@@ -25,6 +25,7 @@ public class AiAssistantController {
     private final AiRequestDiagnostics diagnostics;
     private final EmployeeManagementSystem.service.AiAuditService audit;
     private final EmployeeManagementSystem.service.AiHistoryService history;
+    @Autowired(required = false) private EmployeeManagementSystem.service.AiAgentService agent;
     @Autowired
     public AiAssistantController(AiAssistantService service, EmployeeManagementSystem.service.AiHistoryService history,
                                  EmployeeManagementSystem.service.AiAuditService audit, AiRequestDiagnostics diagnostics) {
@@ -54,7 +55,7 @@ public class AiAssistantController {
             String resolved = EmployeeManagementSystem.service.AiFollowupResolver.resolve(question, previous);
             String answer =
                 EmployeeManagementSystem.service.AiExternalRequestBudget
-                    .execute(() -> service.reply(resolved));
+                    .execute(() -> agentAnswer(question, resolved));
             try {
                 // Private uploaded file excerpts are ephemeral: do not persist them in the chat ledger.
                 if (!EmployeeManagementSystem.service.AiOwnedDocumentSearch.handles(resolved) && !EmployeeManagementSystem.service.AiKnowledgeService.handles(resolved))
@@ -136,6 +137,20 @@ public class AiAssistantController {
                     .body(Map.of("error", "BlueThink AI could not complete this request. Please try again or contact your administrator."));
         } finally {
             diagnostics.record(AiRequestDiagnostics.Operation.CHAT, outcome, started);
+        }
+    }
+
+    /** Agent first when switched on; the verified keyword router stays as the fallback. */
+    private String agentAnswer(String question, String resolved) {
+        if (agent == null || !agent.enabled()) return service.reply(resolved);
+        try {
+            return agent.answer(question);
+        } catch (EmployeeManagementSystem.aiservice.AiPrivacyGuard.PrivacyRejectedException
+                 | AccessDeniedException | IllegalArgumentException rejected) {
+            throw rejected;
+        } catch (RuntimeException unavailable) {
+            log.warn("AI agent unavailable, using the verified router: {}", unavailable.getClass().getSimpleName());
+            return service.reply(resolved);
         }
     }
 }

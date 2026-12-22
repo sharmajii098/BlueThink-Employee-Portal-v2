@@ -57,6 +57,7 @@ const ExpensePage = lazy(() => import("./pages/ExpensePage"));
 const TravelPage = lazy(() => import("./pages/TravelPage"));
 const AssetManagementPage = lazy(() => import("./pages/AssetManagementPage"));
 const SupportTicketPage = lazy(() => import("./pages/SupportTicketPage"));
+const FaceRegistrationPage = lazy(() => import("./pages/FaceRegistrationPage"));
 const BenefitsPage = lazy(() => import("./pages/BenefitsPage"));
 const LoanAdvancePage = lazy(() => import("./pages/LoanAdvancePage"));
 const WorkforceSchedulingPage = lazy(() => import("./pages/WorkforceSchedulingPage"));
@@ -265,6 +266,11 @@ function roleRoutes(role: string) {
         <Route
           path={`${b}/attendance`}
           element={<AttendancePage />}
+        />
+
+        <Route
+          path={`${b}/face-registration`}
+          element={<FaceRegistrationPage />}
         />
 
         <Route
