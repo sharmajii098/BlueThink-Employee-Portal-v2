@@ -720,3 +720,65 @@ html body .th-app.bt-studio .bt-ai-page .bt-ai-send:not(:disabled) { background:
 html body .th-app.bt-studio .bt-ai-page .bt-ai-send:disabled { background: #eef1f6 !important; }
 html body .th-app.bt-studio .bt-ai-page .bt-ai-analytics { border-radius: 16px !important; }
 html body .th-app.bt-studio .bt-ai-page .th-header-actions { flex-wrap: wrap; gap: 8px; }
+
+/* =====================================================================
+   Review fixes (23 Dec, from test-copy screenshots)
+   ===================================================================== */
+/* 1. Text boxes: one rounded outline only, no second square ring inside on focus. */
+html body .th-app.bt-studio .MuiInputBase-root :is(input, textarea).MuiInputBase-input:focus,
+html body .th-app.bt-studio .MuiInputBase-root :is(input, textarea).MuiInputBase-input:focus-visible {
+  outline: none !important; box-shadow: none !important; border: 0 !important;
+}
+html body .th-app.bt-studio .whatsapp-team-chat .bt-chat-composer .MuiOutlinedInput-root.Mui-focused { box-shadow: 0 0 0 3px rgb(var(--bt-rgb) / .14) !important; background: #fff !important; }
+html body .th-app.bt-studio .whatsapp-team-chat .bt-chat-composer .Mui-focused .MuiOutlinedInput-notchedOutline { border-width: 1px !important; }
+
+/* 2. Top-bar line: role colour across, BlueThink red accent; Admin (already red) gets logo blue. */
+html body .th-app.bt-studio .th-topbar::after { background: linear-gradient(90deg, var(--bt-blue) 0%, var(--bt-blue-2) 100%) !important; height: 3px; }
+html body .th-app.bt-studio .th-topbar::before {
+  content: ""; position: absolute; right: 24px; bottom: -1px; width: 56px; height: 3px; z-index: 1; pointer-events: none;
+  background: #e2231a;
+}
+html body .th-app.bt-studio.bt-studio-admin .th-topbar::before { background: #0042a4; }
+
+/* 3. Role badge in the top bar: normal case, readable size, no stamp look. */
+html body .th-app.bt-studio .th-topbar .bt-nav-role,
+html body .th-app.bt-studio .th-topbar .bt-nav-role * {
+  text-transform: none !important; letter-spacing: 0 !important; font-size: 12px !important; font-weight: 650 !important;
+}
+html body .th-app.bt-studio .th-topbar .bt-nav-role { padding: 3px 10px !important; border-radius: 999px !important; box-shadow: none !important; }
+
+/* 4. No grey scrollbar arrows: thin, quiet scrollbars. */
+html body .th-app.bt-studio * { scrollbar-width: thin; scrollbar-color: rgba(120,135,160,.35) transparent; }
+html body .th-app.bt-studio .th-sidebar { scrollbar-color: rgba(255,255,255,.18) transparent; }
+html body .th-app.bt-studio ::-webkit-scrollbar { width: 8px; height: 8px; }
+html body .th-app.bt-studio ::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+html body .th-app.bt-studio ::-webkit-scrollbar-thumb { background: rgba(120,135,160,.35); border-radius: 8px; }
+html body .th-app.bt-studio ::-webkit-scrollbar-track { background: transparent; }
+
+/* 5. Dashboard stat icons follow the role colour (no violet on the red Admin page). */
+html body .th-app.bt-studio :is(.bt9-blue, .bt9-violet) .bt9-stat-icon { background: var(--bt-blue-50) !important; color: var(--bt-blue) !important; }
+
+
+html body .bt-ai-role-employee { --bt-blue:#0b4aae; --bt-blue-2:#2f6df0; --bt-blue-deep:#0a2c6e; --bt-rgb:11 74 174; --bt-rgb2:47 109 240; }
+html body .bt-ai-role-hr { --bt-blue:#0f766e; --bt-blue-2:#14a396; --bt-blue-deep:#073b3c; --bt-rgb:15 118 110; --bt-rgb2:20 163 150; }
+html body .bt-ai-role-manager { --bt-blue:#6d3fd6; --bt-blue-2:#8b63f0; --bt-blue-deep:#2f1a6b; --bt-rgb:109 63 214; --bt-rgb2:139 99 240; }
+html body .bt-ai-role-admin { --bt-blue:#b4233c; --bt-blue-2:#e0435b; --bt-blue-deep:#4f0e1b; --bt-rgb:180 35 60; --bt-rgb2:224 67 91; }
+html body .bt-ai-dialog[class*="bt-ai-role-"] .bt-ai-dialog-header::after, html body .bt-ai-dialog[class*="bt-ai-role-"] .bt-ai-dialog-header::before { display: none !important; }
+/* 6. Floating BlueThink AI window in the role colour, matching the AI page. */
+html body .bt-ai-dialog[class*="bt-ai-role-"] { border-radius: 18px !important; overflow: hidden; box-shadow: 0 24px 60px rgba(10,26,58,.28) !important; border: 1px solid #e3e8f1 !important; }
+html body .bt-ai-dialog[class*="bt-ai-role-"] .bt-ai-dialog-header {
+  background:
+    radial-gradient(120% 160% at 100% 0%, rgb(var(--bt-rgb2) / .55) 0%, transparent 55%),
+    linear-gradient(120deg, var(--bt-blue-deep) 0%, var(--bt-blue) 70%, var(--bt-blue-2) 100%) !important;
+  border-bottom: 0 !important; box-shadow: none !important;
+}
+html body .bt-ai-dialog[class*="bt-ai-role-"] .bt-ai-dialog-header :is(*, svg) { color: #fff !important; -webkit-text-fill-color: #fff !important; }
+html body .bt-ai-dialog[class*="bt-ai-role-"] .bt-ai-dialog-header + * { border-top: 0 !important; }
+html body .bt-ai-dialog[class*="bt-ai-role-"] .bt-ai-dialog-conversation {
+  background-color: #f6f8fc !important;
+  background-image: radial-gradient(rgb(var(--bt-rgb) / .08) 1px, transparent 1px) !important; background-size: 20px 20px !important;
+}
+html body .bt-ai-dialog[class*="bt-ai-role-"] .MuiOutlinedInput-root { border-radius: 14px !important; }
+html body .bt-ai-dialog[class*="bt-ai-role-"] .Mui-focused .MuiOutlinedInput-notchedOutline { border-color: var(--bt-blue) !important; }
+html body .bt-ai-dialog[class*="bt-ai-role-"] .MuiInputLabel-root.Mui-focused { color: var(--bt-blue) !important; }
+html body .bt-ai-dialog[class*="bt-ai-role-"] :is(a, .MuiButton-text) { color: var(--bt-blue) !important; }
