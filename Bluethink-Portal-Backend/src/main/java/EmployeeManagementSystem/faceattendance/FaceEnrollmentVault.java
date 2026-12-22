@@ -57,6 +57,12 @@ public class FaceEnrollmentVault {
         return repository.existsByEmployeeId(employeeId);
     }
 
+    @Transactional(readOnly = true)
+    public boolean isApprovedForSelf(Long authenticatedEmployeeId, long employeeId) {
+        requireSameEmployee(authenticatedEmployeeId, employeeId);
+        return repository.existsByEmployeeIdAndApprovedAtIsNotNull(employeeId);
+    }
+
     /** Returns a plaintext template that the caller must wipe immediately after use. */
     @Transactional(readOnly = true)
     public byte[] openTemplateForSelf(Long authenticatedEmployeeId, long employeeId, String trustedModelSha256) {

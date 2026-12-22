@@ -53,6 +53,8 @@ import java.util.stream.Collectors;
 @RequestMapping("/api")
 public class FrontendApiController {
     private final EmployeeManagementSystem.faceattendance.FaceAttendanceGuard faceAttendanceGuard;
+    @org.springframework.beans.factory.annotation.Autowired
+    private EmployeeManagementSystem.service.PunchLocationPolicy punchLocationPolicy;
     // Configure shift start and grace using ATTENDANCE_OFFICE_START and ATTENDANCE_GRACE_MINUTES.
     private final EmployeeProfileRepository profileRepo;
     private final RegisterEmployeeRepository registerRepo;
@@ -885,6 +887,7 @@ public class FrontendApiController {
             a.setAttendanceDate(today);
         }
         if (a.getCheckInTime() != null) throw new ResponseStatusException(HttpStatus.CONFLICT, "Already punched in today");
+        punchLocationPolicy.requireOfficeLocation(body);
         LocalDateTime checkIn = LocalDateTime.now();
         a.setCheckInTime(checkIn);
         // Office start and grace period are deployment settings, not hardcoded UI policy.

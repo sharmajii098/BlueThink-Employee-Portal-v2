@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Alert, Box, Button, Card, CardContent, Checkbox, CircularProgress, FormControlLabel, Stack, Typography } from "@mui/material";
 import { api } from "../services/api";
+import FacePunchDialog from "../components/FacePunchDialog";
 
 type Status = { available: boolean; registered: boolean; policyVersion: string };
 const PHOTOS = 3;
@@ -17,6 +18,8 @@ export default function FaceRegistrationPage() {
   const [status, setStatus] = useState<Status | null>(null);
   const [agreed, setAgreed] = useState(false);
   const [cameraOn, setCameraOn] = useState(false);
+  const [practiceOpen, setPracticeOpen] = useState(false);
+  const [approval, setApproval] = useState<{ approved: boolean; enabled: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<{ type: "success" | "error" | "info"; text: string } | null>(null);
   const video = useRef<HTMLVideoElement>(null);
@@ -33,6 +36,7 @@ export default function FaceRegistrationPage() {
     try {
       const response = await api.get<Status>("/face-attendance/status");
       if (mounted.current) setStatus(response.data);
+      api.get("/face-attendance/punch-status").then(({ data }) => { if (mounted.current) setApproval({ approved: data?.approved === true, enabled: data?.enabled === true }); }).catch(() => undefined);
     } catch (error) {
       if (mounted.current) setNotice({ type: "error", text: errorMessage(error, "Face registration status could not be loaded.") });
     }
@@ -121,6 +125,7 @@ export default function FaceRegistrationPage() {
     {status && !status.available && <Alert severity="info">Face registration is not switched on.</Alert>}
     {status?.available && <Card><CardContent><Stack spacing={2}>
       <Typography variant="h6" fontWeight={800}>{status.registered ? "Your face is registered" : "Before you register"}</Typography>
+      {status.registered && approval && <Alert severity={approval.approved ? "success" : "info"}>{approval.approved ? (approval.enabled ? "HR has approved your face. Use Punch In with face on the Attendance page." : "HR has approved your face. Punch with face is not switched on yet.") : "Waiting for HR to confirm your face registration. Until then, punch in and out as usual."}</Alert>}
       {!status.registered && <>
         <Typography component="ul" sx={{ pl: 3, m: 0 }}>
           <li>Your photos are turned into a coded face pattern, then discarded.</li>
@@ -135,6 +140,8 @@ export default function FaceRegistrationPage() {
         {!cameraOn && <Button variant="contained" disabled={busy || (!status.registered && !agreed)} onClick={() => void startCamera()}>Start camera</Button>}
         {cameraOn && !status.registered && <Button variant="contained" disabled={busy || !agreed} onClick={() => void register()}>{busy ? "Registering…" : "Register my face"}</Button>}
         {cameraOn && status.registered && <Button variant="contained" disabled={busy} onClick={() => void test()}>{busy ? "Checking…" : "Test my face"}</Button>}
+        {status.registered && <Button variant="outlined" disabled={busy} onClick={() => { stopCamera(); setPracticeOpen(true); }}>Practice face punch</Button>}
+        {practiceOpen && <FacePunchDialog open onClose={() => setPracticeOpen(false)} />}
         {cameraOn && <Button variant="outlined" disabled={busy} onClick={stopCamera}>Stop camera</Button>}
         {status.registered && <Button color="error" variant="outlined" disabled={busy} onClick={remove}>Delete my face data</Button>}
       </Stack>
