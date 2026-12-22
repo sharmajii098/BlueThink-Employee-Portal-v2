@@ -9,6 +9,7 @@ import { api } from "../services/api";
 import type { RootState } from "../store";
 import PaginationBar from "../components/PaginationBar";
 import FacePunchDialog from "../components/FacePunchDialog";
+import { readPunchLocation } from "../utils/punchLocation";
 
 type Row = Record<string, any>;
 type Scope = "MY" | "TEAM" | "ORG";
@@ -187,10 +188,12 @@ export default function AttendancePage() {
     setPunchBusy(true);
     setError("");
     try {
-      await api.post(path, path.endsWith("punch-in") ? { workMode: punchMode } : undefined);
+      const body: Record<string, unknown> | undefined = path.endsWith("punch-in") ? { workMode: punchMode } : undefined;
+      if (body && locationCheck && punchMode !== "WFH") Object.assign(body, await readPunchLocation());
+      await api.post(path, body);
       await Promise.all([load(), loadCalendar()]);
     } catch (e: any) {
-      setError(e?.response?.data?.message || "Attendance action failed");
+      setError(e?.response?.data?.message || e?.message || "Attendance action failed");
     } finally {
       setPunchBusy(false);
     }
@@ -215,12 +218,13 @@ export default function AttendancePage() {
   const canPunch = role !== "ADMIN" && personalView;
   const [faceAvailable, setFaceAvailable] = useState(false);
   const [faceRequired, setFaceRequired] = useState(false);
+  const [locationCheck, setLocationCheck] = useState(false);
   const [faceAction, setFaceAction] = useState<"PUNCH_IN" | "PUNCH_OUT" | null>(null);
   useEffect(() => {
     if (!canPunch) return;
     let active = true;
     api.get("/face-attendance/status").then(({ data }) => { if (active) setFaceAvailable(data?.available === true); }).catch(() => undefined);
-    api.get("/face-attendance/punch-status").then(({ data }) => { if (active) setFaceRequired(data?.required === true); }).catch(() => undefined);
+    api.get("/face-attendance/punch-status").then(({ data }) => { if (active) { setFaceRequired(data?.required === true); setLocationCheck(data?.locationCheck === true); } }).catch(() => undefined);
     return () => { active = false; };
   }, [canPunch]);
   const title = personalView ? "My Attendance" : role === "MANAGER" ? "Team Attendance" : "Attendance Management";
@@ -255,7 +259,7 @@ export default function AttendancePage() {
       <button className="th-primary" disabled={loading || punchBusy || !!todayRecord?.checkInTime} onClick={() => faceRequired ? setFaceAction("PUNCH_IN") : punch("/attendance/punch-in")}>{faceRequired ? "Punch In with face" : "Punch In"}</button>
       <button className="th-outline" disabled={loading || punchBusy || !todayRecord?.checkInTime || !!todayRecord?.checkOutTime || expiredToday} onClick={() => faceRequired ? setFaceAction("PUNCH_OUT") : punch("/attendance/punch-out")}>{faceRequired ? "Punch Out with face" : "Punch Out"}</button>
       {faceAvailable && <Link className="th-outline" to={`/${role.toLowerCase()}/face-registration`}>Face registration</Link>}
-      {faceAction && <FacePunchDialog open action={faceAction} workMode={punchMode} onClose={() => setFaceAction(null)} onDone={() => { setFaceAction(null); void Promise.all([load(), loadCalendar()]); }} />}
+      {faceAction && <FacePunchDialog open action={faceAction} workMode={punchMode} locate={locationCheck && punchMode !== "WFH"} onClose={() => setFaceAction(null)} onDone={() => { setFaceAction(null); void Promise.all([load(), loadCalendar()]); }} />}
     </div>}
 
     <div className="th-card" style={{ marginBottom: 16 }}>

@@ -2,6 +2,7 @@ package EmployeeManagementSystem.faceattendance;
 
 import EmployeeManagementSystem.controller.FrontendApiController;
 import EmployeeManagementSystem.repository.EmployeeRepository;
+import EmployeeManagementSystem.service.PunchLocationPolicy;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -34,13 +35,16 @@ public class FacePunchController {
     private final FaceAttendanceGuard guard;
     private final ObjectProvider<FrontendApiController> portal;
     private final EmployeeRepository employees;
+    private final PunchLocationPolicy location;
 
     public FacePunchController(ObjectProvider<FacePunchService> punches, FaceAttendanceGuard guard,
-                               ObjectProvider<FrontendApiController> portal, EmployeeRepository employees) {
+                               ObjectProvider<FrontendApiController> portal, EmployeeRepository employees,
+                               PunchLocationPolicy location) {
         this.punches = punches;
         this.guard = guard;
         this.portal = portal;
         this.employees = employees;
+        this.location = location;
     }
 
     @GetMapping("/punch-status")
@@ -53,6 +57,7 @@ public class FacePunchController {
         out.put("registered", service != null && service.isRegistered(employeeId));
         out.put("approved", service != null && service.isApproved(employeeId));
         out.put("required", guard.faceRequiredFor(employeeId));
+        out.put("locationCheck", location.isEnabled());
         out.put("antiSpoof", service == null ? "OFF" : service.antiSpoofAvailable() ? service.settings().padMode().name() : "NOT_INSTALLED");
         return out;
     }
@@ -75,10 +80,19 @@ public class FacePunchController {
     public ResponseEntity<Map<String, Object>> punch(Authentication auth, @RequestParam("action") String action,
                                                      @RequestParam("token") String token,
                                                      @RequestParam(value = "workMode", required = false) String workMode,
+                                                     @RequestParam(value = "latitude", required = false) Double latitude,
+                                                     @RequestParam(value = "longitude", required = false) Double longitude,
+                                                     @RequestParam(value = "accuracy", required = false) Double accuracy,
                                                      @RequestParam("photo") List<MultipartFile> photos) {
         FacePunchService service = required();
         long employeeId = employeeId(auth);
         FacePunchAction punchAction = action(action);
+        Map<String, Object> punchBody = workModeBody(workMode);
+        if (latitude != null) punchBody.put("latitude", latitude);
+        if (longitude != null) punchBody.put("longitude", longitude);
+        if (accuracy != null) punchBody.put("accuracy", accuracy);
+        // Check the location before the face, so a wrong place does not use up the face check.
+        if (punchAction == FacePunchAction.PUNCH_IN) location.requireOfficeLocation(punchBody);
         List<byte[]> frames = read(photos);
         FaceLivenessRules.Decision decision;
         try {
@@ -90,7 +104,7 @@ public class FacePunchController {
         if (!decision.passed()) return ResponseEntity.status(HttpStatus.FORBIDDEN).body(out);
         FrontendApiController attendance = portal.getObject();
         Map<String, Object> record = guard.runVerified(() -> punchAction == FacePunchAction.PUNCH_IN
-                ? attendance.punchIn(auth, workModeBody(workMode))
+                ? attendance.punchIn(auth, punchBody)
                 : attendance.punchOut(auth));
         out.put("attendance", record);
         return ResponseEntity.ok(out);

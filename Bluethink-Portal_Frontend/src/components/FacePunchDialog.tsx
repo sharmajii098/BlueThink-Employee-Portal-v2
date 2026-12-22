@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, LinearProgress, Stack, Typography } from "@mui/material";
 import { api } from "../services/api";
+import { readPunchLocation } from "../utils/punchLocation";
 
 type Action = "PUNCH_IN" | "PUNCH_OUT";
 type Turn = "LEFT" | "RIGHT";
@@ -11,6 +12,8 @@ type Props = {
   /** Punch in or out. Leave out for practice: nothing is recorded. */
   action?: Action;
   workMode?: string;
+  /** Send the device location with a punch-in (Work From Office when the location check is on). */
+  locate?: boolean;
   onClose: () => void;
   onDone?: () => void;
 };
@@ -20,7 +23,7 @@ const score = (value?: number | null) => typeof value === "number" ? value.toFix
 const arrow = (turn: Turn) => turn === "LEFT" ? "\u2190" : "\u2192";
 
 /** Camera check with a head turn chosen by the server. The preview is mirrored, so "your left" is on the left of the screen. */
-export default function FacePunchDialog({ open, action, workMode, onClose, onDone }: Props) {
+export default function FacePunchDialog({ open, action, workMode, locate, onClose, onDone }: Props) {
   const practice = !action;
   const video = useRef<HTMLVideoElement>(null);
   const stream = useRef<MediaStream | null>(null);
@@ -88,10 +91,13 @@ export default function FacePunchDialog({ open, action, workMode, onClose, onDon
         const { data } = await api.post<Result>("/face-attendance/practice", form, { headers: { "Content-Type": "multipart/form-data" } });
         setResult(data);
       } else {
+        let where: { latitude: number; longitude: number; accuracy: number } | null = null;
+        if (locate && action === "PUNCH_IN") { setStep("Checking your location..."); where = await readPunchLocation(); }
         const { data: challenge } = await api.post<{ token: string; turn: Turn }>("/face-attendance/punch-challenge", { action });
         await capture(challenge.turn, form);
         form.append("action", action!); form.append("token", challenge.token);
         if (workMode) form.append("workMode", workMode);
+        if (where) { form.append("latitude", String(where.latitude)); form.append("longitude", String(where.longitude)); form.append("accuracy", String(where.accuracy)); }
         const { data } = await api.post<Result>("/face-attendance/punch", form, { headers: { "Content-Type": "multipart/form-data" } });
         setResult(data);
         if (data.passed) { stop(); onDone?.(); }
