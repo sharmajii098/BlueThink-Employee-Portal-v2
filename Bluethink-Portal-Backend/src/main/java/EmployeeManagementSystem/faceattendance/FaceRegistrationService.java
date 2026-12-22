@@ -75,6 +75,37 @@ public class FaceRegistrationService {
         }
     }
 
+    /** Score of the camera photos against the stored face, and whether every photo reached the threshold. */
+    public record MatchScore(boolean matched, double lowestScore, double threshold) { }
+
+    /**
+     * Practice check with a score: every photo must reach the threshold, so one lucky frame cannot pass.
+     * The answer must never be used to record attendance.
+     */
+    public MatchScore scoreMatch(long employeeId, List<byte[]> frames, double threshold) {
+        if (frames == null || frames.isEmpty() || frames.size() > FRAMES) {
+            throw new IllegalArgumentException("Send 1 to " + FRAMES + " photos.");
+        }
+        if (!(threshold > 0 && threshold < 1)) throw new IllegalStateException("The face match threshold must be between 0 and 1.");
+        byte[] stored = vault.openTemplateForSelf(employeeId, employeeId, modelSha256);
+        float[] reference = null;
+        double lowest = 1.0;
+        try {
+            reference = SFaceEmbeddingCodec.decode(stored);
+            for (byte[] frame : frames) {
+                float[] observed = vector(frame);
+                try {
+                    lowest = Math.min(lowest, SFaceEmbeddingCodec.cosineSimilarity(reference, observed));
+                } finally {
+                    Arrays.fill(observed, 0f);
+                }
+            }
+        } finally {
+            Arrays.fill(stored, (byte) 0);
+            if (reference != null) Arrays.fill(reference, 0f);
+        }
+        return new MatchScore(lowest >= threshold, Math.round(lowest * 100) / 100.0, threshold);
+    }
     public void delete(long employeeId) {
         vault.revokeForSelf(employeeId, employeeId);
     }

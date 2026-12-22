@@ -2,6 +2,7 @@ package EmployeeManagementSystem.faceattendance;
 
 import EmployeeManagementSystem.repository.EmployeeRepository;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -29,9 +30,14 @@ public class FaceRegistrationController {
     private final ObjectProvider<FaceRegistrationService> registration;
     private final EmployeeRepository employees;
 
-    public FaceRegistrationController(ObjectProvider<FaceRegistrationService> registration, EmployeeRepository employees) {
+    /** Webcam-tested starting point; OpenCV's 0.363 demo value lets similar-looking people through. */
+    private final double matchThreshold;
+
+    public FaceRegistrationController(ObjectProvider<FaceRegistrationService> registration, EmployeeRepository employees,
+                                      @Value("${bluethink.face-attendance.match-threshold:0.50}") double matchThreshold) {
         this.registration = registration;
         this.employees = employees;
+        this.matchThreshold = matchThreshold;
     }
 
     @GetMapping("/status")
@@ -67,20 +73,26 @@ public class FaceRegistrationController {
     }
 
     @PostMapping("/test")
-    public Map<String, Object> test(Authentication auth, @RequestParam("photo") MultipartFile photo) {
+    public Map<String, Object> test(Authentication auth, @RequestParam("photo") List<MultipartFile> photos) {
         FaceRegistrationService service = required();
         long employeeId = employeeId(auth);
         if (!service.isRegistered(employeeId)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Register your face first.");
         }
-        byte[] frame = read(photo);
+        List<byte[]> frames = new ArrayList<>();
         try {
-            return Map.of("matched", service.testMatch(employeeId, frame));
+            for (MultipartFile photo : photos) frames.add(read(photo));
+            FaceRegistrationService.MatchScore result = service.scoreMatch(employeeId, frames, matchThreshold);
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("matched", result.matched());
+            out.put("score", result.lowestScore());
+            out.put("threshold", result.threshold());
+            out.put("photos", frames.size());
+            return out;
         } finally {
-            Arrays.fill(frame, (byte) 0);
+            for (byte[] frame : frames) Arrays.fill(frame, (byte) 0);
         }
     }
-
     @DeleteMapping("/registration")
     public Map<String, Object> delete(Authentication auth) {
         required().delete(employeeId(auth));

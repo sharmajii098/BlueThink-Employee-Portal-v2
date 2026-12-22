@@ -68,6 +68,18 @@ class FaceRegistrationServiceTest {
         assertFalse(service(false).testMatch(7, new byte[]{1}));
     }
 
+    @Test void scoreMatchNeedsEveryPhotoAboveTheThreshold() {
+        float[] own = new float[SFaceEmbeddingCodec.DIMENSIONS];
+        own[3] = 1f;
+        when(vault.openTemplateForSelf(7L, 7L, MODEL)).thenAnswer(call -> SFaceEmbeddingCodec.encode(own));
+        FaceRegistrationService.MatchScore same = service(true).scoreMatch(7, photos(3, 3, 3), 0.5);
+        assertTrue(same.matched());
+        assertEquals(1.0, same.lowestScore(), 0.001);
+        FaceRegistrationService.MatchScore oneOther = service(true).scoreMatch(7, photos(3, 4, 3), 0.5);
+        assertFalse(oneOther.matched());
+        assertEquals(0.0, oneOther.lowestScore(), 0.001);
+        assertThrows(IllegalArgumentException.class, () -> service(true).scoreMatch(7, photos(3, 3, 3, 3), 0.5));
+    }
     @Test void alteredOrMissingModelFilesAreRejected() throws Exception {
         Path file = Files.createTempFile("model", ".onnx");
         try {

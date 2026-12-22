@@ -93,9 +93,15 @@ export default function FaceRegistrationPage() {
 
   const test = () => run(async () => {
     const form = new FormData();
-    form.append("photo", await takePhoto(), "test.jpg");
-    const response = await api.post<{ matched: boolean }>("/face-attendance/test", form, { headers: { "Content-Type": "multipart/form-data" } });
-    setNotice(response.data.matched ? { type: "success", text: "Your face matched." } : { type: "info", text: "No match. Face the camera in good light and try again." });
+    for (let i = 0; i < PHOTOS; i++) {
+      form.append("photo", await takePhoto(), `test-${i + 1}.jpg`);
+      if (i < PHOTOS - 1) await new Promise(resolve => window.setTimeout(resolve, 500));
+    }
+    const response = await api.post<{ matched: boolean; score?: number; threshold?: number }>("/face-attendance/test", form, { headers: { "Content-Type": "multipart/form-data" } });
+    const { matched, score, threshold } = response.data;
+    const detail = typeof score === "number" && typeof threshold === "number" ? ` Score ${score.toFixed(2)} (needs ${threshold.toFixed(2)} on all ${PHOTOS} photos).` : "";
+    setNotice(matched ? { type: "success", text: `Your face matched.${detail}` } : { type: "info", text: `No match.${detail} Face the camera in good light and try again.` });
+  
   }, "The face test could not be completed.");
 
   const remove = () => {
