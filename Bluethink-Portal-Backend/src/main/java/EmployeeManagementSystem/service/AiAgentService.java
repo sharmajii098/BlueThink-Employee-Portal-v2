@@ -154,6 +154,8 @@ public class AiAgentService {
                 + "- For anything about the user's own records (attendance, leave, timesheets, payroll, requests, assets, training and similar), "
                 + "or their team's records if their role allows it, call portal_records with a short, clear English request such as "
                 + "'my leave balance', 'my attendance from 2026-12-01 to 2026-12-21' or 'my team's pending timesheets'. Turn relative dates into real dates.\n"
+                + "- A follow-up such as 'the month before that' or 'and the week after?' counts from the period in the user's previous question, "
+                + "not from today. Work out the new dates from that period, put them in the tool request, and name that period in your answer.\n"
                 + "- For company policies, rules and procedures, call company_documents, and also portal_records with a request such as 'leave policy'.\n"
                 + "- You may call tools several times and combine the results. State only what the tool results show. "
                 + "Never invent records, statuses, numbers, names or policy text. A day or item missing from the results has no record: "
@@ -178,6 +180,7 @@ public class AiAgentService {
                 + "; tomorrow " + today.plusDays(1) + "; this week " + weekStart + " to " + today
                 + "; last week " + weekStart.minusWeeks(1) + " to " + weekStart.minusDays(1)
                 + "; this month " + month.atDay(1) + " to " + today + "; last month " + last.atDay(1) + " to " + last.atEndOfMonth()
+                + "; month before last " + last.minusMonths(1).atDay(1) + " to " + last.minusMonths(1).atEndOfMonth()
                 + "; this year " + today.withDayOfYear(1) + " to " + today + ". Always pass full YYYY-MM-DD dates to tools.\n";
     }
 
