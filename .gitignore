@@ -84,6 +84,7 @@ PRIVATE-Recovery*/
 !/deploy/initdb/005_face_attendance.sql
 !/deploy/migrations/20261222_face_attendance.sql
 !/deploy/migrations/20261223_face_enrollment_approval.sql
+!/deploy/migrations/20261223_attendance_one_row_per_day.sql
 
 # Face recognition model files are supplied separately, never committed
 *.onnx
