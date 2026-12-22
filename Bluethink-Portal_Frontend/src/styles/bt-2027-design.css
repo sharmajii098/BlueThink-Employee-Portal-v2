@@ -1,0 +1,618 @@
+/* =====================================================================
+   BlueThink 2027 design layer. Loaded last; one look for every role.
+   Clean corporate: BlueThink logo blue for action, logo red only as a
+   small accent, a deep navy sidebar, white cards on a cool grey canvas.
+   Roles keep a small coloured badge instead of a whole palette.
+   To undo the redesign, remove its import from main.tsx.
+   ===================================================================== */
+:root {
+  --bt-blue: #0b4aae;
+  --bt-blue-600: #093f96;
+  --bt-blue-700: #072f72;
+  --bt-blue-50: #edf3ff;
+  --bt-blue-100: #dbe7ff;
+  --bt-red: #e2231a;
+  --bt-navy: #0a1a3a;
+  --bt-navy-2: #0e2350;
+  --bt-ink: #101c33;
+  --bt-text: #24324a;
+  --bt-muted: #5f6f88;
+  --bt-line: #e3e8f1;
+  --bt-line-strong: #cfd8e6;
+  --bt-canvas: #f4f6fb;
+  --bt-surface: #ffffff;
+  --bt-soft: #f7f9fc;
+  --bt-green: #0f9f6e;
+  --bt-amber: #c97a0a;
+  --bt-violet: #6a4cd6;
+  --bt-radius: 14px;
+  --bt-radius-sm: 10px;
+  --bt-shadow: 0 1px 2px rgba(16, 28, 51, .05), 0 4px 14px rgba(16, 28, 51, .05);
+  --bt-shadow-lift: 0 2px 4px rgba(16, 28, 51, .06), 0 14px 32px rgba(16, 28, 51, .10);
+  --bt-font: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+}
+
+/* One palette for every role: overrides the per-role variables of older layers. */
+html body .th-app.bt-studio,
+html body .th-app.bt-studio.bt-studio-admin,
+html body .th-app.bt-studio.bt-studio-hr,
+html body .th-app.bt-studio.bt-studio-manager,
+html body .th-app.bt-studio.bt-studio-employee {
+  --bt-accent:var(--bt-blue) !important; --bt-tint:var(--bt-blue-50) !important; --bt-canvas:#f4f6fb !important;
+  --bt-ink:#101c33 !important; --bt-muted:#5f6f88 !important; --bt-line:#e3e8f1 !important;
+  --bt-surface:#ffffff !important; --bt-card:#ffffff !important; --bt-highlight:#e2231a !important;
+  --bt-sidebar:#0a1a3a !important; --bt-sidebar-end:#0e2350 !important; --bt-side-text:#ffffff !important; --bt-side-muted:#a9b8d6 !important;
+  --role-accent:var(--bt-blue) !important; --role-focus:var(--bt-blue-2) !important; --role-surface:#f4f6fb !important; --role-panel:#ffffff !important;
+  --role-ink:#101c33 !important; --role-muted:#5f6f88 !important; --role-line:#e3e8f1 !important; --role-soft:var(--bt-blue-50) !important;
+  --work-surface:#f4f6fb !important; --work-ink:#101c33 !important; --work-muted:#5f6f88 !important; --work-line:#e3e8f1 !important;
+  --primary:var(--bt-blue) !important; --primary-color:var(--bt-blue) !important; --surface-soft:var(--bt-blue-50) !important;
+  --th-bg:#f4f6fb !important; --th-border:#e3e8f1 !important; --th-text:#24324a !important; --th-ink:#101c33 !important;
+  --bt9-ink:#101c33 !important; --bt9-line:#e3e8f1 !important; --bt11-ink:#101c33 !important; --bt11-line:#e3e8f1 !important; --bt11-canvas:#f4f6fb !important;
+  --bt19-chart-one:var(--bt-blue) !important; --bt19-chart-two:#2f9bd8 !important; --bt19-chart-three:#e2231a !important;
+  --bt19-chart-four:#0f9f6e !important; --bt19-chart-five:#c97a0a !important; --bt19-chart-six:#6a4cd6 !important;
+}
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* ---------- Canvas and type ---------- */
+html body, html body .th-app.bt-studio, html body .th-app.bt-studio .th-main {
+  background: var(--bt-canvas) !important;
+  color: var(--bt-text) !important;
+  font-family: var(--bt-font) !important;
+}
+html body .th-app.bt-studio :is(h1, h2, h3, h4, h5, h6, strong, .bt9-card-heading-text h2, .bt9-card-heading-text h3, [class*="heading"] h2, [class*="heading"] h3) {
+  font-family: var(--bt-font) !important;
+  letter-spacing: -0.015em;
+}
+html body .th-app.bt-studio :is(h1, h2, h3) { color: var(--bt-ink) !important; }
+html body .th-app.bt-studio .th-content { background: transparent !important; }
+html body .th-app.bt-studio .bt-workspace-trail { display: none !important; }
+
+/* ---------- Sidebar: deep navy, same for every role ---------- */
+html body .th-app.bt-studio .th-sidebar {
+  background: linear-gradient(180deg, var(--bt-navy) 0%, var(--bt-navy-2) 100%) !important;
+  border-right: 0 !important;
+  box-shadow: 1px 0 0 rgba(255, 255, 255, .04) inset !important;
+  color: #c9d5ec !important;
+}
+html body .th-app.bt-studio .th-sidebar::before,
+html body .th-app.bt-studio .th-sidebar::after { display: none !important; }
+html body .th-app.bt-studio .th-brand {
+  background: #fff !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .25) !important;
+}
+html body .th-app.bt-studio .th-profile {
+  background: rgba(255, 255, 255, .06) !important;
+  border: 1px solid rgba(255, 255, 255, .08) !important;
+  box-shadow: none !important;
+  color: #fff !important;
+  border-radius: 12px !important;
+}
+html body .th-app.bt-studio .th-profile :is(strong, b, .th-profile-name, div) { color: #fff !important; }
+html body .th-app.bt-studio .th-profile :is(small, .th-profile-designation, span) { color: #a9b8d6 !important; }
+html body .th-app.bt-studio .th-profile-avatar {
+  background: linear-gradient(135deg, var(--bt-blue-2), var(--bt-blue)) !important;
+  color: #fff !important;
+  border: 2px solid rgba(255, 255, 255, .18) !important;
+}
+html body .th-app.bt-studio .th-role-badge {
+  background: rgba(255, 255, 255, .1) !important;
+  color: #fff !important;
+  border: 1px solid rgba(255, 255, 255, .16) !important;
+}
+html body .th-app.bt-studio .th-menu-label { color: #7f92b8 !important; letter-spacing: .08em; }
+html body .th-app.bt-studio .th-nav-button {
+  color: #c9d5ec !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+  font-weight: 550 !important;
+  transition: background .15s ease, color .15s ease;
+}
+html body .th-app.bt-studio .th-nav-button :is(svg, .MuiSvgIcon-root) { color: #8fa6cf !important; }
+html body .th-app.bt-studio .th-nav-button:hover { background: rgba(255, 255, 255, .07) !important; color: #fff !important; }
+html body .th-app.bt-studio .th-nav-button.active {
+  background: linear-gradient(90deg, rgb(var(--bt-rgb2) / .35), rgb(var(--bt-rgb2) / .12)) !important;
+  color: #fff !important;
+  box-shadow: inset 3px 0 0 var(--bt-blue-2) !important;
+}
+html body .th-app.bt-studio .th-nav-button.active :is(svg, .MuiSvgIcon-root) { color: #fff !important; }
+html body .th-app.bt-studio .th-nav-button.active::after,
+html body .th-app.bt-studio .th-nav-button.active::before { display: none !important; }
+html body .th-app.bt-studio .th-nav-group :is(a, button):not(.th-nav-button) { color: #b4c3e0 !important; background: transparent !important; }
+html body .th-app.bt-studio .th-nav-group :is(a, button):not(.th-nav-button):hover { color: #fff !important; background: rgba(255, 255, 255, .06) !important; }
+html body .th-app.bt-studio .th-nav-group :is(a, button):not(.th-nav-button).active,
+html body .th-app.bt-studio .th-nav-group :is(a, button):not(.th-nav-button)[aria-current="page"] { color: #fff !important; background: rgb(var(--bt-rgb2) / .22) !important; }
+html body .th-app.bt-studio .th-sidebar-footer { color: #7f92b8 !important; border-color: rgba(255, 255, 255, .08) !important; }
+html body .th-app.bt-studio .th-sidebar ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .18) !important; }
+
+/* ---------- Top bar ---------- */
+html body .th-app.bt-studio .th-topbar {
+  background: rgba(255, 255, 255, .86) !important;
+  backdrop-filter: saturate(1.4) blur(10px);
+  border-bottom: 1px solid var(--bt-line) !important;
+  box-shadow: none !important;
+}
+html body .th-app.bt-studio .th-search {
+  background: var(--bt-soft) !important;
+  border: 1px solid var(--bt-line) !important;
+  border-radius: 10px !important;
+}
+html body .th-app.bt-studio :is(.th-date, .th-icon-btn, .th-user) {
+  background: #fff !important;
+  border: 1px solid var(--bt-line) !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+  color: var(--bt-text) !important;
+}
+html body .th-app.bt-studio .th-page-context :is(h1, h2, strong) { color: var(--bt-ink) !important; }
+
+/* ---------- Page headers ---------- */
+html body .th-app.bt-studio .th-page-shell > :is(.th-header, .th-page-header, header:not(.bt-compact-dashboard-top)) h1,
+html body .th-app.bt-studio .th-header h1 {
+  font-size: clamp(24px, 2.2vw, 30px) !important;
+  font-weight: 700 !important;
+  color: var(--bt-ink) !important;
+}
+
+/* ---------- Dashboard hero ---------- */
+html body .th-app.bt-studio .bt-compact-dashboard-top {
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgb(var(--bt-rgb2) / .45) 0%, transparent 45%),
+    radial-gradient(80% 120% at 0% 100%, rgba(226, 35, 26, .16) 0%, transparent 50%),
+    linear-gradient(120deg, var(--bt-blue-deep) 0%, var(--bt-blue) 60%, var(--bt-blue-2) 100%) !important;
+  border: 0 !important;
+  border-radius: 18px !important;
+  box-shadow: 0 18px 40px rgb(var(--bt-rgb) / .22) !important;
+  color: #fff !important;
+  position: relative;
+  overflow: hidden;
+}
+html body .th-app.bt-studio .bt-compact-dashboard-top::after {
+  content: "";
+  position: absolute; inset: 0;
+  background-image: linear-gradient(rgba(255, 255, 255, .06) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .06) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 60%);
+  pointer-events: none;
+}
+html body .th-app.bt-studio .bt-compact-dashboard-top > * { position: relative; z-index: 1; }
+html body .th-app.bt-studio .bt-compact-dashboard-top :is(h1, h2, strong, span, small, p, div) { color: #fff !important; font-family: var(--bt-font) !important; }
+html body .th-app.bt-studio .bt-compact-dashboard-top :is(.bt-compact-dashboard-kicker, .bt19-refresh-status, small) { color: rgba(255, 255, 255, .78) !important; }
+html body .th-app.bt-studio .bt-compact-dashboard-top h1 { font-size: clamp(26px, 2.6vw, 34px) !important; font-weight: 700 !important; letter-spacing: -0.025em !important; }
+html body .th-app.bt-studio .bt19-dashboard-identity {
+  background: rgba(255, 255, 255, .14) !important;
+  border: 1px solid rgba(255, 255, 255, .22) !important;
+  color: #fff !important;
+}
+html body .th-app.bt-studio .bt-compact-dashboard-primary {
+  background: #fff !important; color: var(--bt-blue) !important; border: 0 !important;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .15) !important;
+}
+html body .th-app.bt-studio .bt-compact-dashboard-primary :is(span, svg) { color: var(--bt-blue) !important; }
+html body .th-app.bt-studio :is(.bt-compact-dashboard-secondary, .bt-compact-dashboard-refresh) {
+  background: rgba(255, 255, 255, .12) !important; color: #fff !important;
+  border: 1px solid rgba(255, 255, 255, .28) !important; box-shadow: none !important;
+}
+html body .th-app.bt-studio :is(.bt-compact-dashboard-secondary, .bt-compact-dashboard-refresh) :is(span, svg) { color: #fff !important; }
+html body .th-app.bt-studio .bt-dashboard-subhead { color: var(--bt-muted) !important; }
+
+/* ---------- KPI cards ---------- */
+html body .th-app.bt-studio .bt9-stat {
+  background: var(--bt-surface) !important;
+  border: 1px solid var(--bt-line) !important;
+  border-radius: var(--bt-radius) !important;
+  box-shadow: var(--bt-shadow) !important;
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+html body .th-app.bt-studio .bt9-stat::before, html body .th-app.bt-studio .bt9-stat::after { display: none !important; }
+html body .th-app.bt-studio .bt9-stat:hover { transform: translateY(-2px); box-shadow: var(--bt-shadow-lift) !important; }
+html body .th-app.bt-studio .bt9-stat-value { color: var(--bt-ink) !important; font-weight: 750 !important; font-family: var(--bt-font) !important; letter-spacing: -0.03em !important; }
+html body .th-app.bt-studio .bt9-stat-label { color: var(--bt-text) !important; font-weight: 600 !important; }
+html body .th-app.bt-studio .bt9-stat-note { color: var(--bt-muted) !important; }
+html body .th-app.bt-studio .bt9-stat-icon { border-radius: 12px !important; border: 0 !important; }
+html body .th-app.bt-studio .bt9-blue .bt9-stat-icon { background: var(--bt-blue-50) !important; color: var(--bt-blue) !important; }
+html body .th-app.bt-studio .bt9-amber .bt9-stat-icon { background: #fff4e0 !important; color: var(--bt-amber) !important; }
+html body .th-app.bt-studio .bt9-violet .bt9-stat-icon { background: #f0ecff !important; color: var(--bt-violet) !important; }
+html body .th-app.bt-studio .bt9-green .bt9-stat-icon { background: #e7ebf4 !important; color: var(--bt-green) !important; }
+html body .th-app.bt-studio :is(.bt9-blue, .bt9-amber, .bt9-violet, .bt9-green) .bt9-stat-icon svg { color: inherit !important; }
+
+/* ---------- Cards and panels ---------- */
+html body .th-app.bt-studio :is(.bt9-card, .th-card, .th-panel, .th-table-card, .MuiCard-root, .MuiPaper-outlined) {
+  background: var(--bt-surface) !important;
+  border: 1px solid var(--bt-line) !important;
+  border-radius: var(--bt-radius) !important;
+  box-shadow: var(--bt-shadow) !important;
+}
+html body .th-app.bt-studio :is(.bt9-card, .th-card)::before { display: none !important; }
+html body .th-app.bt-studio .bt9-card-heading { border-color: var(--bt-line) !important; }
+html body .th-app.bt-studio .bt9-card-heading :is(h2, h3, strong) { font-family: var(--bt-font) !important; font-weight: 650 !important; color: var(--bt-ink) !important; font-size: 16px !important; }
+html body .th-app.bt-studio .bt9-card-heading :is(span, small, p) { color: var(--bt-muted) !important; }
+html body .th-app.bt-studio .bt9-card-heading > span:first-child,
+html body .th-app.bt-studio .bt9-card-heading [class*="icon"] { background: var(--bt-blue-50) !important; color: var(--bt-blue) !important; }
+html body .th-app.bt-studio .bt9-text-link { color: var(--bt-blue) !important; font-weight: 600 !important; }
+html body .th-app.bt-studio .bt9-empty { color: var(--bt-muted) !important; }
+
+/* ---------- Buttons ---------- */
+html body .th-app.bt-studio :is(.th-primary, .bt10-work-action:not(.secondary)) {
+  background: var(--bt-blue) !important;
+  border: 1px solid var(--bt-blue) !important;
+  color: #fff !important;
+  border-radius: var(--bt-radius-sm) !important;
+  font-weight: 600 !important;
+  box-shadow: 0 1px 2px rgb(var(--bt-rgb) / .25) !important;
+}
+html body .th-app.bt-studio :is(.th-primary, .bt10-work-action:not(.secondary)):hover:not(:disabled) { background: var(--bt-blue-600) !important; }
+html body .th-app.bt-studio :is(.th-outline, .bt10-work-action.secondary) {
+  background: #fff !important;
+  border: 1px solid var(--bt-line-strong) !important;
+  color: var(--bt-ink) !important;
+  border-radius: var(--bt-radius-sm) !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+}
+html body .th-app.bt-studio :is(.th-outline, .bt10-work-action.secondary):hover:not(:disabled) { border-color: var(--bt-blue) !important; color: var(--bt-blue) !important; background: var(--bt-blue-50) !important; }
+html body .th-app.bt-studio :is(.th-primary, .th-outline):disabled { opacity: .5 !important; }
+html body .th-app.bt-studio :is(button, a, input, select, textarea):focus-visible { outline: 3px solid rgb(var(--bt-rgb) / .35) !important; outline-offset: 2px; }
+
+/* ---------- Forms ---------- */
+html body .th-app.bt-studio :is(.th-content input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), .th-content select, .th-content textarea) {
+  background: #fff !important;
+  border: 1px solid var(--bt-line-strong) !important;
+  border-radius: var(--bt-radius-sm) !important;
+  color: var(--bt-ink) !important;
+  font-family: var(--bt-font) !important;
+}
+html body .th-app.bt-studio :is(.th-content input, .th-content select, .th-content textarea):focus { border-color: var(--bt-blue) !important; box-shadow: 0 0 0 3px rgb(var(--bt-rgb) / .14) !important; }
+
+/* ---------- Tabs (My / Team / Organisation) ---------- */
+html body .th-app.bt-studio .portal-scope-tabs {
+  background: #fff !important; border: 1px solid var(--bt-line) !important; border-radius: 12px !important; box-shadow: none !important;
+}
+html body .th-app.bt-studio .portal-scope-tabs button { color: var(--bt-muted) !important; background: transparent !important; border-radius: 9px !important; }
+html body .th-app.bt-studio .portal-scope-tabs button.active { background: var(--bt-blue) !important; color: #fff !important; }
+
+/* ---------- Tables ---------- */
+html body .th-app.bt-studio .th-content table { border-collapse: separate !important; border-spacing: 0; }
+html body .th-app.bt-studio .th-content :is(thead th, .MuiTableCell-head) {
+  background: var(--bt-soft) !important;
+  color: var(--bt-muted) !important;
+  font-size: 11.5px !important;
+  font-weight: 650 !important;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  border-bottom: 1px solid var(--bt-line) !important;
+}
+html body .th-app.bt-studio .th-content :is(tbody td, .MuiTableCell-body) { border-bottom: 1px solid var(--bt-line) !important; color: var(--bt-text) !important; }
+html body .th-app.bt-studio .th-content tbody tr:hover td { background: #f8fbff !important; }
+
+/* ---------- Status chips ---------- */
+html body .th-app.bt-studio :is(.th-badge, .th-status, [class*="status-pill"]) { border-radius: 999px !important; font-weight: 650 !important; }
+
+/* ---------- Attendance calendar ---------- */
+html body .th-app.bt-studio .th-content :is([class*="calendar"] [class*="weekend"], [class*="cal-cell"][class*="weekend"]) { background: #f7f9fc !important; }
+
+/* ---------- Alerts ---------- */
+html body .th-app.bt-studio .th-alert.error { background: #fff1f0 !important; border: 1px solid #ffd4d1 !important; color: #a3170f !important; border-radius: 12px !important; }
+
+/* ---------- Role badge colours (the only per-role colour left) ---------- */
+html body .th-app.bt-studio .th-role-admin { box-shadow: inset 0 0 0 1px rgba(255, 120, 110, .6) !important; }
+html body .th-app.bt-studio .th-role-hr { box-shadow: inset 0 0 0 1px rgba(60, 210, 170, .6) !important; }
+html body .th-app.bt-studio .th-role-manager { box-shadow: inset 0 0 0 1px rgba(170, 150, 255, .7) !important; }
+html body .th-app.bt-studio .th-role-employee { box-shadow: inset 0 0 0 1px rgba(120, 170, 255, .7) !important; }
+
+/* =====================================================================
+   Sign-in page
+   ===================================================================== */
+html body .bt-auth.bt26-auth.bt-premium-auth { background: #f4f6fb !important; font-family: "Inter","Segoe UI",system-ui,sans-serif !important; }
+html body .bt-auth.bt26-auth.bt-premium-auth .bt-auth-hero {
+  background:
+    radial-gradient(90% 70% at 85% 10%, rgba(91, 147, 255, .45) 0%, transparent 55%),
+    radial-gradient(70% 60% at 10% 95%, rgba(226, 35, 26, .22) 0%, transparent 55%),
+    linear-gradient(150deg, #071a45 0%, #0a2c6e 45%, #0b4aae 100%) !important;
+  color: #fff !important;
+}
+html body .bt-auth.bt26-auth.bt-premium-auth .bt-auth-hero-grain {
+  background-image: linear-gradient(rgba(255, 255, 255, .05) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .05) 1px, transparent 1px) !important;
+  background-size: 32px 32px !important;
+  opacity: 1 !important;
+  mask-image: radial-gradient(70% 70% at 50% 40%, #000 30%, transparent 80%);
+}
+html body .bt-auth.bt26-auth.bt-premium-auth .bt-login-tile.tile-main {
+  background: linear-gradient(160deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, .06)) !important;
+  border: 1px solid rgba(255, 255, 255, .35) !important;
+  backdrop-filter: blur(6px);
+}
+html body .bt-auth.bt26-auth.bt-premium-auth .bt-login-tile.tile-back { background: linear-gradient(160deg, #ff5a4f, #e2231a) !important; opacity: .9; }
+html body .bt-auth.bt26-auth.bt-premium-auth :is(.bt-login-float) {
+  background: rgba(255, 255, 255, .1) !important; border: 1px solid rgba(255, 255, 255, .25) !important; color: #fff !important;
+}
+html body .bt-auth.bt26-auth.bt-premium-auth .bt-login-orbit { border-color: rgba(255, 255, 255, .18) !important; }
+html body .bt-auth.bt26-auth.bt-premium-auth :is(.bt-auth-hero h1, .bt-auth-hero h2) { color: #fff !important; font-family: "Inter","Segoe UI",system-ui,sans-serif !important; letter-spacing: -0.035em !important; }
+html body .bt-auth.bt26-auth.bt-premium-auth .bt-auth-hero :is(em, i) { color: #9cc0ff !important; font-family: "Inter","Segoe UI",system-ui,sans-serif !important; font-style: normal !important; }
+html body .bt-auth.bt26-auth.bt-premium-auth :is(.bt-auth-hero-eyebrow, .bt-auth-hero-index, .bt-auth-hero-description) { color: rgba(255, 255, 255, .8) !important; }
+html body .bt-auth.bt26-auth.bt-premium-auth .bt-auth-hero-rule { background: rgba(255, 255, 255, .35) !important; }
+html body .bt-auth.bt26-auth.bt-premium-auth .bt-auth-panel { background: #fff !important; }
+html body .bt-auth.bt26-auth.bt-premium-auth .bt-auth-panel :is(h1, h2) { color: #101c33 !important; font-family: "Inter","Segoe UI",system-ui,sans-serif !important; letter-spacing: -0.035em !important; }
+html body .bt-auth.bt26-auth.bt-premium-auth .bt-auth-eyebrow { color: #0b4aae !important; }
+html body .bt-auth.bt26-auth.bt-premium-auth .bt-auth-input-wrap {
+  border: 1px solid #cfd8e6 !important; border-radius: 12px !important; background: #fff !important; box-shadow: none !important;
+}
+html body .bt-auth.bt26-auth.bt-premium-auth .bt-auth-input-wrap:focus-within { border-color: #0b4aae !important; box-shadow: 0 0 0 4px rgba(11, 74, 174, .14) !important; }
+html body .bt-auth.bt26-auth.bt-premium-auth .bt-auth-submit {
+  background: linear-gradient(120deg, #0b4aae 0%, #1a5fd1 100%) !important;
+  border: 0 !important; border-radius: 12px !important; color: #fff !important;
+  box-shadow: 0 10px 24px rgba(11, 74, 174, .3) !important;
+}
+html body .bt-auth.bt26-auth.bt-premium-auth .bt-auth-submit:hover:not(:disabled) { filter: brightness(1.06); }
+html body .bt-auth.bt26-auth.bt-premium-auth .bt-auth-submit-icon { background: rgba(255, 255, 255, .18) !important; color: #fff !important; }
+html body .bt-auth.bt26-auth.bt-premium-auth .bt-auth-panel a { color: #0b4aae !important; }
+html body .bt-auth.bt26-auth.bt-premium-auth .bt-login-role-chip { background: rgba(255, 255, 255, .08) !important; border-color: rgba(255, 255, 255, .22) !important; color: #fff !important; }
+
+/* ---------- Clean-ups seen in screenshots ---------- */
+html body .th-app.bt-studio :is(.bt9-card, .th-card, .bt9-stat) { background-color: #fff !important; background-image: none !important; }
+html body .th-app.bt-studio .bt9-stat { border-top: 1px solid var(--bt-line) !important; }
+html body .th-app.bt-studio .bt9-card-heading { border-bottom: 1px solid var(--bt-line) !important; }
+html body .th-app.bt-studio .th-sidebar .th-profile { background: rgba(255,255,255,.06) !important; }
+html body .th-app.bt-studio .th-sidebar .th-nav-button.active { background: linear-gradient(90deg, rgb(var(--bt-rgb2) / .38), rgb(var(--bt-rgb2) / .12)) !important; color:#fff !important; }
+html body .th-app.bt-studio .th-sidebar .th-nav-button.active * { color:#fff !important; }
+html body .th-app.bt-studio .th-sidebar .th-nav-button:not(.active) * { color:#c9d5ec !important; }
+html body .th-app.bt-studio .th-sidebar .th-menu-label, html body .th-app.bt-studio .th-sidebar-footer * { color:#7f92b8 !important; }
+html body .th-app.bt-studio .th-sidebar-footer :is(hr, [class*="rule"]) { background: rgba(255,255,255,.1) !important; border-color: rgba(255,255,255,.1) !important; }
+html body .th-app.bt-studio .th-topbar :is(.th-search, .th-date, .th-icon-btn, .th-user) { border-color: var(--bt-line) !important; background-color:#fff !important; }
+html body .th-app.bt-studio .th-user :is(.th-user-avatar, [class*="avatar"]) { background: var(--bt-blue-50) !important; color: var(--bt-blue) !important; }
+html body .th-app.bt-studio .bt-compact-dashboard-top :is([class*="mark"], [class*="icon"]):not(svg) { background: rgba(255,255,255,.16) !important; border:1px solid rgba(255,255,255,.25) !important; color:#fff !important; }
+/* Higher-specificity sidebar fixes (beat v28_7_1 contrast layer) */
+html body .th-app.bt-studio .th-sidebar .th-profile.th-profile-v6 { background: rgba(255,255,255,.06) !important; border:1px solid rgba(255,255,255,.1) !important; box-shadow:none !important; }
+html body .th-app.bt-studio .th-sidebar .th-profile.th-profile-v6 .th-profile-info strong { color:#fff !important; }
+html body .th-app.bt-studio .th-sidebar .th-profile.th-profile-v6 :is(.th-profile-designation,.th-profile-meta,.th-profile-meta span,.th-profile-info small) { color:#a9b8d6 !important; }
+html body .th-app.bt-studio .th-sidebar nav.th-menu button:is(.th-nav-button,.th-subnav).active { background: linear-gradient(90deg, rgb(var(--bt-rgb2) / .40), rgb(var(--bt-rgb2) / .12)) !important; color:#fff !important; box-shadow: inset 3px 0 0 var(--bt-blue-2) !important; border:0 !important; }
+html body .th-app.bt-studio .th-sidebar nav.th-menu button:is(.th-nav-button,.th-subnav).active :is(span, svg, .th-nav-left > span) { color:#fff !important; }
+/* Login and sidebar text fixes */
+html body .bt-auth.bt26-auth.bt-premium-auth :is(.bt-auth-hero, .bt-auth-submit) { background-blend-mode: normal !important; filter: none !important; }
+html body .bt-auth.bt26-auth.bt-premium-auth .bt-auth-panel { background: #fff !important; }
+html body .bt-auth.bt26-auth.bt-premium-auth .bt-auth-panel::before { background: linear-gradient(90deg, #0b4aae 0 80%, #e2231a 80%) !important; }
+html body .bt-auth.bt26-auth.bt-premium-auth :is(.bt-auth-eyebrow, .bt-auth-actions a) { color: #0b4aae !important; }
+html body .bt-auth.bt26-auth.bt-premium-auth .bt-auth-intro h2 { color: #101c33 !important; }
+html body .bt-auth.bt26-auth.bt-premium-auth .bt-auth-intro h2 span { color: #e2231a !important; }
+html body .bt-auth.bt26-auth.bt-premium-auth .bt-auth-location-icon { background: #edf3ff !important; color: #0b4aae !important; }
+html body .bt-auth.bt26-auth.bt-premium-auth .bt-auth-hero-index { color: #ffb3ad !important; }
+html body .bt-auth.bt26-auth.bt-premium-auth .bt-auth-hero-copy h1 em { color: #9cc0ff !important; }
+html body .bt-auth.bt26-auth.bt-premium-auth .bt-login-tile.tile-main { background: linear-gradient(160deg, #3b7bf5, #0b4aae) !important; border:1px solid rgba(255,255,255,.35) !important; }
+html body .bt-auth.bt26-auth.bt-premium-auth .bt-login-tile.tile-back { background: linear-gradient(160deg, #ff5a4f, #c4150e) !important; }
+html body .th-app.bt-studio .th-sidebar .th-profile.th-profile-v6 * { color: #fff !important; }
+html body .th-app.bt-studio .th-sidebar .th-profile.th-profile-v6 :is(.th-profile-designation, .th-profile-meta, .th-profile-meta *, small) { color: #a9b8d6 !important; }
+html body .th-app.bt-studio .th-sidebar .th-profile.th-profile-v6 .th-role-badge, html body .th-app.bt-studio .th-sidebar .th-profile.th-profile-v6 .th-role-badge * { color:#fff !important; background: rgba(255,255,255,.1) !important; }
+html body .th-app.bt-studio .th-sidebar nav.th-menu button.active, html body .th-app.bt-studio .th-sidebar nav.th-menu button.active * { color: #fff !important; }
+html body .th-app.bt-studio .th-sidebar nav.th-menu button.active { background: linear-gradient(90deg, rgb(var(--bt-rgb2) / .42), rgb(var(--bt-rgb2) / .12)) !important; }
+
+/* Text-fill fix: older layers set -webkit-text-fill-color, which hides colour changes */
+html body .th-app.bt-studio .th-sidebar *, html body .th-app.bt-studio .bt-compact-dashboard-top * { -webkit-text-fill-color: currentColor !important; }
+html body .bt-auth.bt26-auth.bt-premium-auth * { -webkit-text-fill-color: currentColor; }
+
+/* =====================================================================
+   BlueThink signature motif: the "Think Beyond" slash.
+   Two parallel diagonal bars, logo blue and logo red, taken from the
+   slant of the BlueThink "B". Used on the sign-in hero, the dashboard
+   hero, page titles and the active menu item, so the portal has one
+   recognisable mark of its own.
+   ===================================================================== */
+html body .th-app.bt-studio .bt-compact-dashboard-top::before {
+  content: ""; position: absolute; right: -40px; top: -60px; width: 260px; height: 360px; z-index: 0; pointer-events: none;
+  background: linear-gradient(90deg, transparent 0 30%, rgba(255,255,255,.14) 30% 52%, transparent 52% 62%, rgba(226,35,26,.55) 62% 72%, transparent 72%);
+  transform: skewX(-22deg);
+}
+html body .bt-auth.bt26-auth.bt-premium-auth .bt-auth-hero { position: relative; overflow: hidden; }
+html body .bt-auth.bt26-auth.bt-premium-auth .bt-auth-hero::after {
+  content: "" !important; position: absolute; right: 8%; bottom: -10%; width: 220px; height: 70%; pointer-events: none;
+  background: linear-gradient(90deg, rgba(255,255,255,.10) 0 46%, transparent 46% 60%, rgba(226,35,26,.6) 60% 76%, transparent 76%) !important;
+  transform: skewX(-22deg); z-index: 0;
+}
+html body .bt-auth.bt26-auth.bt-premium-auth .bt-auth-hero > * { position: relative; z-index: 1; }
+html body .th-app.bt-studio .th-header h1::after,
+html body .th-app.bt-studio .th-page-shell > :is(.th-header, .th-page-header) h1::after {
+  content: ""; display: inline-block; width: 16px; height: 6px; margin-left: 10px; vertical-align: middle;
+  background: linear-gradient(90deg, var(--bt-blue) 0 55%, transparent 55% 70%, #e2231a 70%); transform: skewX(-22deg); border-radius: 1px;
+}
+html body .th-app.bt-studio .th-sidebar nav.th-menu button.active { box-shadow: inset 4px 0 0 #e2231a !important; }
+html body .bt-auth.bt26-auth.bt-premium-auth .bt-auth-panel::before { background: linear-gradient(90deg, #0b4aae 0 78%, transparent 78% 80%, #e2231a 80%) !important; }
+/* Inside the navy sidebar, "ink" means white. */
+html body .th-app.bt-studio .th-sidebar, html body .th-app.bt-studio.bt-studio-admin .th-sidebar, html body .th-app.bt-studio.bt-studio-hr .th-sidebar, html body .th-app.bt-studio.bt-studio-manager .th-sidebar, html body .th-app.bt-studio.bt-studio-employee .th-sidebar {
+  --bt-ink:#ffffff !important; --bt-muted:#a9b8d6 !important; --bt-tint:rgba(255,255,255,.1) !important; --bt-line:rgba(255,255,255,.14) !important;
+}
+html body .th-app.bt-studio .th-sidebar .th-brand { --bt-ink:#101c33 !important; }
+
+/* =====================================================================
+   Layout: fixed top navbar with the logo, slim icon sidebar that
+   opens when the mouse moves over it (desktop). Mobile keeps the
+   existing slide-in menu.
+   ===================================================================== */
+html body .th-app.bt-studio .bt-nav-brand {
+  display: flex; align-items: center; gap: 14px; flex: 0 0 auto;
+  background: transparent; border: 0; padding: 0; cursor: pointer;
+}
+html body .th-app.bt-studio .bt-nav-brand img,
+html body .th-app.bt-studio .bt-nav-brand svg { height: 34px !important; width: auto !important; max-width: none !important; background: transparent !important; mix-blend-mode: multiply; }
+html body .th-app.bt-studio .bt-nav-brand > *:first-child { background: transparent !important; box-shadow: none !important; border: 0 !important; padding: 0 !important; }
+html body .th-app.bt-studio .bt-nav-brand-tag {
+  position: relative; padding-left: 14px; font-size: 13px; font-weight: 650; color: var(--bt-blue); white-space: nowrap; letter-spacing: -0.01em;
+}
+html body .th-app.bt-studio .bt-nav-brand-tag::before {
+  content: ""; position: absolute; left: 0; top: 50%; width: 9px; height: 18px; transform: translateY(-50%) skewX(-22deg);
+  background: linear-gradient(90deg, var(--bt-blue) 0 45%, transparent 45% 60%, #e2231a 60%);
+}
+html body .th-app.bt-studio .bt-nav-role {
+  font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; white-space: nowrap;
+  background: var(--bt-blue-50); color: var(--bt-blue); border: 1px solid var(--bt-blue-100); letter-spacing: .02em;
+}
+html body .th-app.bt-studio .bt-nav-role-admin { background: #fff1f0; color: #b3150e; border-color: #ffd4d1; }
+html body .th-app.bt-studio .th-user .th-user-copy small { display: none !important; }
+html body .th-app.bt-studio .th-page-context small { display: none !important; }
+html body .th-app.bt-studio .th-page-context { padding-left: 18px; margin-left: 4px; border-left: 1px solid #e3e8f1; }
+html body .th-app.bt-studio .th-page-context strong { font-size: 15px !important; font-weight: 650 !important; color: #101c33 !important; }
+
+@media (min-width: 901px) {
+  html body .th-app.bt-studio { --bt-rail: 76px; --bt-nav-h: 68px; display: block !important; }
+  html body .th-app.bt-studio .th-topbar {
+    position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important; z-index: 1200 !important;
+    height: var(--bt-nav-h) !important; min-height: 0 !important; margin: 0 !important; padding: 0 24px 0 20px !important;
+    background: rgba(255,255,255,.92) !important; backdrop-filter: saturate(1.4) blur(12px);
+    border-bottom: 1px solid #e3e8f1 !important; box-shadow: 0 1px 0 rgba(16,28,51,.02), 0 6px 20px rgba(16,28,51,.04) !important;
+    display: flex !important; align-items: center !important; justify-content: space-between !important; width: auto !important;
+  }
+  html body .th-app.bt-studio .th-top-left { display: flex !important; align-items: center !important; gap: 18px !important; min-width: 0; }
+  html body .th-app.bt-studio .th-main { margin: 0 !important; padding: var(--bt-nav-h) 0 0 var(--bt-rail) !important; width: auto !important; min-height: 100vh; }
+  html body .th-app.bt-studio .th-sidebar {
+    position: fixed !important; top: var(--bt-nav-h) !important; left: 0 !important; bottom: 0 !important; height: auto !important;
+    width: var(--bt-rail) !important; min-width: 0 !important; max-width: none !important; z-index: 1100 !important;
+    padding: 18px 12px 14px !important; overflow: hidden auto !important; transform: none !important;
+    transition: width .22s cubic-bezier(.2,.7,.2,1), box-shadow .22s ease !important;
+  }
+  html body .th-app.bt-studio .th-sidebar:is(:hover, :focus-within) { width: 272px !important; box-shadow: 18px 0 40px rgba(10,26,58,.28) !important; }
+  /* Collapsed: icons only */
+  html body .th-app.bt-studio .th-sidebar .th-nav-button { justify-content: flex-start !important; padding: 11px 14px !important; min-height: 46px; white-space: nowrap; }
+  html body .th-app.bt-studio .th-sidebar .th-nav-left { gap: 16px !important; }
+  html body .th-app.bt-studio .th-sidebar .th-nav-left > span,
+  html body .th-app.bt-studio .th-sidebar .bt-nav-group-end,
+  html body .th-app.bt-studio .th-sidebar .th-menu-label,
+  html body .th-app.bt-studio .th-sidebar .th-sidebar-footer { opacity: 0 !important; transition: opacity .15s ease; }
+  html body .th-app.bt-studio .th-sidebar .th-submenu { display: none !important; }
+  html body .th-app.bt-studio .th-sidebar:is(:hover, :focus-within) :is(.th-nav-left > span, .bt-nav-group-end, .th-menu-label, .th-sidebar-footer) { opacity: 1 !important; transition-delay: .06s; }
+  html body .th-app.bt-studio .th-sidebar:is(:hover, :focus-within) .th-submenu { display: block !important; }
+  html body .th-app.bt-studio .th-sidebar .th-menu-label { margin-top: 0 !important; height: 22px; }
+  html body .th-app.bt-studio .th-sidebar .th-submenu .th-subnav { white-space: nowrap; }
+  html body .th-app.bt-studio .th-sidebar .th-nav-left svg { font-size: 22px !important; width: 22px; height: 22px; flex: 0 0 22px; }
+  html body .th-app.bt-studio .th-sidebar .th-sidebar-footer { white-space: nowrap; }
+  html body .th-app.bt-studio .th-sidebar::-webkit-scrollbar { width: 0; }
+  html body .th-app.bt-studio .th-mobile-btn { display: none !important; }
+  html body .th-app.bt-studio .th-content { padding-top: 24px !important; }
+}
+@media (max-width: 900px) {
+  html body .th-app.bt-studio .bt-nav-brand-tag, html body .th-app.bt-studio .th-page-context { display: none !important; }
+  html body .th-app.bt-studio .bt-nav-brand img { height: 28px !important; }
+}
+@media (min-width: 901px) {
+  html body .th-app.bt-studio .th-sidebar { padding: 16px 14px 14px !important; }
+  html body .th-app.bt-studio .th-sidebar > * { width: 244px !important; min-width: 244px !important; max-width: 244px !important; box-sizing: border-box; }
+  html body .th-app.bt-studio .th-sidebar .th-nav-button { width: 100% !important; padding: 11px 13px !important; margin: 2px 0 !important; }
+  html body .th-app.bt-studio .th-sidebar .th-nav-left > span { white-space: nowrap !important; overflow: hidden; text-overflow: ellipsis; }
+  html body .th-app.bt-studio .th-sidebar:not(:hover):not(:focus-within) .th-nav-button.active { box-shadow: none !important; width: 48px !important; background: rgb(var(--bt-rgb2) / .45) !important; }
+}
+html body .th-app.bt-studio .bt-nav-brand img, html body .th-app.bt-studio .bt-nav-brand svg { height: 40px !important; }
+html body .th-app.bt-studio .bt9-stat { border: 1px solid #e3e8f1 !important; }
+
+/* =====================================================================
+   v2 shell: one navy frame (navbar + sidebar) around a light work area,
+   following the references the user shared.
+   ===================================================================== */
+html body .th-app.bt-studio .th-topbar {
+  background: linear-gradient(90deg, #0a1a3a 0%, #0c2150 100%) !important;
+  border-bottom: 1px solid rgba(255,255,255,.06) !important; box-shadow: 0 6px 24px rgba(10,26,58,.18) !important; backdrop-filter: none;
+  --bt-ink:#ffffff !important;
+}
+html body .th-app.bt-studio .th-topbar .bt-nav-brand .bt-wordmark,
+html body .th-app.bt-studio .th-topbar .bt-nav-brand .bt-wordmark * { background: transparent !important; box-shadow: none !important; border: 0 !important; padding: 0 !important; }
+html body .th-app.bt-studio .th-topbar .bt-nav-brand img { mix-blend-mode: normal !important; height: 38px !important; }
+html body .th-app.bt-studio .th-topbar .bt-nav-brand-tag { color: var(--bt-blue-100) !important; }
+html body .th-app.bt-studio .th-topbar .bt-nav-brand-tag::before { background: linear-gradient(90deg, var(--bt-blue-2) 0 45%, transparent 45% 60%, #ff4a40 60%); }
+html body .th-app.bt-studio .th-topbar .th-page-context { border-left-color: rgba(255,255,255,.14) !important; }
+html body .th-app.bt-studio .th-topbar .th-page-context strong { color: #ffffff !important; }
+html body .th-app.bt-studio .th-topbar .th-search {
+  background: rgba(255,255,255,.08) !important; border: 1px solid rgba(255,255,255,.12) !important; border-radius: 999px !important; min-width: 360px;
+}
+html body .th-app.bt-studio .th-topbar .th-search:focus-within { background: rgba(255,255,255,.14) !important; border-color: rgb(var(--bt-rgb2) / .7) !important; }
+html body .th-app.bt-studio .th-topbar .th-search input { color: #fff !important; -webkit-text-fill-color: #fff !important; background: transparent !important; border: 0 !important; box-shadow: none !important; }
+html body .th-app.bt-studio .th-topbar .th-search input::placeholder { color: #9fb0d0 !important; -webkit-text-fill-color: #9fb0d0 !important; }
+html body .th-app.bt-studio .th-topbar .th-search svg { color: #9fb0d0 !important; }
+html body .th-app.bt-studio .th-topbar :is(.th-date, .th-icon-btn, .th-user) {
+  background: rgba(255,255,255,.06) !important; border: 1px solid rgba(255,255,255,.1) !important; color: #fff !important;
+}
+html body .th-app.bt-studio .th-topbar :is(.th-date, .th-icon-btn, .th-user) :is(span, strong, svg) { color: #fff !important; -webkit-text-fill-color: #fff !important; }
+html body .th-app.bt-studio .th-topbar .th-user { border-radius: 999px !important; padding: 4px 10px 4px 4px !important; }
+html body .th-app.bt-studio .th-topbar .th-user .MuiAvatar-root { background: linear-gradient(135deg, var(--bt-blue-2), var(--bt-blue)) !important; color: #fff !important; }
+html body .th-app.bt-studio .th-topbar .bt-nav-role { background: rgb(var(--bt-rgb2) / .18) !important; color: var(--bt-blue-100) !important; -webkit-text-fill-color: var(--bt-blue-100) !important; border-color: rgb(var(--bt-rgb2) / .35) !important; }
+html body .th-app.bt-studio .th-topbar .bt-nav-role-admin { background: rgba(255,74,64,.18) !important; color: #ffd0cc !important; -webkit-text-fill-color: #ffd0cc !important; border-color: rgba(255,74,64,.4) !important; }
+html body .th-app.bt-studio .th-topbar .th-notification-badge { background: #e2231a !important; color: #fff !important; -webkit-text-fill-color: #fff !important; }
+html body .th-app.bt-studio .th-sidebar { background: linear-gradient(180deg, #0c2150 0%, #0a1a3a 100%) !important; }
+/* Active item: solid blue pill */
+html body .th-app.bt-studio .th-sidebar nav.th-menu button.th-nav-button.active,
+html body .th-app.bt-studio .th-sidebar:not(:hover):not(:focus-within) nav.th-menu button.th-nav-button.active {
+  background: linear-gradient(90deg, var(--bt-blue-2), var(--bt-blue)) !important; box-shadow: 0 8px 18px rgb(var(--bt-rgb) / .45) !important; border-radius: 12px !important;
+}
+html body .th-app.bt-studio .th-sidebar nav.th-menu button.th-subnav.active { background: rgb(var(--bt-rgb2) / .2) !important; box-shadow: none !important; }
+html body .th-app.bt-studio .th-main { background: #f5f7fc !important; }
+@media (min-width: 901px) {
+  html body .th-app.bt-studio .th-sidebar { border-top: 1px solid rgba(255,255,255,.05) !important; }
+}
+html body .th-app.bt-studio[class] .bt9-stat[class][class], html body .th-app.bt-studio[class] .bt-studio-dashboard .bt9-stat[class][class] { border: 1px solid #e3e8f1 !important; border-top: 1px solid #e3e8f1 !important; }
+html body .th-app.bt-studio[class] .bt-compact-dashboard-top .bt19-dashboard-identity[class] { background: rgba(255,255,255,.14) !important; border: 1px solid rgba(255,255,255,.28) !important; box-shadow: none !important; }
+html body .th-app.bt-studio[class] .bt-compact-dashboard-top .bt19-dashboard-identity[class] * { color: #fff !important; -webkit-text-fill-color: #fff !important; }
+@media (min-width: 901px) {
+  html body .th-app.bt-studio .th-sidebar:is(:hover, :focus-within) { width: 300px !important; }
+  html body .th-app.bt-studio .th-sidebar > * { width: 272px !important; min-width: 272px !important; max-width: 272px !important; }
+  html body .th-app.bt-studio .th-sidebar .th-nav-button { display: flex !important; justify-content: space-between !important; align-items: center !important; }
+  html body .th-app.bt-studio .th-sidebar .bt-nav-group-end { margin-left: auto !important; display: inline-flex; }
+  html body .th-app.bt-studio .th-topbar .bt-nav-brand { width: auto; }
+}
+html body .th-app.bt-studio[class] .bt9-stat[class][class] { background: #fff !important; }
+html body .th-app.bt-studio .th-topbar .th-date span { white-space: nowrap !important; }
+
+/* =====================================================================
+   Four workspaces, four signature colours. The navy frame, logo and
+   type stay the same; the accent (banner, active menu, buttons, icons,
+   charts) changes by role.
+     Employee  Sapphire  #0B4AAE
+     HR        Teal      #0F766E
+     Manager   Amethyst  #6D3FD6
+     Admin     Ruby      #B4233C
+   ===================================================================== */
+html body .th-app.bt-studio.bt-studio-employee { --bt-blue:#0b4aae; --bt-blue-2:#2f6df0; --bt-blue-600:#093f96; --bt-blue-700:#072f72; --bt-blue-deep:#0a2c6e; --bt-blue-50:#edf3ff; --bt-blue-100:#d6e4ff; --bt-rgb:11 74 174; --bt-rgb2:47 109 240; }
+html body .th-app.bt-studio.bt-studio-hr { --bt-blue:#0f766e; --bt-blue-2:#14a396; --bt-blue-600:#0c625b; --bt-blue-700:#094c47; --bt-blue-deep:#073b3c; --bt-blue-50:#e9edf4; --bt-blue-100:#ced6e7; --bt-rgb:15 118 110; --bt-rgb2:20 163 150; }
+html body .th-app.bt-studio.bt-studio-manager { --bt-blue:#6d3fd6; --bt-blue-2:#8b63f0; --bt-blue-600:#5a31b8; --bt-blue-700:#46258f; --bt-blue-deep:#2f1a6b; --bt-blue-50:#f2edff; --bt-blue-100:#e1d6ff; --bt-rgb:109 63 214; --bt-rgb2:139 99 240; }
+html body .th-app.bt-studio.bt-studio-admin { --bt-blue:#b4233c; --bt-blue-2:#e0435b; --bt-blue-600:#981c32; --bt-blue-700:#781527; --bt-blue-deep:#4f0e1b; --bt-blue-50:#fdeef1; --bt-blue-100:#f8d3da; --bt-rgb:180 35 60; --bt-rgb2:224 67 91; }
+/* On the ruby admin banner the red stripe would vanish: use white there. */
+html body .th-app.bt-studio.bt-studio-admin .bt-compact-dashboard-top::before {
+  background: linear-gradient(90deg, transparent 0 30%, rgba(255,255,255,.14) 30% 52%, transparent 52% 62%, rgba(255,255,255,.35) 62% 72%, transparent 72%) !important;
+}
+/* Original logo, unchanged, on its own clean white plate in the navy bar. */
+html body .th-app.bt-studio .th-topbar .bt-nav-brand .bt-wordmark {
+  background: #ffffff !important; border-radius: 10px !important; padding: 6px 12px !important;
+  box-shadow: 0 4px 14px rgba(0,0,0,.25) !important; display: inline-flex !important; align-items: center;
+}
+html body .th-app.bt-studio .th-topbar .bt-nav-brand img { height: 34px !important; mix-blend-mode: normal !important; filter: none !important; }
+
+/* =====================================================================
+   v4: the original logo sits straight on the top bar, with no white
+   plate. The logo has black lettering, so the bar is white; the navy
+   stays in the sidebar. A thin role-coloured line marks the bar.
+   ===================================================================== */
+html body .th-app.bt-studio .th-topbar {
+  background: #ffffff !important; border-bottom: 1px solid #e3e8f1 !important;
+  box-shadow: 0 1px 0 rgba(16,28,51,.03), 0 8px 24px rgba(16,28,51,.05) !important; --bt-ink:#101c33 !important;
+}
+html body .th-app.bt-studio .th-topbar::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; pointer-events: none;
+  background: linear-gradient(90deg, var(--bt-blue) 0%, var(--bt-blue-2) 70%, transparent 70% 72%, #e2231a 72% 76%, transparent 76%);
+}
+html body .th-app.bt-studio .th-topbar .bt-nav-brand .bt-wordmark { background: transparent !important; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; }
+html body .th-app.bt-studio .th-topbar .bt-nav-brand img { height: 40px !important; }
+html body .th-app.bt-studio .th-topbar .bt-nav-brand-tag { color: var(--bt-blue) !important; }
+html body .th-app.bt-studio .th-topbar .bt-nav-brand-tag::before { background: linear-gradient(90deg, var(--bt-blue) 0 45%, transparent 45% 60%, #e2231a 60%); }
+html body .th-app.bt-studio .th-topbar .th-page-context { border-left-color: #e3e8f1 !important; }
+html body .th-app.bt-studio .th-topbar .th-page-context strong { color: #101c33 !important; -webkit-text-fill-color: #101c33 !important; }
+html body .th-app.bt-studio .th-topbar .th-search { background: #f5f7fc !important; border: 1px solid #e3e8f1 !important; }
+html body .th-app.bt-studio .th-topbar .th-search:focus-within { background: #fff !important; border-color: var(--bt-blue) !important; box-shadow: 0 0 0 3px rgb(var(--bt-rgb) / .12) !important; }
+html body .th-app.bt-studio .th-topbar .th-search input { color: #101c33 !important; -webkit-text-fill-color: #101c33 !important; }
+html body .th-app.bt-studio .th-topbar .th-search input::placeholder { color: #8a97ad !important; -webkit-text-fill-color: #8a97ad !important; }
+html body .th-app.bt-studio .th-topbar .th-search svg { color: #8a97ad !important; }
+html body .th-app.bt-studio .th-topbar :is(.th-date, .th-icon-btn, .th-user) { background: #fff !important; border: 1px solid #e3e8f1 !important; }
+html body .th-app.bt-studio .th-topbar :is(.th-date, .th-icon-btn, .th-user) :is(span, strong, svg) { color: #24324a !important; -webkit-text-fill-color: #24324a !important; }
+html body .th-app.bt-studio .th-topbar .th-user .MuiAvatar-root { background: linear-gradient(135deg, var(--bt-blue-2), var(--bt-blue)) !important; color: #fff !important; -webkit-text-fill-color: #fff !important; }
+html body .th-app.bt-studio .th-topbar .bt-nav-role,
+html body .th-app.bt-studio .th-topbar .bt-nav-role-admin { background: var(--bt-blue-50) !important; color: var(--bt-blue) !important; -webkit-text-fill-color: var(--bt-blue) !important; border: 1px solid var(--bt-blue-100) !important; }
+html body .th-app.bt-studio .th-topbar .th-notification-badge { color: #fff !important; -webkit-text-fill-color: #fff !important; }
+html body .th-app.bt-studio .th-topbar .bt-nav-role { display: inline-flex !important; align-items: center; gap: 5px; }
+html body .th-app.bt-studio .th-topbar .bt-nav-role svg { font-size: 14px !important; width: 14px; height: 14px; color: currentColor !important; -webkit-text-fill-color: currentColor !important; }

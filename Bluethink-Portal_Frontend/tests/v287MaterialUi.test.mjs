@@ -36,11 +36,20 @@ test('four distinct palettes apply to all inner pages including AI and charts',(
   const match=ui.match(new RegExp(`\\.th-app\\.bt-studio\\.bt-studio-${role} \\{([\\s\\S]*?)\\}`));
   assert.ok(match,`${role} missing`);
   for(const c of [primary,accent,bg])assert.ok(match[1].includes(c),`${role}: ${c}`);
-  assert.ok(theme.includes(primary),`${role} missing in MUI palette`);
   assert.ok(ui.includes(`.bt-ai-role-${role} {`),`${role} no popup role`);
  }
  for(const selector of ['.th-content','.th-page-shell','.MuiTableCell-head','.MuiCard-root','.bt9-stat','.bt-ai-page','.bt-ai-dialog'])
    assert.ok(ui.includes(selector),`${selector} not styled`);
+});
+test('2027 layer gives each role its own signature colour in CSS and in the MUI theme',()=>{
+ const layer=read('src/styles/bt-2027-design.css');
+ const palette={employee:'#0b4aae',hr:'#0f766e',manager:'#6d3fd6',admin:'#b4233c'};
+ for(const [role,hex] of Object.entries(palette)){
+  assert.match(layer,new RegExp(`\\.th-app\\.bt-studio\\.bt-studio-${role} \\{ --bt-blue:${hex};`),`${role} layer colour`);
+  assert.ok(theme.toLowerCase().includes(hex),`${role} missing in MUI palette`);
+  assert.ok(ratio(hex.toUpperCase(),'#FFFFFF')>=4.5,`${role}: white text contrast too low`);
+ }
+ assert.ok(entry.lastIndexOf('bt-2027-design.css')>entry.lastIndexOf('v28_7-material-workspaces.css'),'2027 layer loads last');
 });
 test('high contrast on dark sidebar and light active items',()=>{
  for(const [role,[primary,,bg]] of Object.entries(roles)){

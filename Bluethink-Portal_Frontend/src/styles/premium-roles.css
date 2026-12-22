@@ -9,19 +9,19 @@
 /* 01 — Role tokens and shared enterprise-grade structure */
 .bt-studio.bt-studio-admin {
   --role-sidebar-width: 292px;
-  --role-accent: #72c6a3;
-  --role-focus: #a5dac4;
-  --role-surface: #f4faf8;
+  --role-accent: #7f92b9;
+  --role-focus: #adb9d2;
+  --role-surface: #f5f6f9;
   --role-panel: #fff;
-  --role-ink: #1a3f30;
-  --role-muted: #689683;
-  --role-line: #e0f2ea;
-  --role-soft: #f0f9f5;
+  --role-ink: #202839;
+  --role-muted: #6f7a8f;
+  --role-line: #e3e7ef;
+  --role-soft: #f1f3f8;
   --role-shadow: 0 10px 34px rgba(25, 53, 98, .055);
-  --work-surface: #f4faf8;
-  --work-ink: #1a3f30;
-  --work-muted: #689683;
-  --work-line: #e0f2ea;
+  --work-surface: #f5f6f9;
+  --work-ink: #202839;
+  --work-muted: #6f7a8f;
+  --work-line: #e3e7ef;
 }
 .bt-studio.bt-studio-hr {
   --role-sidebar-width: 284px;
@@ -42,18 +42,18 @@
 .bt-studio.bt-studio-manager {
   --role-sidebar-width: 290px;
   --role-accent: #277c70;
-  --role-focus: #65c1ab;
-  --role-surface: #f4f8f5;
+  --role-focus: var(--bt-accent);
+  --role-surface: #f5f6f7;
   --role-panel: #fff;
-  --role-ink: #1e3c36;
-  --role-muted: #668077;
-  --role-line: #dce9e0;
-  --role-soft: #e8f5eb;
-  --role-shadow: 0 10px 32px rgba(25, 83, 59, .055);
-  --work-surface: #f4f8f5;
-  --work-ink: #1e3c36;
-  --work-muted: #668077;
-  --work-line: #dce9e0;
+  --role-ink: #222938;
+  --role-muted: #6a707c;
+  --role-line: #dee1e7;
+  --role-soft: #eaedf3;
+  --role-shadow: 0 10px 32px rgba(34, 47, 74, .055);
+  --work-surface: #f5f6f7;
+  --work-ink: #222938;
+  --work-muted: #6a707c;
+  --work-line: #dee1e7;
 }
 .bt-studio.bt-studio-employee {
   --role-sidebar-width: 278px;
@@ -365,44 +365,44 @@
 
 /* 02 — ADMIN / Obsidian command center. Precision borders and luminous blue. */
 .bt-studio-admin .th-sidebar {
-  background: radial-gradient(ellipse at 92% 7%,#245943 0%,transparent 40%), linear-gradient(178deg,#132d22 0%,#11281e 54%,#0d2119 100%) !important;
+  background: radial-gradient(ellipse at 92% 7%,#2c3851 0%,transparent 40%), linear-gradient(178deg,#171d29 0%,#141a25 54%,#10151e 100%) !important;
 }
-.bt-studio-admin .th-sidebar:before { background: linear-gradient(145deg,#426cba19,transparent 75%); border-top: 3px solid #7cc9a9; }
-.bt-studio-admin .th-brand-copy small { color: #97d0b8 !important; }
-.bt-studio-admin .bt-sidebar-intro { border: 1px solid #ffffff1b; border-left: 3px solid #9cd7be; border-radius: 3px 15px 15px 3px; background: linear-gradient(115deg,#22543f,#1c4534 70%,#286149); }
-.bt-studio-admin .bt-sidebar-intro-number { background: #9ed7bf; color: #183a2c; border-radius: 5px; }
-.bt-studio-admin .bt-sidebar-intro-eyebrow { color: #b4e1ce; }
-.bt-studio-admin .bt-sidebar-intro-copy strong { color: #f7fcfa; }
-.bt-studio-admin .bt-sidebar-intro-copy small { color: #a8d3c1; }
+.bt-studio-admin .th-sidebar:before { background: linear-gradient(145deg,#426cba19,transparent 75%); border-top: 3px solid #889abd; }
+.bt-studio-admin .th-brand-copy small { color: #a0adc7 !important; }
+.bt-studio-admin .bt-sidebar-intro { border: 1px solid #ffffff1b; border-left: 3px solid #a5b3ce; border-radius: 3px 15px 15px 3px; background: linear-gradient(115deg,#29354d,#222c3f 70%,#313e58); }
+.bt-studio-admin .bt-sidebar-intro-number { background: #a7b4ce; color: #1d2535; border-radius: 5px; }
+.bt-studio-admin .bt-sidebar-intro-eyebrow { color: #bbc5da; }
+.bt-studio-admin .bt-sidebar-intro-copy strong { color: #f8f9fb; }
+.bt-studio-admin .bt-sidebar-intro-copy small { color: #aeb8cd; }
 .bt-studio-admin .th-profile.th-profile-v6 { border: 1px solid #789ad133 !important; background: #e7f0ff08 !important; border-radius: 8px !important; }
-.bt-studio-admin .th-profile-avatar { background: #378766 !important; color: #e3f4ed; }
-.bt-studio-admin .th-menu-label { color: #82c5a9 !important; }
-.bt-studio-admin .th-nav-button { color: #b5decd !important; border-radius: 7px !important; }
-.bt-studio-admin .th-nav-button .th-nav-left svg { color: #77c7a6 !important; }
+.bt-studio-admin .th-profile-avatar { background: var(--bt-accent) !important; color: #e6eaf1; }
+.bt-studio-admin .th-menu-label { color: #8c9cbb !important; }
+.bt-studio-admin .th-nav-button { color: #bbc5d8 !important; border-radius: 7px !important; }
+.bt-studio-admin .th-nav-button .th-nav-left svg { color: #8396bb !important; }
 .bt-studio-admin .th-nav-button:hover { background: #ffffff0d !important; color: white !important; transform: translateX(2px); }
-.bt-studio-admin .th-nav-button.active { background: linear-gradient(100deg,#3c936f,#2f7357) !important; color: #fff !important; box-shadow: inset 3px 0 #b8e2d1,0 7px 20px #020d211a !important; }
-.bt-studio-admin .th-nav-button.active .th-nav-left svg { color: #d7eee4 !important; }
+.bt-studio-admin .th-nav-button.active { background: linear-gradient(100deg,var(--bt-accent),var(--bt-accent)) !important; color: #fff !important; box-shadow: inset 3px 0 #bec8dc,0 7px 20px #020d211a !important; }
+.bt-studio-admin .th-nav-button.active .th-nav-left svg { color: #dae0eb !important; }
 .bt-studio-admin .th-submenu { border-left: 1px solid #5277ac66 !important; }
-.bt-studio-admin .th-subnav { color: #a9dac6 !important; border-radius: 5px !important; }
-.bt-studio-admin .th-subnav:hover,.bt-studio-admin .th-subnav.active { background: #5689d626 !important; color: #eef8f4 !important; }
-.bt-studio-admin .th-sidebar-footer { border-top: 1px solid #9db8e11d !important; color: #93c9b3 !important; }
-.bt-studio-admin .th-sidebar-footer > span:nth-child(2) { color: #ddf1e9; }
-.bt-studio-admin .bt-dashboard-heading-index { border-radius: 8px; background: #1a3f30; color: #c0e5d6; border-color: #1a3f30; }
+.bt-studio-admin .th-subnav { color: #b0bcd3 !important; border-radius: 5px !important; }
+.bt-studio-admin .th-subnav:hover,.bt-studio-admin .th-subnav.active { background: #5689d626 !important; color: #f0f2f6 !important; }
+.bt-studio-admin .th-sidebar-footer { border-top: 1px solid #9db8e11d !important; color: #9ba8c1 !important; }
+.bt-studio-admin .th-sidebar-footer > span:nth-child(2) { color: #e0e5ee; }
+.bt-studio-admin .bt-dashboard-heading-index { border-radius: 8px; background: #202839; color: #c6cedf; border-color: #202839; }
 .bt-studio-admin .bt-studio-hero-admin {
-  background: radial-gradient(circle at 79% 50%,#388867 0%,transparent 31%),linear-gradient(113deg,#193d2e 0%,#255a44 55%,#22533f 100%) !important;
-  border: 1px solid #32775a !important;
+  background: radial-gradient(circle at 79% 50%,var(--bt-accent) 0%,transparent 31%),linear-gradient(113deg,#1e2738 0%,#2d3952 55%,#29354c 100%) !important;
+  border: 1px solid var(--bt-accent) !important;
   border-radius: 16px !important;
   box-shadow: 0 20px 42px #10254420;
 }
 .bt-studio-admin .bt-studio-hero-admin:after { opacity: .95; width: 460px; height: 460px; background-size: 26px 26px; right: -30px; transform: rotate(-10deg); }
 .bt-studio-admin .bt-studio-hero-admin h1 { color: #fff !important; font-weight: 750 !important; }
-.bt-studio-admin .bt-studio-hero-admin p { color: #c8e8db !important; }
-.bt-studio-admin .bt-studio-hero-admin .bt-overline { color: #b2e0cd; }
-.bt-studio-admin .bt-studio-hero-admin .bt-hero-primary { background: #ecf7f2 !important; color: #22543f !important; border-color: #ecf7f2 !important; }
-.bt-studio-admin .bt-studio-hero-admin .bt-hero-secondary { border-color: #9ab8e460 !important; color: #eaf7f2 !important; }
-.bt-studio-admin .bt-studio-hero-admin .bt-hero-meta :is(time,button) { color: #c8e8db !important; }
-.bt-studio-admin .bt-studio-dashboard .bt9-stat { border-radius: 12px !important; border-top: 3px solid #a2d9c2 !important; }
-.bt-studio-admin .bt-studio-dashboard .bt9-kpis .bt9-stat:first-child { background: linear-gradient(145deg,#1e4b38,#307659) !important; border-color: #307659 !important; }
+.bt-studio-admin .bt-studio-hero-admin p { color: #cdd4e3 !important; }
+.bt-studio-admin .bt-studio-hero-admin .bt-overline { color: #b9c4d9; }
+.bt-studio-admin .bt-studio-hero-admin .bt-hero-primary { background: #eef0f5 !important; color: #29354d !important; border-color: #eef0f5 !important; }
+.bt-studio-admin .bt-studio-hero-admin .bt-hero-secondary { border-color: #9ab8e460 !important; color: #eceff5 !important; }
+.bt-studio-admin .bt-studio-hero-admin .bt-hero-meta :is(time,button) { color: #cdd4e3 !important; }
+.bt-studio-admin .bt-studio-dashboard .bt9-stat { border-radius: 12px !important; border-top: 3px solid #aab7d1 !important; }
+.bt-studio-admin .bt-studio-dashboard .bt9-kpis .bt9-stat:first-child { background: linear-gradient(145deg,#252f44,var(--bt-accent)) !important; border-color: var(--bt-accent) !important; }
 .bt-studio-admin .bt-studio-dashboard .bt9-kpis .bt9-stat:first-child :is(.bt9-stat-label,.bt9-stat-value,.bt9-stat-note) { color: #fff !important; }
 .bt-studio-admin .bt-studio-dashboard .bt9-kpis .bt9-stat:first-child .bt9-stat-icon { background: #ffffff24 !important; color: #fff !important; }
 .bt-studio-admin .bt-studio-dashboard .bt9-card { border-radius: 13px !important; }
@@ -450,45 +450,45 @@
 .bt-studio-hr .bt-studio-dashboard .bt9-record-avatar { border-radius: 50% !important; }
 
 /* 04 — MANAGER / evergreen operations, rail-style navigation and mint highlights. */
-.bt-studio-manager .th-sidebar { background: radial-gradient(ellipse at 100% 5%,#316b55 0%,transparent 43%),linear-gradient(160deg,#143e35 0%,#16392f 53%,#102c27 100%) !important; }
-.bt-studio-manager .th-sidebar:before { background: linear-gradient(110deg,#69bfa114,transparent); border-top: 4px solid #88c9a6; }
-.bt-studio-manager .th-brand-copy small { color: #b6dbca !important; }
+.bt-studio-manager .th-sidebar { background: radial-gradient(ellipse at 100% 5%,var(--bt-accent) 0%,transparent 43%),linear-gradient(160deg,#1a2438 0%,#1b2334 53%,#141b28 100%) !important; }
+.bt-studio-manager .th-sidebar:before { background: linear-gradient(110deg,#69bfa114,transparent); border-top: 4px solid #92a1bf; }
+.bt-studio-manager .th-brand-copy small { color: #bcc4d5 !important; }
 .bt-studio-manager .bt-sidebar-intro { border: 1px solid #b9e6cc37; border-radius: 8px 8px 32px 8px; background: #8bd1ad18; }
-.bt-studio-manager .bt-sidebar-intro-number { border: 1px solid #8ac7a0; background: #1c5949; color: #d3f1df; border-radius: 8px; }
-.bt-studio-manager .bt-sidebar-intro-eyebrow { color: #a7dfbd; }
-.bt-studio-manager .bt-sidebar-intro-copy strong { color: #f1fff5; }
-.bt-studio-manager .bt-sidebar-intro-copy small { color: #b4d9c7; }
+.bt-studio-manager .bt-sidebar-intro-number { border: 1px solid #93a1be; background: #253350; color: #d7deec; border-radius: 8px; }
+.bt-studio-manager .bt-sidebar-intro-eyebrow { color: #afbcd7; }
+.bt-studio-manager .bt-sidebar-intro-copy strong { color: #f4f7fc; }
+.bt-studio-manager .bt-sidebar-intro-copy small { color: #bac2d3; }
 .bt-studio-manager .th-profile.th-profile-v6 { border: 1px solid #b2dfca35 !important; background: #e3f9ec0b !important; border-radius: 8px !important; }
-.bt-studio-manager .th-profile-avatar { background: #38967a !important; color: #f4fffa; }
-.bt-studio-manager .th-menu-label { color: #a5cfb8 !important; }
-.bt-studio-manager .th-nav-button { border-radius: 7px 17px 17px 7px !important; color: #c3dfd1 !important; border-left: 3px solid transparent !important; }
-.bt-studio-manager .th-nav-button .th-nav-left svg { color: #87baa2 !important; }
+.bt-studio-manager .th-profile-avatar { background: var(--bt-accent) !important; color: #f6f8fd; }
+.bt-studio-manager .th-menu-label { color: #abb5c9 !important; }
+.bt-studio-manager .th-nav-button { border-radius: 7px 17px 17px 7px !important; color: #c7cedb !important; border-left: 3px solid transparent !important; }
+.bt-studio-manager .th-nav-button .th-nav-left svg { color: #8f9bb2 !important; }
 .bt-studio-manager .th-nav-button:hover { background: #d7ffe014 !important; color: white !important; transform: translateX(2px); }
-.bt-studio-manager .th-nav-button.active { background: linear-gradient(95deg,#d6f4db,#b9e7c8) !important; color: #183e2d !important; border-left-color: #75cf9c !important; box-shadow: 0 8px 18px #021d1226 !important; }
-.bt-studio-manager .th-nav-button.active .th-nav-left svg { color: #226a49 !important; }
+.bt-studio-manager .th-nav-button.active { background: linear-gradient(95deg,#dae2f0,#c0cbe0) !important; color: #1e2738 !important; border-left-color: #8297c2 !important; box-shadow: 0 8px 18px #021d1226 !important; }
+.bt-studio-manager .th-nav-button.active .th-nav-left svg { color: #2d3e5f !important; }
 .bt-studio-manager .th-submenu { border-left: 2px solid #4a997477 !important; }
-.bt-studio-manager .th-subnav { color: #b1d8c2 !important; border-radius: 4px 12px 12px 4px !important; }
-.bt-studio-manager .th-subnav:hover,.bt-studio-manager .th-subnav.active { background: #9de0b91b !important; color: #f1fff3 !important; }
-.bt-studio-manager .th-sidebar-footer { border-top: 1px solid #a7e8c92b !important; color: #9dc8b5 !important; }
-.bt-studio-manager .th-sidebar-footer > span:nth-child(2) { color: #dcf3e5; }
+.bt-studio-manager .th-subnav { color: #b7c0d2 !important; border-radius: 4px 12px 12px 4px !important; }
+.bt-studio-manager .th-subnav:hover,.bt-studio-manager .th-subnav.active { background: #9de0b91b !important; color: #f4f7fc !important; }
+.bt-studio-manager .th-sidebar-footer { border-top: 1px solid #a7e8c92b !important; color: #a3adc2 !important; }
+.bt-studio-manager .th-sidebar-footer > span:nth-child(2) { color: #dfe5f0; }
 .bt-studio-manager .bt-dashboard-heading-index { border-radius: 8px 19px 8px 8px; }
 .bt-studio-manager .bt-studio-hero-manager {
-  background: radial-gradient(circle at 85% 10%,#2d7666 0%,transparent 35%),linear-gradient(115deg,#173f37,#1a5b4e 70%,#216955) !important;
-  border: 1px solid #2d6e60 !important;
+  background: radial-gradient(circle at 85% 10%,var(--bt-accent) 0%,transparent 35%),linear-gradient(115deg,#1d2639,#243351 70%,#2c3d5e) !important;
+  border: 1px solid var(--bt-accent) !important;
   border-radius: 18px 76px 18px 18px !important;
 }
-.bt-studio-manager .bt-studio-hero-manager h1 { color: #effff7 !important; font-weight: 680 !important; }
-.bt-studio-manager .bt-studio-hero-manager p { color: #b8dccb !important; }
-.bt-studio-manager .bt-studio-hero-manager .bt-overline { color: #a1e0bf; }
-.bt-studio-manager .bt-studio-hero-manager .bt-hero-primary { background: #d5f6df !important; border-color: #d5f6df !important; color: #144333 !important; }
-.bt-studio-manager .bt-studio-hero-manager .bt-hero-secondary { border-color: #a5dec260 !important; color: #ebfff3 !important; }
-.bt-studio-manager .bt-studio-hero-manager .bt-hero-meta :is(time,button) { color: #c3e3d2 !important; }
-.bt-studio-manager .bt-studio-hero-manager .bt-hero-emblem>span { color: #a2ddbe !important; }
-.bt-studio-manager .bt-studio-dashboard .bt9-stat { border-top: 3px solid #7bbb9e !important; border-radius: 10px 19px 10px 10px !important; }
-.bt-studio-manager .bt-studio-dashboard .bt9-kpis .bt9-stat:first-child { background: linear-gradient(145deg,#e1f3e7,#f7fdfa) !important; }
+.bt-studio-manager .bt-studio-hero-manager h1 { color: #f3f6fb !important; font-weight: 680 !important; }
+.bt-studio-manager .bt-studio-hero-manager p { color: #bdc6d7 !important; }
+.bt-studio-manager .bt-studio-hero-manager .bt-overline { color: #aab9d7; }
+.bt-studio-manager .bt-studio-hero-manager .bt-hero-primary { background: #dae2f1 !important; border-color: #dae2f1 !important; color: #1b263c !important; }
+.bt-studio-manager .bt-studio-hero-manager .bt-hero-secondary { border-color: #a5dec260 !important; color: #eff3fa !important; }
+.bt-studio-manager .bt-studio-hero-manager .bt-hero-meta :is(time,button) { color: #c8cfde !important; }
+.bt-studio-manager .bt-studio-hero-manager .bt-hero-emblem>span { color: #abb9d4 !important; }
+.bt-studio-manager .bt-studio-dashboard .bt9-stat { border-top: 3px solid #8594b1 !important; border-radius: 10px 19px 10px 10px !important; }
+.bt-studio-manager .bt-studio-dashboard .bt9-kpis .bt9-stat:first-child { background: linear-gradient(145deg,#e4e8f0,#f8f9fc) !important; }
 .bt-studio-manager .bt-studio-dashboard .bt9-card { border-radius: 12px 26px 12px 12px !important; }
 .bt-studio-manager .bt-studio-dashboard .bt9-record { border-left: 2px solid transparent; }
-.bt-studio-manager .bt-studio-dashboard .bt9-record:hover { border-left-color: #4eb28e; }
+.bt-studio-manager .bt-studio-dashboard .bt9-record:hover { border-left-color: var(--bt-accent); }
 
 /* 05 — EMPLOYEE / light sandstone personal studio; no dark sidebar. */
 .bt-studio-employee .th-sidebar {

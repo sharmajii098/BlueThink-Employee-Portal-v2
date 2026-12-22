@@ -1,8 +1,8 @@
 /* Current visual system. All role tokens, shell refinements and dashboard variants live here. */
-.th-app.bt-studio {--bt-canvas:#FBF8F4;--bt-surface:#fff;--bt-ink:#30271F;--bt-muted:#6D6157;--bt-line:#E8DED2;--role-sidebar-width:260px;--bt-accent:#7C5C43;--bt-tint:#F5EEE4;--bt19-chart-one:#7C5C43;--bt19-chart-two:#A3856C;--bt19-chart-three:#D5BA9B;--bt19-chart-four:#8B9989;--bt19-chart-five:#BB9A84;--bt19-chart-six:#A4A194;}
+.th-app.bt-studio {--bt-canvas:#FBF8F4;--bt-surface:#fff;--bt-ink:#30271F;--bt-muted:#6D6157;--bt-line:#E8DED2;--role-sidebar-width:260px;--bt-accent:#7C5C43;--bt-tint:#F5EEE4;--bt19-chart-one:#7C5C43;--bt19-chart-two:#A3856C;--bt19-chart-three:#D5BA9B;--bt19-chart-four:#8b8f97;--bt19-chart-five:#BB9A84;--bt19-chart-six:#A4A194;}
 .th-app.bt-studio.bt-studio-admin {--bt-accent:#7C5C43;--bt-tint:#F5EEE4;--bt-canvas:#FBF8F4;--role-sidebar-width:260px;}
 .th-app.bt-studio.bt-studio-hr {--bt-accent:#7C5C43;--bt-tint:#F5EEE4;--bt-canvas:#FCF9F5;--bt19-chart-one:#7C5C43;--bt19-chart-two:#B0917B;--bt19-chart-three:#C8B59C;--role-sidebar-width:270px;}
-.th-app.bt-studio.bt-studio-manager {--bt-accent:#7C5C43;--bt-tint:#F5EEE4;--bt-canvas:#FBF8F4;--bt19-chart-one:#7C5C43;--bt19-chart-two:#A58C6D;--bt19-chart-three:#9BA589;--role-sidebar-width:254px;}
+.th-app.bt-studio.bt-studio-manager {--bt-accent:#7C5C43;--bt-tint:#F5EEE4;--bt-canvas:#FBF8F4;--bt19-chart-one:#7C5C43;--bt19-chart-two:#A58C6D;--bt19-chart-three:#8d94a1;--role-sidebar-width:254px;}
 .th-app.bt-studio.bt-studio-employee {--bt-accent:#7C5C43;--bt-tint:#F5EEE4;--bt-canvas:#FBF8F4;--role-sidebar-width:254px;}
 .th-app.bt-studio .th-sidebar {background:#F5EEE4!important;border-right:1px solid #E3D7C7!important;box-shadow:none!important;padding-top:8px;}
 .th-app.bt-studio-hr .th-sidebar {background:#F7F0E7!important;border-color:#E3D7C7!important;}

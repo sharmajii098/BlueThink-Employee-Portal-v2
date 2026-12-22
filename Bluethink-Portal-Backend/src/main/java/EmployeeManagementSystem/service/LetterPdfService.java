@@ -48,9 +48,10 @@ public class LetterPdfService {
   Layout(PDDocument document,PDFont font,PDImageXObject logo,Snapshot data,boolean draft){this.document=document;this.font=font;this.logo=logo;this.data=data;this.draft=draft;}
   void newPage()throws IOException{
    close();PDPage p=new PDPage(PDRectangle.A4);document.addPage(p);canvas=new PDPageContentStream(document,p);page++;
-   canvas.drawImage(logo,LEFT,759,168,46);canvas.setNonStrokingColor(0.08f,0.18f,0.32f);
+   canvas.setNonStrokingColor(0f,0.259f,0.643f);canvas.addRect(0,836,PDRectangle.A4.getWidth()*0.78f,6);canvas.fill();canvas.setNonStrokingColor(0.886f,0.071f,0.11f);canvas.addRect(PDRectangle.A4.getWidth()*0.79f,836,PDRectangle.A4.getWidth()*0.21f,6);canvas.fill();
+   canvas.drawImage(logo,LEFT,759,168,46);canvas.setNonStrokingColor(0f,0.259f,0.643f);
    headerLine(LEFT,733,10,data.companyName(),WIDTH);text(LEFT,715,9,(draft?"DRAFT - NOT ISSUED  |  ":"")+data.type().replace('_',' '));
-   canvas.setStrokingColor(0.1f,0.3f,0.5f);canvas.moveTo(LEFT,701);canvas.lineTo(LEFT+WIDTH,701);canvas.stroke();
+   canvas.setLineWidth(1.5f);canvas.setStrokingColor(0f,0.259f,0.643f);canvas.moveTo(LEFT,701);canvas.lineTo(LEFT+WIDTH*0.84f,701);canvas.stroke();canvas.setStrokingColor(0.886f,0.071f,0.11f);canvas.moveTo(LEFT+WIDTH*0.86f,701);canvas.lineTo(LEFT+WIDTH,701);canvas.stroke();canvas.setLineWidth(1f);
    text(LEFT,682,9,"Reference: "+data.reference()+"   |   Date: "+data.issueDate());
    canvas.setNonStrokingColor(0.15f,0.17f,0.2f);y=650;
    // Fixed-height footer with measured wrapping; lengthy legal addresses never overlap the letter body.
@@ -88,7 +89,7 @@ public class LetterPdfService {
    gap(14);paragraph("Monthly equivalent = annual component divided by 12. Employer contributions are not take-home pay. Deductions are shown separately and are excluded from CTC totals.",9);
   }
   void tableHeader()throws IOException{
-   if(y<BOTTOM+55)newPage();canvas.setNonStrokingColor(0.92f,0.95f,0.98f);canvas.addRect(LEFT,y-30,WIDTH,30);canvas.fill();canvas.setNonStrokingColor(0.08f,0.18f,0.32f);
+   if(y<BOTTOM+55)newPage();canvas.setNonStrokingColor(0.918f,0.945f,0.992f);canvas.addRect(LEFT,y-30,WIDTH,30);canvas.fill();canvas.setNonStrokingColor(0f,0.259f,0.643f);
    text(LEFT+6,y-19,9,"Component / treatment");text(LEFT+268,y-19,9,"Annual amount");text(LEFT+378,y-19,9,"Monthly equivalent");y-=30;
   }
   @Override public void close()throws IOException{if(canvas!=null){canvas.close();canvas=null;}}

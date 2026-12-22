@@ -303,9 +303,9 @@ function weeklyAttendance(rows: Row[] | undefined) {
       { label: "Absent", values: weeks.map(week => count(week, ["ABSENT"])) }] };
 }
 const CHART_COLORS = [
-  "var(--bt19-chart-one, #4f8c73)", "var(--bt19-chart-two, #a28caa)",
-  "var(--bt19-chart-three, #c5a579)", "var(--bt19-chart-four, #789b81)",
-  "var(--bt19-chart-five, #b78175)", "var(--bt19-chart-six, #87af9e)",
+  "var(--bt19-chart-one, #586683)", "var(--bt19-chart-two, #a28caa)",
+  "var(--bt19-chart-three, #c5a579)", "var(--bt19-chart-four, #7d8596)",
+  "var(--bt19-chart-five, #b78175)", "var(--bt19-chart-six, #8d96a9)",
 ];
 function GroupedChart({ title, caption, labels, series, unavailable = false }: {
   title: string; caption: string; labels: string[]; series: { label: string; values: number[] }[]; unavailable?: boolean;
@@ -382,7 +382,7 @@ function LoginWorkModePanel() {
   const latest = currentRows.slice(0, 5);
   return <section className="bt9-card bt-studio-workmode" style={{ marginBottom: 20, padding: 20 }}>
     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
-      <div><h2 style={{ margin: 0, fontSize: 18 }}>Today's Work Mode</h2><p style={{ margin: "5px 0 0", color: "var(--text-secondary, #648b7b)" }}>Automatically detected from GPS at login · refreshes every minute</p></div>
+      <div><h2 style={{ margin: 0, fontSize: 18 }}>Today's Work Mode</h2><p style={{ margin: "5px 0 0", color: "var(--text-secondary, #6a7385)" }}>Automatically detected from GPS at login · refreshes every minute</p></div>
       <button type="button" className="bt10-work-action secondary" onClick={() => navigate("/" + (window.location.pathname.split("/")[1] || "admin") + "/login-locations")}>View login locations</button>
     </div>
     {loadError && <Alert severity="warning" sx={{ mt: 2 }}>{loadError}</Alert>}
@@ -391,7 +391,7 @@ function LoginWorkModePanel() {
       <div className="bt9-stat"><span>WFH logins today</span><strong>{wfh}</strong></div>
       <div className="bt9-stat"><span>Employees detected today</span><strong>{currentRows.length}</strong></div>
     </div>
-    {!latest.length ? <div className="bt9-empty">No login location records are available for today yet.</div> : <div style={{ overflowX: "auto" }}><table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left" }}><thead><tr><th style={{ padding: 9 }}>Employee</th><th style={{ padding: 9 }}>Work mode</th><th style={{ padding: 9 }}>Login time</th><th style={{ padding: 9 }}>Distance</th></tr></thead><tbody>{latest.map(row => <tr key={row.id}><td style={{ padding: 9, borderTop: "1px solid var(--border, #e2f0ea)" }}><strong>{row.employeeName || row.employeeId}</strong><div style={{ fontSize: 12, color: "var(--text-secondary, #648b7b)" }}>{row.employeeId}</div></td><td style={{ padding: 9, borderTop: "1px solid var(--border, #e2f0ea)" }}><span className={`bt9-status ${row.workMode === "WFO" ? "bt9-status-good" : "bt9-status-neutral"}`}>{row.workMode}</span></td><td style={{ padding: 9, borderTop: "1px solid var(--border, #e2f0ea)" }}>{niceTime(row.loginTime)}</td><td style={{ padding: 9, borderTop: "1px solid var(--border, #e2f0ea)" }}>{Math.round(Number(row.distanceFromOffice) || 0)} m</td></tr>)}</tbody></table></div>}
+    {!latest.length ? <div className="bt9-empty">No login location records are available for today yet.</div> : <div style={{ overflowX: "auto" }}><table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left" }}><thead><tr><th style={{ padding: 9 }}>Employee</th><th style={{ padding: 9 }}>Work mode</th><th style={{ padding: 9 }}>Login time</th><th style={{ padding: 9 }}>Distance</th></tr></thead><tbody>{latest.map(row => <tr key={row.id}><td style={{ padding: 9, borderTop: "1px solid var(--border, #e4e7ee)" }}><strong>{row.employeeName || row.employeeId}</strong><div style={{ fontSize: 12, color: "var(--text-secondary, #6a7385)" }}>{row.employeeId}</div></td><td style={{ padding: 9, borderTop: "1px solid var(--border, #e4e7ee)" }}><span className={`bt9-status ${row.workMode === "WFO" ? "bt9-status-good" : "bt9-status-neutral"}`}>{row.workMode}</span></td><td style={{ padding: 9, borderTop: "1px solid var(--border, #e4e7ee)" }}>{niceTime(row.loginTime)}</td><td style={{ padding: 9, borderTop: "1px solid var(--border, #e4e7ee)" }}>{Math.round(Number(row.distanceFromOffice) || 0)} m</td></tr>)}</tbody></table></div>}
   </section>;
 }
 

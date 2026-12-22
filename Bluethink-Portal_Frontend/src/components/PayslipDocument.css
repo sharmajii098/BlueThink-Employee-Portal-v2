@@ -1,37 +1,37 @@
 /* Shared by the on-screen preview and its isolated print document. */
-.official-payslip.official-payslip{width:min(900px,calc(100% - 40px));margin:24px auto 28px;border:1px solid #dce4e3;border-radius:12px;background:#fff;color:#254538;box-shadow:0 5px 22px #203d4508;font-family:Arial,"Segoe UI",sans-serif;overflow:hidden}
+.official-payslip.official-payslip{width:min(900px,calc(100% - 40px));margin:24px auto 28px;border:1px solid #dddfe3;border-radius:12px;background:#fff;color:#2a3140;box-shadow:0 5px 22px #203d4508;font-family:Arial,"Segoe UI",sans-serif;overflow:hidden}
 .ps-sheet,.ps-sheet *{box-sizing:border-box}
-.ps-sheet{width:100%;padding:28px 30px;background:#fff;color:#254538;font:12px/1.5 Arial,"Segoe UI",sans-serif;overflow-wrap:anywhere}
-.ps-sheet .ps-company{display:flex;align-items:center;gap:22px;padding-bottom:20px;border-bottom:2px solid #2f655c}
+.ps-sheet{width:100%;padding:28px 30px;background:#fff;color:#2a3140;font:12px/1.5 Arial,"Segoe UI",sans-serif;overflow-wrap:anywhere}
+.ps-sheet .ps-company{display:flex;align-items:center;gap:22px;padding-bottom:20px;border-bottom:2px solid #37445d}
 .ps-sheet .ps-company img{width:196px;max-width:35%;height:auto;display:block;flex-shrink:0}
-.ps-sheet .ps-company h2{font:700 15px/1.5 Arial,sans-serif;letter-spacing:.02em;margin:0;color:#254538}
-.ps-sheet .ps-company p{font-size:11px;margin:5px 0 0;color:#607c70}
+.ps-sheet .ps-company h2{font:700 15px/1.5 Arial,sans-serif;letter-spacing:.02em;margin:0;color:#2a3140}
+.ps-sheet .ps-company p{font-size:11px;margin:5px 0 0;color:#646b78}
 .ps-sheet .ps-period{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:20px 0 22px}
-.ps-sheet .ps-period span,.ps-sheet .ps-words>span{font-size:9px;font-weight:700;letter-spacing:.13em;color:#668377}
-.ps-sheet .ps-period h3{font-size:23px;font-weight:600;color:#214637;margin:4px 0 0;line-height:1.3}
-.ps-sheet .ps-period .ps-private{font-size:8px;letter-spacing:.09em;border:1px solid #dce6e0;padding:6px 9px;border-radius:4px;white-space:nowrap}
+.ps-sheet .ps-period span,.ps-sheet .ps-words>span{font-size:9px;font-weight:700;letter-spacing:.13em;color:#6a717f}
+.ps-sheet .ps-period h3{font-size:23px;font-weight:600;color:#272f40;margin:4px 0 0;line-height:1.3}
+.ps-sheet .ps-period .ps-private{font-size:8px;letter-spacing:.09em;border:1px solid #dde0e4;padding:6px 9px;border-radius:4px;white-space:nowrap}
 .ps-sheet .ps-section{margin:0 0 18px}
-.ps-sheet h4{font-size:10px;text-transform:uppercase;letter-spacing:.09em;font-weight:700;color:#42645e;margin:0 0 12px}
-.ps-sheet dl{margin:0}.ps-sheet dt{font-weight:400;color:#6d8279;font-size:10px;margin:0}.ps-sheet dd{margin:3px 0 0;font-weight:600;color:#254538;font-size:12px;overflow-wrap:anywhere}
+.ps-sheet h4{font-size:10px;text-transform:uppercase;letter-spacing:.09em;font-weight:700;color:#474f5f;margin:0 0 12px}
+.ps-sheet dl{margin:0}.ps-sheet dt{font-weight:400;color:#70757f;font-size:10px;margin:0}.ps-sheet dd{margin:3px 0 0;font-weight:600;color:#2a3140;font-size:12px;overflow-wrap:anywhere}
 .ps-sheet .ps-details{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px 20px}
-.ps-sheet .ps-attendance{padding:14px 16px;background:#f6f8f5;border:1px solid #e6ece5;border-radius:6px}
+.ps-sheet .ps-attendance{padding:14px 16px;background:#f5f6f8;border:1px solid #e6e8eb;border-radius:6px}
 .ps-sheet .ps-attendance h4{margin-bottom:10px}.ps-sheet .ps-days{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .ps-sheet .ps-table-scroll{overflow-x:auto}.ps-sheet.ps-sheet .ps-pay{width:100%;border-collapse:collapse;table-layout:fixed;font-size:11px;text-align:left}
-.ps-sheet.ps-sheet .ps-pay caption{text-align:left;font-size:10px;color:#6d8279;margin-bottom:9px}
-.ps-sheet.ps-sheet .ps-pay th,.ps-sheet.ps-sheet .ps-pay td{padding:9px 10px!important;border:0!important;border-bottom:1px solid #e7ece8!important;background:#fff!important;color:#345547!important;font:400 11px/1.45 Arial,sans-serif!important;letter-spacing:0!important;text-transform:none!important;white-space:normal!important;vertical-align:top}
-.ps-sheet.ps-sheet .ps-pay thead th{background:#edf3ef!important;color:#365e54!important;font-weight:700!important}
-.ps-sheet.ps-sheet .ps-pay tr>*:nth-child(3){border-left:1px solid #e7ece8!important}
+.ps-sheet.ps-sheet .ps-pay caption{text-align:left;font-size:10px;color:#70757f;margin-bottom:9px}
+.ps-sheet.ps-sheet .ps-pay th,.ps-sheet.ps-sheet .ps-pay td{padding:9px 10px!important;border:0!important;border-bottom:1px solid #e8e9eb!important;background:#fff!important;color:#394150!important;font:400 11px/1.45 Arial,sans-serif!important;letter-spacing:0!important;text-transform:none!important;white-space:normal!important;vertical-align:top}
+.ps-sheet.ps-sheet .ps-pay thead th{background:#eeeff2!important;color:#3c4558!important;font-weight:700!important}
+.ps-sheet.ps-sheet .ps-pay tr>*:nth-child(3){border-left:1px solid #e8e9eb!important}
 .ps-sheet.ps-sheet .ps-pay .ps-number{text-align:right;font-variant-numeric:tabular-nums}
-.ps-sheet.ps-sheet .ps-pay tr.ps-total>*{font-weight:700!important;background:#f5f8f4!important;border-top:1px solid #d4e0d6!important;border-bottom:1px solid #d4e0d6!important}
-.ps-sheet .ps-net{display:flex;align-items:center;justify-content:space-between;gap:16px;background:#eaf2ec;border:1px solid #d8e5db;border-radius:6px;padding:15px 18px;margin-top:18px}
-.ps-sheet .ps-net span{display:block;font-size:10px;font-weight:700;letter-spacing:.12em;color:#365e54}.ps-sheet .ps-net small{display:block;font-size:10px;color:#6a8276;margin-top:3px}.ps-sheet .ps-net strong{font-size:27px;line-height:1.3;font-weight:600;color:#284f44;font-variant-numeric:tabular-nums}
-.ps-sheet .ps-words{padding:14px 1px 18px}.ps-sheet .ps-words p{margin:5px 0 0;font-size:10px;font-weight:600;color:#42605b}
-.ps-sheet .ps-annual{border:1px solid #e2e8e4;border-radius:6px;padding:13px 16px;background:#fafbf9}
+.ps-sheet.ps-sheet .ps-pay tr.ps-total>*{font-weight:700!important;background:#f5f6f7!important;border-top:1px solid #d6d9de!important;border-bottom:1px solid #d6d9de!important}
+.ps-sheet .ps-net{display:flex;align-items:center;justify-content:space-between;gap:16px;background:#ebedf1;border:1px solid #dadde3;border-radius:6px;padding:15px 18px;margin-top:18px}
+.ps-sheet .ps-net span{display:block;font-size:10px;font-weight:700;letter-spacing:.12em;color:#3c4558}.ps-sheet .ps-net small{display:block;font-size:10px;color:#6e737e;margin-top:3px}.ps-sheet .ps-net strong{font-size:27px;line-height:1.3;font-weight:600;color:#2e3749;font-variant-numeric:tabular-nums}
+.ps-sheet .ps-words{padding:14px 1px 18px}.ps-sheet .ps-words p{margin:5px 0 0;font-size:10px;font-weight:600;color:#464e5b}
+.ps-sheet .ps-annual{border:1px solid #e3e4e7;border-radius:6px;padding:13px 16px;background:#f9fafb}
 .ps-sheet .ps-annual h4{font-size:9px;letter-spacing:.05em;margin-bottom:11px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.ps-sheet .ps-annual h4 span{font-weight:400;font-size:9px;text-transform:none;letter-spacing:0;color:#7b8c8c}
 .ps-sheet .ps-annual dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.ps-sheet .ps-annual dd{font-size:12px}
-.ps-sheet .ps-footer{border-top:1px solid #e7ece8;margin-top:18px;padding-top:12px;color:#7b8c8c;font-size:9px}.ps-sheet .ps-footer p{margin:0 0 4px}
-.ps-preview-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#f8faf7;border-bottom:1px solid #e3e9e2;padding:12px 20px;font-size:10px;color:#758982}
-.ps-preview-tools .payslip-print-button{border:1px solid #cbdcd1;background:#fff;color:#365e54;font:600 11px Arial,sans-serif;padding:8px 11px;min-height:34px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;border-radius:6px}
+.ps-sheet .ps-footer{border-top:1px solid #e8e9eb;margin-top:18px;padding-top:12px;color:#7b8c8c;font-size:9px}.ps-sheet .ps-footer p{margin:0 0 4px}
+.ps-preview-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#f7f8fa;border-bottom:1px solid #e3e5e8;padding:12px 20px;font-size:10px;color:#787d86}
+.ps-preview-tools .payslip-print-button{border:1px solid #ced2d9;background:#fff;color:#3c4558;font:600 11px Arial,sans-serif;padding:8px 11px;min-height:34px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;border-radius:6px}
 @media screen and (max-width:650px){.official-payslip.official-payslip{width:calc(100% - 20px);margin:16px auto}.ps-sheet{padding:20px 15px}.ps-sheet .ps-company{flex-direction:column;align-items:flex-start;gap:12px}.ps-sheet .ps-company img{width:185px;max-width:100%}.ps-sheet .ps-company h2{font-size:13px}.ps-sheet .ps-details{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.ps-sheet .ps-days{grid-template-columns:repeat(2,minmax(0,1fr))}.ps-sheet.ps-sheet .ps-pay{min-width:520px}.ps-sheet .ps-net{padding:14px 12px;flex-wrap:wrap}.ps-sheet .ps-net strong{font-size:24px}.ps-sheet .ps-annual dl{grid-template-columns:1fr}.ps-preview-tools{padding:10px 12px;flex-wrap:wrap}.ps-sheet .ps-period{align-items:flex-start;flex-wrap:wrap}.ps-sheet .ps-period h3{font-size:21px}}
 .ps-print-document{margin:0;background:white}
 @page{size:A4 portrait;margin:12mm}
@@ -39,15 +39,15 @@
 @media print{.ps-sheet .ps-company{padding-bottom:14px}.ps-sheet .ps-period{margin:14px 0 16px}.ps-sheet .ps-section{margin-bottom:14px}.ps-sheet .ps-details{row-gap:10px}.ps-sheet .ps-net{margin-top:12px;padding:12px 16px}.ps-sheet .ps-words{padding:10px 1px 12px}.ps-sheet .ps-footer{margin-top:12px;padding-top:8px}}
 
 /* Formal Bluethink statement identity, shared with print. */
-.ps-sheet .ps-company{border-color:#22533f}.ps-sheet .ps-company h2{color:#22533f}
-.ps-sheet .ps-period{padding:15px 18px;background:#22533f;border-radius:5px;color:#fff}
-.ps-sheet .ps-period h3{color:#fff}.ps-sheet .ps-period span{color:#c8e8db}.ps-sheet .ps-period .ps-private{color:#e1f3eb;border-color:#6fa58f}
-.ps-sheet h4{color:#22533f}.ps-sheet .ps-attendance{background:#f3faf7;border-color:#dcefe7}
-.ps-sheet.ps-sheet .ps-pay thead th{background:#22533f!important;color:#fff!important}
-.ps-sheet.ps-sheet .ps-pay tr.ps-total>*{background:#eef8f4!important;border-color:#cdeade!important;color:#22533f!important}
-.ps-sheet .ps-net{border-color:#22533f;background:#22533f}.ps-sheet .ps-net strong,.ps-sheet .ps-net span{color:#fff}.ps-sheet .ps-net small{color:#c8e8db}
-.ps-sheet .ps-words p{color:#22533f}.ps-sheet .ps-annual{background:#f8fcfa;border-color:#dcefe7}.ps-sheet .ps-annual h4{color:#22533f}
-.ps-preview-tools .payslip-print-button{color:#22533f;border-color:#cdeade}
+.ps-sheet .ps-company{border-color:#29354c}.ps-sheet .ps-company h2{color:#29354c}
+.ps-sheet .ps-period{padding:15px 18px;background:#29354c;border-radius:5px;color:#fff}
+.ps-sheet .ps-period h3{color:#fff}.ps-sheet .ps-period span{color:#cdd4e3}.ps-sheet .ps-period .ps-private{color:#e4e8f0;border-color:#e2121c}
+.ps-sheet h4{color:#29354c}.ps-sheet .ps-attendance{background:#f4f6f9;border-color:#dfe3ec}
+.ps-sheet.ps-sheet .ps-pay thead th{background:#29354c!important;color:#fff!important}
+.ps-sheet.ps-sheet .ps-pay tr.ps-total>*{background:#f0f2f6!important;border-color:#d1d8e6!important;color:#29354c!important}
+.ps-sheet .ps-net{border-color:#29354c;background:#29354c}.ps-sheet .ps-net strong,.ps-sheet .ps-net span{color:#fff}.ps-sheet .ps-net small{color:#cdd4e3}
+.ps-sheet .ps-words p{color:#29354c}.ps-sheet .ps-annual{background:#f9fafb;border-color:#dfe3ec}.ps-sheet .ps-annual h4{color:#29354c}
+.ps-preview-tools .payslip-print-button{color:#29354c;border-color:#d1d8e6}
 @media print{.ps-sheet .ps-period{padding:11px 15px}}
 @media print{.ps-sheet.ps-sheet .ps-pay th,.ps-sheet.ps-sheet .ps-pay td{padding:6px 9px!important}.ps-sheet .ps-company{padding-bottom:10px}.ps-sheet .ps-period{margin:10px 0 12px}.ps-sheet .ps-annual{padding:10px 14px}}
 
@@ -61,3 +61,43 @@
 /* V28.7 — restore official payslip identity */
 .ps-sheet .ps-wordmark { flex-basis:240px; min-width:180px; }
 .ps-sheet .ps-official-logo { display:block; width:100%; max-width:235px; height:auto; aspect-ratio:1200/305; object-fit:contain; }
+
+/* =====================================================================
+   BlueThink logo colours (2027). Taken from the official logo:
+   blue #0042A4, red #E2121C, black #111111. The logo itself is used
+   unchanged. Plain hex values only: this file is also printed in its
+   own window, where portal variables do not exist.
+   ===================================================================== */
+.ps-sheet{position:relative;color:#1b2333}
+.ps-sheet::before{content:"";display:block;height:6px;margin:-28px -30px 22px;background:linear-gradient(90deg,#0042a4 0 72%,#fff 72% 73.2%,#e2121c 73.2% 80%,#0042a4 80%)}
+.ps-sheet .ps-company{border-bottom:2px solid #0042a4;gap:24px;justify-content:space-between}
+.ps-sheet .ps-company>div{text-align:right}
+.ps-sheet .ps-company h2{color:#0042a4;font-size:15px;letter-spacing:.03em}
+.ps-sheet .ps-company p{color:#5b6475}
+.ps-sheet .ps-period{background:linear-gradient(110deg,#00307a 0%,#0042a4 62%,#0a57c9 100%);border-radius:8px;position:relative;overflow:hidden}
+.ps-sheet .ps-period::after{content:"";position:absolute;right:120px;top:-20px;bottom:-20px;width:34px;background:linear-gradient(90deg,rgba(255,255,255,.16) 0 50%,transparent 50% 62%,#e2121c 62%);transform:skewX(-22deg)}
+.ps-sheet .ps-period>*{position:relative;z-index:1}
+.ps-sheet .ps-period span{color:#cfe0ff}
+.ps-sheet .ps-period .ps-private{color:#fff;border-color:#e2121c;background:rgba(226,18,28,.18)}
+.ps-sheet h4{color:#0042a4;display:flex;align-items:center;gap:8px}
+.ps-sheet h4::before{content:"";width:10px;height:10px;flex:0 0 10px;background:linear-gradient(90deg,#0042a4 0 55%,transparent 55% 70%,#e2121c 70%);transform:skewX(-22deg)}
+.ps-sheet .ps-annual h4::before{display:none}
+.ps-sheet .ps-attendance{background:#f2f6fd;border-color:#d7e3f7}
+.ps-sheet.ps-sheet .ps-pay thead th{background:#0042a4!important;color:#fff!important}
+.ps-sheet.ps-sheet .ps-pay tbody tr:nth-child(even):not(.ps-total)>*{background:#f7f9fd!important}
+.ps-sheet.ps-sheet .ps-pay tr.ps-total>*{background:#eaf1fd!important;border-color:#bcd0f0!important;color:#00307a!important}
+.ps-sheet .ps-net{background:#fff;border:2px solid #0042a4;border-left:8px solid #e2121c}
+.ps-sheet .ps-net span{color:#0042a4}.ps-sheet .ps-net small{color:#5b6475}
+.ps-sheet .ps-net strong{color:#0042a4;font-weight:700}
+.ps-sheet .ps-words>span{color:#0042a4}.ps-sheet .ps-words p{color:#1b2333}
+.ps-sheet .ps-annual{background:#f7f9fd;border-color:#d7e3f7}.ps-sheet .ps-annual h4{color:#0042a4}
+.ps-sheet .ps-annual dd{color:#00307a}
+.ps-sheet .ps-footer{border-top:2px solid #0042a4;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#5b6475}
+.ps-sheet .ps-footer::after{content:"BlueThink Inc. · Think beyond";font-weight:700;color:#0042a4;letter-spacing:.04em}
+.ps-preview-tools .payslip-print-button{color:#0042a4;border-color:#bcd0f0}
+@media print{.ps-sheet::before{margin:0 0 14px}}
+.ps-sheet .ps-period::after{right:auto;left:58%}
+html body .ps-sheet.ps-sheet .ps-period h3{color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body .ps-sheet.ps-sheet .ps-pay thead th{background:#0042a4!important;color:#fff!important;-webkit-text-fill-color:#fff!important;text-transform:none!important;letter-spacing:0!important;font-size:11px!important}
+html body .ps-sheet.ps-sheet .ps-pay tr.ps-total>*{background:#eaf1fd!important;color:#00307a!important}
+html body .ps-sheet.ps-sheet[class] .ps-pay[class] thead[class] th,html body .ps-sheet.ps-sheet .ps-pay thead th[scope]{background:#0042a4!important;background-image:none!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
