@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Alert, Box, Button, Card, CardContent, Checkbox, CircularProgress, FormControlLabel, Stack, Typography } from "@mui/material";
 import { api } from "../services/api";
+import FacePunchDialog from "../components/FacePunchDialog";
 
 type Status = { available: boolean; registered: boolean; policyVersion: string };
 const PHOTOS = 3;
@@ -17,6 +18,7 @@ export default function FaceRegistrationPage() {
   const [status, setStatus] = useState<Status | null>(null);
   const [agreed, setAgreed] = useState(false);
   const [cameraOn, setCameraOn] = useState(false);
+  const [practiceOpen, setPracticeOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<{ type: "success" | "error" | "info"; text: string } | null>(null);
   const video = useRef<HTMLVideoElement>(null);
@@ -135,6 +137,8 @@ export default function FaceRegistrationPage() {
         {!cameraOn && <Button variant="contained" disabled={busy || (!status.registered && !agreed)} onClick={() => void startCamera()}>Start camera</Button>}
         {cameraOn && !status.registered && <Button variant="contained" disabled={busy || !agreed} onClick={() => void register()}>{busy ? "Registering…" : "Register my face"}</Button>}
         {cameraOn && status.registered && <Button variant="contained" disabled={busy} onClick={() => void test()}>{busy ? "Checking…" : "Test my face"}</Button>}
+        {status.registered && <Button variant="outlined" disabled={busy} onClick={() => { stopCamera(); setPracticeOpen(true); }}>Practice face punch</Button>}
+        {practiceOpen && <FacePunchDialog open onClose={() => setPracticeOpen(false)} />}
         {cameraOn && <Button variant="outlined" disabled={busy} onClick={stopCamera}>Stop camera</Button>}
         {status.registered && <Button color="error" variant="outlined" disabled={busy} onClick={remove}>Delete my face data</Button>}
       </Stack>

@@ -121,7 +121,7 @@ public final class OpenCvYuNetSFaceEngine implements FaceRecognitionEngine, Face
         }
     }
 
-    private static void validateImageHeader(byte[] data) {
+    static void validateImageHeader(byte[] data) {
         if (data == null || data.length < 100 || data.length > MAX_IMAGE_BYTES) {
             throw new IllegalArgumentException("IMAGE_SIZE_NOT_ALLOWED");
         }
