@@ -40,6 +40,10 @@ public class FacePunchService {
         return vault.isEnrolledForSelf(employeeId, employeeId);
     }
 
+    public boolean isApproved(long employeeId) {
+        return vault.isApprovedForSelf(employeeId, employeeId);
+    }
+
     public Challenge issue(long employeeId, FacePunchAction action) {
         FacePunchChallengeTicket ticket = challenges.issueForSelf(employeeId, employeeId, action);
         return new Challenge(ticket.token(), action, FaceLivenessRules.Turn.forToken(ticket.token()), ticket.expiresAt());

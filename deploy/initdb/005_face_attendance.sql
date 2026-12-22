@@ -9,6 +9,8 @@ CREATE TABLE IF NOT EXISTS face_enrollments (
     model_sha256 VARCHAR(64) NOT NULL,
     policy_version VARCHAR(80) NOT NULL,
     enrolled_at DATETIME(6) NOT NULL,
+    approved_by VARCHAR(80) NULL,
+    approved_at DATETIME(6) NULL,
     revision BIGINT NULL,
     PRIMARY KEY (id),
     UNIQUE KEY uq_face_enrollments_employee (employee_id)

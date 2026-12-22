@@ -231,6 +231,7 @@ export default function AttendancePage() {
       <div><h1>{title}</h1><div className="th-breadcrumb">Dashboard <span>/</span> Attendance</div></div>
       <div className="th-header-actions">
         <button className="th-outline" disabled={loading || punchBusy} onClick={() => { load(); loadCalendar(); }}>Refresh</button>
+        {(role === "HR" || role === "ADMIN") && <Link className="th-outline" to={`/${role.toLowerCase()}/face-approvals`}>Face approvals</Link>}
         {scopedView && <button className="th-primary" onClick={exportCsv}>Export Excel</button>}
         {canManual && <button className="th-primary" onClick={() => setManualOpen(true)}>Add Attendance</button>}
       </div>

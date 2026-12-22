@@ -38,22 +38,22 @@ class FaceAttendanceGuardPolicyTest {
 
     @AfterEach void clear() { SecurityContextHolder.clearContext(); }
 
-    @Test void registeredEmployeeMustUseTheFaceCheck() {
+    @Test void approvedEmployeeMustUseTheFaceCheck() {
         signedInAs("EMP0004", 4L);
-        when(enrollments.existsByEmployeeId(4L)).thenReturn(true);
+        when(enrollments.existsByEmployeeIdAndApprovedAtIsNotNull(4L)).thenReturn(true);
         ResponseStatusException error = assertThrows(ResponseStatusException.class, guard(true)::requireVerifiedPunchOrAuthorizedFallback);
         assertEquals(HttpStatus.FORBIDDEN, error.getStatusCode());
     }
 
-    @Test void employeeWithoutARegisteredFacePunchesNormally() {
+    @Test void employeeWithoutAnApprovedFacePunchesNormally() {
         signedInAs("EMP0005", 5L);
-        when(enrollments.existsByEmployeeId(5L)).thenReturn(false);
+        when(enrollments.existsByEmployeeIdAndApprovedAtIsNotNull(5L)).thenReturn(false);
         assertDoesNotThrow(guard(true)::requireVerifiedPunchOrAuthorizedFallback);
     }
 
     @Test void aPunchThatPassedTheFaceCheckGoesThroughOnlyInsideTheVerifiedCall() {
         signedInAs("EMP0004", 4L);
-        when(enrollments.existsByEmployeeId(4L)).thenReturn(true);
+        when(enrollments.existsByEmployeeIdAndApprovedAtIsNotNull(4L)).thenReturn(true);
         FaceAttendanceGuard guard = guard(true);
         assertEquals("ok", guard.runVerified(() -> { guard.requireVerifiedPunchOrAuthorizedFallback(); return "ok"; }));
         assertThrows(ResponseStatusException.class, guard::requireVerifiedPunchOrAuthorizedFallback);
@@ -61,7 +61,7 @@ class FaceAttendanceGuardPolicyTest {
 
     @Test void switchedOffNeverAsksForAFace() {
         signedInAs("EMP0004", 4L);
-        when(enrollments.existsByEmployeeId(4L)).thenReturn(true);
+        when(enrollments.existsByEmployeeIdAndApprovedAtIsNotNull(4L)).thenReturn(true);
         assertFalse(guard(false).faceRequiredFor(4L));
         assertDoesNotThrow(guard(false)::requireVerifiedPunchOrAuthorizedFallback);
     }

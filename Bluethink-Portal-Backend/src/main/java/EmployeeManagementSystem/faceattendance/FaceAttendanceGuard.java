@@ -15,9 +15,9 @@ import java.util.function.Supplier;
 
 /**
  * Runs first in both punch endpoints. Switched off by default, which keeps normal punching.
- * When switched on, an employee with a registered face must punch with the face check; the plain
- * Punch In / Punch Out buttons are refused for them. Employees without a registered face punch
- * normally during roll-out, and anyone whose camera fails uses an attendance correction.
+ * When switched on, an employee whose face registration HR has approved must punch with the face
+ * check; the plain Punch In / Punch Out buttons are refused for them. Everyone else punches normally
+ * during roll-out, and anyone whose camera fails uses an attendance correction.
  */
 @Component
 public final class FaceAttendanceGuard {
@@ -58,12 +58,12 @@ public final class FaceAttendanceGuard {
         }
     }
 
-    /** True when face punching is switched on and this employee has a registered face. */
+    /** True when face punching is switched on and HR has approved this employee's face registration. */
     public boolean faceRequiredFor(long employeeId) {
         if (!enabled) return false;
         FaceEnrollmentRepository repository = enrollments == null ? null : enrollments.getIfAvailable();
         if (repository == null) return true;
-        return repository.existsByEmployeeId(employeeId);
+        return repository.existsByEmployeeIdAndApprovedAtIsNotNull(employeeId);
     }
 
     /** Runs a punch that has just passed the face check on this request thread. */

@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 import java.time.Instant;
 import java.util.Arrays;
 
-/** Dev-only entity mapping. No database migration is performed in Phase 14E. */
+/** One encrypted face pattern per employee. Face punch is required only after HR approves it. */
 @Entity
 @Table(name = "face_enrollments", uniqueConstraints = @UniqueConstraint(
         name = "uq_face_enrollments_employee", columnNames = "employee_id"))
@@ -28,6 +28,13 @@ public class FaceEnrollment {
 
     @Column(name = "enrolled_at", nullable = false)
     private Instant enrolledAt;
+
+    /** HR or Admin user who confirmed this face belongs to the employee; null while waiting. */
+    @Column(name = "approved_by", length = 80)
+    private String approvedBy;
+
+    @Column(name = "approved_at")
+    private Instant approvedAt;
 
     @Version
     private Long revision;
@@ -56,4 +63,13 @@ public class FaceEnrollment {
     public String getPolicyVersion() { return policyVersion; }
     public Instant getEnrolledAt() { return enrolledAt; }
     public Long getRevision() { return revision; }
+    public String getApprovedBy() { return approvedBy; }
+    public Instant getApprovedAt() { return approvedAt; }
+    public boolean isApproved() { return approvedAt != null; }
+
+    public void approve(String approver, Instant when) {
+        if (approver == null || approver.isBlank() || approver.length() > 80) throw new IllegalArgumentException("INVALID_APPROVER");
+        this.approvedBy = approver;
+        this.approvedAt = when;
+    }
 }

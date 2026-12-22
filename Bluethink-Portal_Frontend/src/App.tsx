@@ -58,6 +58,7 @@ const TravelPage = lazy(() => import("./pages/TravelPage"));
 const AssetManagementPage = lazy(() => import("./pages/AssetManagementPage"));
 const SupportTicketPage = lazy(() => import("./pages/SupportTicketPage"));
 const FaceRegistrationPage = lazy(() => import("./pages/FaceRegistrationPage"));
+const FaceApprovalsPage = lazy(() => import("./pages/FaceApprovalsPage"));
 const BenefitsPage = lazy(() => import("./pages/BenefitsPage"));
 const LoanAdvancePage = lazy(() => import("./pages/LoanAdvancePage"));
 const WorkforceSchedulingPage = lazy(() => import("./pages/WorkforceSchedulingPage"));
@@ -272,6 +273,13 @@ function roleRoutes(role: string) {
           path={`${b}/face-registration`}
           element={<FaceRegistrationPage />}
         />
+
+        {(admin || hr) && (
+          <Route
+            path={`${b}/face-approvals`}
+            element={<FaceApprovalsPage />}
+          />
+        )}
 
         <Route
           path={`${b}/leave`}

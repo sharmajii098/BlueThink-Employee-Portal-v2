@@ -51,6 +51,7 @@ public class FacePunchController {
         out.put("enabled", guard.isEnabled());
         out.put("available", service != null);
         out.put("registered", service != null && service.isRegistered(employeeId));
+        out.put("approved", service != null && service.isApproved(employeeId));
         out.put("required", guard.faceRequiredFor(employeeId));
         out.put("antiSpoof", service == null ? "OFF" : service.antiSpoofAvailable() ? service.settings().padMode().name() : "NOT_INSTALLED");
         return out;
