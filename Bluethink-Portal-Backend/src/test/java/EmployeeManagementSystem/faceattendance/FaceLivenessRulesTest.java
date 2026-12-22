@@ -17,8 +17,8 @@ class FaceLivenessRulesTest {
 
     /** Straight, straight, turning left, turned left, back to straight. */
     private static List<Frame> leftTurn(double match, double pad) {
-        return List.of(new Frame(match, 0.02, pad), new Frame(match, -0.03, pad), new Frame(match - 0.1, 0.15, pad),
-                new Frame(match - 0.2, 0.32, pad), new Frame(match, 0.01, pad));
+        return List.of(new Frame(match, 0.02, pad), new Frame(match, -0.03, pad), new Frame(match - 0.05, 0.15, pad),
+                new Frame(match - 0.1, 0.32, pad), new Frame(match, 0.01, pad));
     }
 
     @Test void realPersonTurningTheRightWayPasses() {
