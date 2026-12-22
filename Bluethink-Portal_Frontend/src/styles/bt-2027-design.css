@@ -259,14 +259,14 @@ html body .th-app.bt-studio :is(.th-primary, .th-outline):disabled { opacity: .5
 html body .th-app.bt-studio :is(button, a, input, select, textarea):focus-visible { outline: 3px solid rgb(var(--bt-rgb) / .35) !important; outline-offset: 2px; }
 
 /* ---------- Forms ---------- */
-html body .th-app.bt-studio :is(.th-content input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), .th-content select, .th-content textarea) {
+html body .th-app.bt-studio :is(.th-content input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(.MuiInputBase-input), .th-content select:not(.MuiInputBase-input), .th-content textarea:not(.MuiInputBase-input)) {
   background: #fff !important;
   border: 1px solid var(--bt-line-strong) !important;
   border-radius: var(--bt-radius-sm) !important;
   color: var(--bt-ink) !important;
   font-family: var(--bt-font) !important;
 }
-html body .th-app.bt-studio :is(.th-content input, .th-content select, .th-content textarea):focus { border-color: var(--bt-blue) !important; box-shadow: 0 0 0 3px rgb(var(--bt-rgb) / .14) !important; }
+html body .th-app.bt-studio :is(.th-content input, .th-content select, .th-content textarea):not(.MuiInputBase-input):focus { border-color: var(--bt-blue) !important; box-shadow: 0 0 0 3px rgb(var(--bt-rgb) / .14) !important; }
 
 /* ---------- Tabs (My / Team / Organisation) ---------- */
 html body .th-app.bt-studio .portal-scope-tabs {
@@ -616,3 +616,107 @@ html body .th-app.bt-studio .th-topbar .bt-nav-role-admin { background: var(--bt
 html body .th-app.bt-studio .th-topbar .th-notification-badge { color: #fff !important; -webkit-text-fill-color: #fff !important; }
 html body .th-app.bt-studio .th-topbar .bt-nav-role { display: inline-flex !important; align-items: center; gap: 5px; }
 html body .th-app.bt-studio .th-topbar .bt-nav-role svg { font-size: 14px !important; width: 14px; height: 14px; color: currentColor !important; -webkit-text-fill-color: currentColor !important; }
+
+/* =====================================================================
+   Team Chat: premium messenger in the role colour
+   ===================================================================== */
+html body .th-app.bt-studio .whatsapp-team-chat > .MuiPaper-root {
+  border: 1px solid #e3e8f1 !important; border-radius: 18px !important; overflow: hidden;
+  box-shadow: 0 2px 4px rgba(16,28,51,.04), 0 18px 40px rgba(16,28,51,.08) !important;
+}
+html body .th-app.bt-studio .whatsapp-team-chat .bt-chat-list { background: linear-gradient(180deg, #ffffff 0%, #fafbfe 100%) !important; }
+html body .th-app.bt-studio .whatsapp-team-chat .bt-chat-list .MuiOutlinedInput-root { background: #f3f5fa !important; border-radius: 999px !important; }
+html body .th-app.bt-studio .whatsapp-team-chat .bt-chat-list .MuiOutlinedInput-notchedOutline { border-color: transparent !important; }
+html body .th-app.bt-studio .whatsapp-team-chat .bt-chat-list .Mui-focused .MuiOutlinedInput-notchedOutline { border-color: var(--bt-blue) !important; }
+html body .th-app.bt-studio .whatsapp-team-chat .bt-chat-item {
+  margin: 2px 10px; border-radius: 12px; border-bottom: 0 !important; position: relative; transition: background .15s ease;
+}
+html body .th-app.bt-studio .whatsapp-team-chat .bt-chat-item:hover { background: #f3f6fc !important; }
+html body .th-app.bt-studio .whatsapp-team-chat .bt-chat-item.active { background: var(--bt-blue-50) !important; box-shadow: inset 3px 0 0 var(--bt-blue); }
+html body .th-app.bt-studio .whatsapp-team-chat .MuiAvatar-root {
+  background: linear-gradient(135deg, var(--bt-blue-2), var(--bt-blue)) !important; color: #fff !important; font-weight: 700;
+  box-shadow: 0 4px 10px rgb(var(--bt-rgb) / .25);
+}
+html body .th-app.bt-studio .whatsapp-team-chat .bt-chat-pane {
+  background-color: #f6f8fc !important;
+  background-image:
+    radial-gradient(circle at 100% 0%, rgb(var(--bt-rgb2) / .10), transparent 42%),
+    radial-gradient(circle at 0% 100%, rgb(var(--bt-rgb) / .07), transparent 40%),
+    radial-gradient(rgb(var(--bt-rgb) / .09) 1px, transparent 1px) !important;
+  background-size: auto, auto, 22px 22px !important;
+}
+html body .th-app.bt-studio .whatsapp-team-chat .bt-chat-head {
+  background: rgba(255,255,255,.92) !important; backdrop-filter: blur(8px); border-bottom: 1px solid #e3e8f1 !important;
+  box-shadow: 0 6px 18px rgba(16,28,51,.04);
+}
+html body .th-app.bt-studio .whatsapp-team-chat .bt-chat-bubble {
+  border-radius: 16px !important; padding: 10px 14px !important; line-height: 1.5;
+  box-shadow: 0 1px 2px rgba(16,28,51,.06), 0 6px 16px rgba(16,28,51,.06) !important;
+}
+html body .th-app.bt-studio .whatsapp-team-chat .bt-chat-bubble.mine {
+  background: linear-gradient(135deg, var(--bt-blue-2), var(--bt-blue)) !important; border: 0 !important;
+  border-bottom-right-radius: 4px !important; color: #fff !important;
+}
+html body .th-app.bt-studio .whatsapp-team-chat .bt-chat-bubble.mine * { color: #fff !important; -webkit-text-fill-color: #fff !important; }
+html body .th-app.bt-studio .whatsapp-team-chat .bt-chat-bubble.mine .MuiTypography-caption { opacity: .8; }
+html body .th-app.bt-studio .whatsapp-team-chat .bt-chat-bubble.theirs { background: #fff !important; border: 1px solid #e8edf5 !important; border-top-left-radius: 4px !important; }
+html body .th-app.bt-studio .whatsapp-team-chat .bt-chat-bubble.theirs .MuiTypography-caption:first-child { color: var(--bt-blue) !important; }
+html body .th-app.bt-studio .whatsapp-team-chat .bt-chat-composer { background: #fff !important; border-top: 1px solid #e3e8f1 !important; padding: 12px 16px !important; }
+html body .th-app.bt-studio .whatsapp-team-chat .bt-chat-composer .MuiOutlinedInput-root { border-radius: 999px !important; background: #f3f5fa !important; }
+html body .th-app.bt-studio .whatsapp-team-chat .bt-chat-composer .MuiOutlinedInput-notchedOutline { border-color: transparent !important; }
+html body .th-app.bt-studio .whatsapp-team-chat .bt-chat-composer .Mui-focused .MuiOutlinedInput-notchedOutline { border-color: var(--bt-blue) !important; }
+html body .th-app.bt-studio .whatsapp-team-chat .bt-chat-composer > .MuiIconButton-root:last-of-type,
+html body .th-app.bt-studio .whatsapp-team-chat .bt-chat-composer > button:last-child {
+  background: linear-gradient(135deg, var(--bt-blue-2), var(--bt-blue)) !important; color: #fff !important; width: 44px; height: 44px; border-radius: 50% !important;
+  box-shadow: 0 6px 16px rgb(var(--bt-rgb) / .35) !important;
+}
+html body .th-app.bt-studio .whatsapp-team-chat .bt-chat-composer > button:last-child svg { color: #fff !important; }
+html body .th-app.bt-studio .whatsapp-team-chat .MuiButton-contained { background: var(--bt-blue) !important; color: #fff !important; }
+/* MUI fields draw their own outline: no second box inside them. */
+html body .th-app.bt-studio .th-content .MuiInputBase-root input.MuiInputBase-input,
+html body .th-app.bt-studio .th-content .MuiInputBase-root textarea.MuiInputBase-input {
+  border: 0 !important; background: transparent !important; box-shadow: none !important; border-radius: 0 !important;
+}
+
+/* =====================================================================
+   AI Assistant page
+   ===================================================================== */
+html body .th-app.bt-studio .bt-ai-page .bt-ai-copilot { border-radius: 18px !important; box-shadow: 0 2px 4px rgba(16,28,51,.04), 0 18px 40px rgba(16,28,51,.08) !important; }
+html body .th-app.bt-studio .bt-ai-page .bt-ai-copilot-head {
+  background:
+    radial-gradient(120% 160% at 100% 0%, rgb(var(--bt-rgb2) / .55) 0%, transparent 55%),
+    linear-gradient(120deg, var(--bt-blue-deep) 0%, var(--bt-blue) 70%, var(--bt-blue-2) 100%) !important;
+  border-bottom: 0 !important; padding: 18px 22px !important; position: relative; overflow: hidden;
+}
+html body .th-app.bt-studio .bt-ai-page .bt-ai-copilot-head::after {
+  content: ""; position: absolute; right: 60px; top: -30px; bottom: -30px; width: 46px; pointer-events: none;
+  background: linear-gradient(90deg, rgba(255,255,255,.16) 0 50%, transparent 50% 62%, rgba(226,35,26,.65) 62%); transform: skewX(-22deg);
+}
+html body .th-app.bt-studio .bt-ai-page .bt-ai-copilot-head > * { position: relative; z-index: 1; }
+html body .th-app.bt-studio .bt-ai-page .bt-ai-copilot-head :is(.MuiTypography-root, .MuiChip-label, svg) { color: #fff !important; -webkit-text-fill-color: #fff !important; }
+html body .th-app.bt-studio .bt-ai-page .bt-ai-copilot-head .MuiTypography-caption { opacity: .82; }
+html body .th-app.bt-studio .bt-ai-page .bt-ai-copilot-head .MuiChip-root { border-color: rgba(255,255,255,.4) !important; background: rgba(255,255,255,.12) !important; }
+html body .th-app.bt-studio .bt-ai-page .bt-ai-orb {
+  width: 48px !important; height: 48px !important; border-radius: 14px !important;
+  background: rgba(255,255,255,.16) !important; border: 1px solid rgba(255,255,255,.35);
+  box-shadow: 0 0 0 6px rgba(255,255,255,.06), 0 10px 24px rgba(0,0,0,.18);
+}
+html body .th-app.bt-studio .bt-ai-page .bt-ai-thread {
+  background-color: #f6f8fc;
+  background-image: radial-gradient(circle at 100% 0%, rgb(var(--bt-rgb2) / .08), transparent 40%), radial-gradient(rgb(var(--bt-rgb) / .08) 1px, transparent 1px);
+  background-size: auto, 22px 22px;
+}
+html body .th-app.bt-studio .bt-ai-page .bt-ai-msg { line-height: 1.6; font-size: 14.5px; box-shadow: 0 1px 2px rgba(16,28,51,.05), 0 8px 18px rgba(16,28,51,.06); }
+html body .th-app.bt-studio .bt-ai-page .bt-ai-msg.user { background: linear-gradient(135deg, var(--bt-blue-2), var(--bt-blue)) !important; border-bottom-right-radius: 4px !important; }
+html body .th-app.bt-studio .bt-ai-page .bt-ai-msg.assistant {
+  background: #fff !important; border: 1px solid #e6ebf4 !important; border-left: 3px solid var(--bt-blue) !important;
+  border-top-left-radius: 4px !important; color: #1b2333;
+}
+html body .th-app.bt-studio .bt-ai-page .bt-ai-composer { background: #fff; }
+html body .th-app.bt-studio .bt-ai-page .bt-ai-composer .MuiOutlinedInput-root { border-radius: 16px !important; background: #f3f5fa !important; }
+html body .th-app.bt-studio .bt-ai-page .bt-ai-composer .MuiOutlinedInput-notchedOutline { border-color: transparent !important; }
+html body .th-app.bt-studio .bt-ai-page .bt-ai-composer .Mui-focused .MuiOutlinedInput-notchedOutline { border-color: var(--bt-blue) !important; }
+html body .th-app.bt-studio .bt-ai-page .bt-ai-send:not(:disabled) { background: linear-gradient(135deg, var(--bt-blue-2), var(--bt-blue)) !important; color: #fff !important; box-shadow: 0 8px 18px rgb(var(--bt-rgb) / .35); }
+html body .th-app.bt-studio .bt-ai-page .bt-ai-send:disabled { background: #eef1f6 !important; }
+html body .th-app.bt-studio .bt-ai-page .bt-ai-analytics { border-radius: 16px !important; }
+html body .th-app.bt-studio .bt-ai-page .th-header-actions { flex-wrap: wrap; gap: 8px; }
