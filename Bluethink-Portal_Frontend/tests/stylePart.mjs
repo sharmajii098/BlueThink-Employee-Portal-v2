@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs';
 // All portal styles now live in src/styles/bluethink.css, built from the former layer
 // files in their original order. Each former file is a section starting with
 // "Part: <file name>". These helpers let older tests keep checking a single layer.
-export const allStyles = readFileSync(new URL('../src/styles/bluethink.css', import.meta.url), 'utf8');
+// Windows checkouts may use CRLF line endings, so they are normalised to LF first.
+export const allStyles = readFileSync(new URL('../src/styles/bluethink.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 
 export function stylePart(name) {
   const start = allStyles.indexOf(`Part: ${name}\n`);
