@@ -16,6 +16,13 @@ import { api } from "../services/api";
 import type { RootState } from "../store";
 import PaginationBar from "../components/PaginationBar";
 
+// Long e-mail addresses may wrap only before the "@", never between letters.
+function emailWithBreak(value: string) {
+  const at = value.indexOf("@");
+  if (at <= 0) return value;
+  return <span className="bt-email">{value.slice(0, at)}<wbr />{value.slice(at)}</span>;
+}
+
 type Row = Record<string, any>;
 
 type EmployeeForm = {
@@ -719,7 +726,7 @@ export default function EmployeeManagementPage() {
                     </td>
 
                     <td>
-                      {text(employee.email)}
+                      {emailWithBreak(text(employee.email))}
 
                       <small className="report-muted">
                         {text(employee.phoneNumber)}
