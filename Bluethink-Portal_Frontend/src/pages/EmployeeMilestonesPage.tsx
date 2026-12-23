@@ -7,7 +7,7 @@ import { api } from "../services/api";
 export default function EmployeeMilestonesPage(){
  const [items,setItems]=useState<any[]>([]),[msg,setMsg]=useState(""),[mode,setMode]=useState("UPCOMING"),[days,setDays]=useState(30);
  const [month,setMonth]=useState(new Date().getMonth()+1),[year,setYear]=useState(new Date().getFullYear());
- const load=async()=>{try{const r=mode==="UPCOMING"?await api.get(`/employee-milestones/upcoming?days=${days}`):await api.get(`/employee-milestones/month?year=${year}&month=${month}`);setItems(r.data||[])}catch(e:any){setMsg(e?.response?.data?.message||"Unable to load employee milestones")}};
+ const load=async()=>{try{const r=mode==="UPCOMING"?await api.get(`/employee-milestones/upcoming?days=${days}`):await api.get(`/employee-milestones/month?year=${year}&month=${month}`);setItems(Array.isArray(r.data)?r.data:[])}catch(e:any){setMsg(e?.response?.data?.message||"Unable to load employee milestones")}};
  useEffect(()=>{load()},[mode,days,month,year]);
  const title=mode==="UPCOMING"?`Upcoming in ${days} days`:`${new Date(year,month-1,1).toLocaleString("en-IN",{month:"long"})} ${year}`;
  const grouped=useMemo(()=>({birthdays:items.filter(x=>x.type==="BIRTHDAY"),anniversaries:items.filter(x=>x.type==="WORK_ANNIVERSARY")}),[items]);

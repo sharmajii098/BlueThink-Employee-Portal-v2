@@ -845,3 +845,32 @@ html body .th-app.bt-studio .bt9-status[data-status="CANCELLED"], html body .th-
 /* Shortcut rows (Administration / HR Shortcuts): same inner spacing, icon never touches the outline. */
 html body .th-app.bt-studio .bt9-action-row { padding: 12px 16px !important; gap: 12px; border-radius: 12px !important; border: 1px solid #e8edf5 !important; background: #fff !important; }
 html body .th-app.bt-studio .bt9-action-row:hover { border-color: var(--bt-blue-100) !important; background: #fafbfe !important; }
+
+/* =====================================================================
+   Polish pass: workflow pages (requests, approvals, records)
+   ===================================================================== */
+/* Action buttons keep their natural height in a row, never stretched into tall blocks. */
+html body .th-app.bt-studio .th-content :is(.MuiStack-root, .MuiCardActions-root, .MuiBox-root) > :is(.MuiButton-root, button.th-primary, button.th-outline, a.th-outline) {
+  align-self: center !important; height: auto !important; min-height: 32px; max-height: 44px;
+}
+/* Status chips: one shape everywhere — soft pill, readable weight, no heavy fill. */
+html body .th-app.bt-studio .th-content .MuiChip-root { border-radius: 999px !important; font-weight: 650 !important; letter-spacing: 0 !important; height: 24px; }
+html body .th-app.bt-studio .th-content .MuiChip-root .MuiChip-label { padding: 0 10px !important; font-size: 11.5px !important; }
+html body .th-app.bt-studio .th-content .MuiChip-filledSuccess { background: #e6f6ee !important; color: #0f7a4f !important; }
+html body .th-app.bt-studio .th-content .MuiChip-filledWarning { background: #fff4e0 !important; color: #a65f00 !important; }
+html body .th-app.bt-studio .th-content .MuiChip-filledError { background: #fdecee !important; color: #b4233c !important; }
+html body .th-app.bt-studio .th-content .MuiChip-filledInfo, html body .th-app.bt-studio .th-content .MuiChip-filledPrimary { background: var(--bt-blue-50) !important; color: var(--bt-blue) !important; }
+html body .th-app.bt-studio .th-content .MuiChip-filledDefault { background: #eef1f6 !important; color: #3d4a60 !important; }
+html body .th-app.bt-studio .th-content .MuiChip-outlined { background: #fff !important; border-color: #dfe5ee !important; color: #3d4a60 !important; }
+html body .th-app.bt-studio .th-content .MuiChip-root svg { color: inherit !important; }
+/* Record cards on workflow pages: same card as the dashboard, inner spacing, soft top accent. */
+html body .th-app.bt-studio .th-content .MuiCard-root, html body .th-app.bt-studio .th-content .MuiPaper-outlined { padding: 0; }
+html body .th-app.bt-studio .th-content .MuiCardContent-root { padding: 16px 18px !important; }
+html body .th-app.bt-studio .th-content .MuiCardContent-root:last-child { padding-bottom: 16px !important; }
+/* Text buttons (Review, Edit, Delete...) as tidy compact links with a hover tint. */
+html body .th-app.bt-studio .th-content .MuiButton-text { border-radius: 8px !important; padding: 4px 10px !important; min-width: 0 !important; font-weight: 650 !important; text-transform: none !important; }
+html body .th-app.bt-studio .th-content .MuiButton-text:hover { background: var(--bt-blue-50) !important; }
+html body .th-app.bt-studio .th-content .MuiButton-contained { border-radius: 10px !important; text-transform: none !important; font-weight: 650 !important; box-shadow: none !important; padding: 6px 14px !important; }
+html body .th-app.bt-studio .th-content .MuiButton-outlined { border-radius: 10px !important; text-transform: none !important; font-weight: 650 !important; }
+/* Page titles on MUI pages match the rest (h4 headings). */
+html body .th-app.bt-studio .th-content > * > .MuiStack-root .MuiTypography-h4, html body .th-app.bt-studio .th-content .MuiTypography-h4 { font-size: clamp(22px, 2vw, 28px) !important; font-weight: 750 !important; letter-spacing: -0.02em !important; color: #101c33 !important; }
