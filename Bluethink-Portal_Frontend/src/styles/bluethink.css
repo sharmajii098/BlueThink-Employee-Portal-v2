@@ -9399,7 +9399,8 @@ html body .th-app.bt-studio .th-content .MuiChip-filledDefault { background: #ee
 html body .th-app.bt-studio .th-content .MuiChip-outlined { background: #fff !important; border-color: #dfe5ee !important; color: #3d4a60 !important; }
 html body .th-app.bt-studio .th-content .MuiChip-root svg { color: inherit !important; }
 /* Record cards on workflow pages: same card as the dashboard, inner spacing, soft top accent. */
-html body .th-app.bt-studio .th-content .MuiCard-root, html body .th-app.bt-studio .th-content .MuiPaper-outlined { padding: 0; }
+/* Cards keep their own padding; only cards built from CardContent rely on its spacing. */
+html body .th-app.bt-studio .th-content :is(.MuiCard-root, .MuiPaper-outlined):has(> .MuiCardContent-root) { padding: 0; }
 html body .th-app.bt-studio .th-content .MuiCardContent-root { padding: 16px 18px !important; }
 html body .th-app.bt-studio .th-content .MuiCardContent-root:last-child { padding-bottom: 16px !important; }
 /* Text buttons (Review, Edit, Delete...) as tidy compact links with a hover tint. */
@@ -9483,3 +9484,18 @@ html body .th-app.bt-studio .th-content > * > .MuiStack-root .MuiTypography-h4, 
   html body .th-app.bt-studio .th-content :is(table, .recharts-wrapper, .recharts-surface, canvas) { max-width: 100% !important; }
   html body .th-app.bt-studio .th-content :is(.recharts-responsive-container) { width: 100% !important; }
 }
+
+/* =====================================================================
+   Fix (23 Dec, live screenshot of Audit & Activity Logs): MUI fields all one height,
+   labels not cut off at the top of filter cards.
+   ===================================================================== */
+html body .th-app.bt-studio .th-content .MuiInputBase-root:not(.MuiInputBase-multiline) :is(input, .MuiSelect-select).MuiInputBase-input {
+  height: 1.4375em !important; min-height: 0 !important; box-sizing: content-box !important; line-height: 1.4375em !important;
+}
+html body .th-app.bt-studio .th-content .MuiInputBase-sizeSmall:not(.MuiInputBase-multiline) :is(input, .MuiSelect-select).MuiInputBase-input { padding-top: 8.5px !important; padding-bottom: 8.5px !important; }
+html body .th-app.bt-studio .th-content .MuiInputBase-root:not(.MuiInputBase-sizeSmall):not(.MuiInputBase-multiline) :is(input, .MuiSelect-select).MuiInputBase-input { padding-top: 16.5px !important; padding-bottom: 16.5px !important; }
+html body .th-app.bt-studio .th-content .MuiInputBase-adornedStart input.MuiInputBase-input { padding-left: 0 !important; }
+html body .th-app.bt-studio .th-content .MuiFormControl-root { margin-top: 0; }
+
+/* Same card on every page: no coloured stripe on top of MUI cards (dashboard cards have none). */
+html body .th-app.bt-studio .th-page-shell .MuiCard-root::before { display: none !important; content: none !important; }
