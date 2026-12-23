@@ -874,3 +874,67 @@ html body .th-app.bt-studio .th-content .MuiButton-contained { border-radius: 10
 html body .th-app.bt-studio .th-content .MuiButton-outlined { border-radius: 10px !important; text-transform: none !important; font-weight: 650 !important; }
 /* Page titles on MUI pages match the rest (h4 headings). */
 html body .th-app.bt-studio .th-content > * > .MuiStack-root .MuiTypography-h4, html body .th-app.bt-studio .th-content .MuiTypography-h4 { font-size: clamp(22px, 2vw, 28px) !important; font-weight: 750 !important; letter-spacing: -0.02em !important; color: #101c33 !important; }
+
+/* =====================================================================
+   Phones and tablets
+   ===================================================================== */
+@media (max-width: 900px) {
+  /* AI button: smaller, label hidden, so it never covers card titles. */
+  html body .bt-ai-launcher-dock .bt-ai-intro, html body .bt-ai-launcher-dock [class*="label"], html body .bt-ai-launcher-dock [class*="hint"] { display: none !important; }
+  html body .bt-ai-launcher { width: 52px !important; height: 52px !important; right: 14px !important; bottom: 14px !important; }
+  html body .bt-ai-launcher img, html body .bt-ai-launcher svg { max-width: 34px !important; max-height: 34px !important; }
+  /* Space at the bottom of every page so the AI button never sits on the last item. */
+  html body .th-app.bt-studio .th-content { padding-bottom: 84px !important; }
+  /* Page header buttons wrap neatly. */
+  html body .th-app.bt-studio .th-header-actions > * { flex: 0 0 auto; }
+  /* Dashboard hero: tighter on small screens. */
+  html body .th-app.bt-studio .bt-compact-dashboard-top { border-radius: 16px !important; padding: 18px !important; }
+  html body .th-app.bt-studio .bt-compact-dashboard-top h1 { font-size: 24px !important; }
+  /* Team Chat fills the screen height on phones. */
+  html body .th-app.bt-studio .whatsapp-team-chat > .MuiPaper-root { border-radius: 14px !important; }
+}
+@media (max-width: 600px) {
+  /* Attendance calendar: show the date and a colour, not words that break mid-word. */
+  html body .th-app.bt-studio .attendance-day { min-width: 0; padding: 6px 4px !important; }
+  html body .th-app.bt-studio .attendance-day > span { font-size: 0 !important; display: block; height: 6px; width: 6px; border-radius: 50%; margin: 6px auto 0; background: #c9d2df; }
+  html body .th-app.bt-studio .attendance-day.present > span { background: #12a26b; }
+  html body .th-app.bt-studio .attendance-day.late > span { background: #e08a00; }
+  html body .th-app.bt-studio .attendance-day.leave > span { background: #6d3fd6; }
+  html body .th-app.bt-studio .attendance-day.absent > span { background: #d93b3b; }
+  html body .th-app.bt-studio .attendance-day:is(.weekend, .holiday) { background: #f5f7fb !important; }
+  html body .th-app.bt-studio .attendance-day:is(.weekend, .holiday) > span { background: transparent; }
+  html body .th-app.bt-studio .attendance-day small { display: none !important; }
+  /* KPI cards: two per row with compact padding. */
+  html body .th-app.bt-studio .bt9-stat { padding: 14px !important; }
+  html body .th-app.bt-studio .bt9-stat-value { font-size: 24px !important; }
+  /* Tables scroll inside their card instead of squeezing. */
+  html body .th-app.bt-studio .th-content table { display: block; overflow-x: auto; white-space: nowrap; }
+  /* Tabs that hold two long labels stack nicely. */
+  html body .th-app.bt-studio .portal-scope-tabs button { font-size: 12px !important; padding: 8px 6px !important; }
+}
+@media (max-width: 899.98px) {
+  /* Team Chat on phones: the list OR the open chat, never both squeezed together. */
+  html body .th-app.bt-studio .whatsapp-team-chat .bt-chat-pane:not(.is-open) { display: none !important; }
+  html body .th-app.bt-studio .whatsapp-team-chat .bt-chat-list.is-open { display: none !important; }
+  html body .th-app.bt-studio .whatsapp-team-chat .bt-chat-list:not(.is-open), html body .th-app.bt-studio .whatsapp-team-chat .bt-chat-pane.is-open { display: flex !important; height: 100% !important; border-right: 0 !important; }
+}
+@media (max-width: 600px) {
+  /* Top bar on phones: logo, bell and avatar only; nothing cut off at the edge. */
+  html body .th-app.bt-studio .th-topbar { padding: 0 12px !important; }
+  html body .th-app.bt-studio .th-topbar :is(.th-user-copy, .bt-nav-role, .th-date, .bt-nav-brand-tag, .th-page-context) { display: none !important; }
+  html body .th-app.bt-studio .th-topbar .th-user { padding: 3px !important; border-radius: 999px !important; gap: 0 !important; }
+  html body .th-app.bt-studio .th-topbar .th-user > svg:last-child { display: none !important; }
+  html body .th-app.bt-studio .th-topbar .th-top-right, html body .th-app.bt-studio .th-topbar .th-actions { gap: 8px !important; min-width: 0; }
+  html body .th-app.bt-studio .th-topbar .bt-nav-brand img { height: 30px !important; }
+}
+@media (max-width: 900px) {
+  html body .bt-ai-launcher-dock { transform: scale(.72) !important; transform-origin: 100% 100% !important; }
+  html body .bt-ai-launcher-dock:has(.bt-ai-launcher-team-chat) { display: none !important; }
+  html body .bt-ai-launcher-label { display: none !important; }
+}
+@media (max-width: 600px) {
+  html body .th-app.bt-studio .th-topbar { box-sizing: border-box !important; width: 100% !important; max-width: 100vw !important; overflow: hidden; }
+  html body .th-app.bt-studio .th-topbar .th-top-right { flex-shrink: 0; margin-left: auto; }
+  html body .th-app.bt-studio .th-topbar .th-top-left { min-width: 0; flex: 1 1 auto; overflow: hidden; }
+  html body .th-app.bt-studio .th-topbar .th-icon-btn { width: 38px !important; height: 38px !important; }
+}
