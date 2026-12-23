@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync, statSync} from 'node:fs';
+import { stylePart, allStyles } from './stylePart.mjs';
 
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const widget = read('src/components/AiChatWidget.tsx');
-const css = read('src/styles/ai-assistant-button.css');
-const main = read('src/main.tsx');
+const css = stylePart('ai-assistant-button.css');
+const main = read('src/main.tsx') + allStyles;
 
 test('premium B and robot images alternate every four seconds without changing the chat', () => {
   assert.ok(statSync(new URL('../public/bluethink-ai-b-pro.webp', import.meta.url)).size > 10000);

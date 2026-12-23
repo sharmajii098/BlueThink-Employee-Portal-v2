@@ -11,28 +11,8 @@ import App from "./App";
 import SessionBoundary from "./components/SessionBoundary";
 import AppErrorBoundary from "./components/AppErrorBoundary";
 
-// Order matters: later role/UI layers intentionally refine the base theme.
-import "./styles/portal.css";
-import "./styles/studio.css";
-import "./styles/workspace.css";
-import "./styles/premium-roles.css";
-import "./styles/refined-ux.css";
-import "./styles/v18-premium-refresh.css";
-import "./styles/v19-distinct-roles.css";
-import "./styles/v25_3-role-identity.css";
-import "./styles/enterprise-v26.css";
-// V26.1: scoped final layout layer, overriding obsolete global !important widths.
-import "./styles/ui-v26-1.css";
-import "./styles/workspace-premium.css";
-import "./styles/v28_5-signature-workspaces.css";
-import "./styles/v28_6-palette-workspaces.css";
-import "./styles/v28_6-wordmark.css";
-import "./styles/v28_7-material-workspaces.css";
-// Contrast hotfix: high-specificity scoped corrections after screenshot review.
-import "./styles/v28_7_1-contrast-fix.css";
-import "./styles/production.css";
-import "./styles/ai-assistant-button.css";
-import "./styles/bt-2027-design.css";
+// All portal styles live in one file, in the order the former layers loaded.
+import "./styles/bluethink.css";
 
 const queryClient = new QueryClient({ defaultOptions: { queries: {
   retry: (count, error: any) => ![401, 403, 404].includes(error?.response?.status) && count < 1,

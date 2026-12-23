@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-const css = readFileSync(new URL('../src/styles/v28_7_1-contrast-fix.css', import.meta.url),'utf8');
-const main = readFileSync(new URL('../src/main.tsx', import.meta.url),'utf8');
-const legacy = readFileSync(new URL('../src/styles/v28_7-material-workspaces.css', import.meta.url),'utf8');
+import { stylePart, allStyles } from './stylePart.mjs';
+const css = stylePart('v28_7_1-contrast-fix.css');
+const main = readFileSync(new URL('../src/main.tsx', import.meta.url),'utf8') + allStyles;
+const legacy = stylePart('v28_7-material-workspaces.css');
 
 test('contrast repair stylesheet loads after legacy role theme',()=>{
   assert.ok(main.includes('v28_7-material-workspaces.css'));

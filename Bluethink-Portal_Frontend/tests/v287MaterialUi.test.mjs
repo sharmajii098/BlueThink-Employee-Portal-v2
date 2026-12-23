@@ -2,10 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 import ts from 'typescript';
+import { stylePart, allStyles } from './stylePart.mjs';
 const read = path => readFileSync(new URL(`../${path}`,import.meta.url),'utf8');
-const ui = read('src/styles/v28_7-material-workspaces.css');
+const ui = stylePart('v28_7-material-workspaces.css');
 const loginCss = read('src/pages/auth/LoginMaterialsV287.css');
-const entry = read('src/main.tsx');
+const entry = read('src/main.tsx') + allStyles;
 const theme = read('src/theme.ts');
 const ai = read('src/components/AiChatWidget.tsx');
 const wordmark = read('src/components/BlueThinkWordmark.tsx');
@@ -42,7 +43,7 @@ test('four distinct palettes apply to all inner pages including AI and charts',(
    assert.ok(ui.includes(selector),`${selector} not styled`);
 });
 test('2027 layer gives each role its own signature colour in CSS and in the MUI theme',()=>{
- const layer=read('src/styles/bt-2027-design.css');
+ const layer=stylePart('bt-2027-design.css');
  const palette={employee:'#0b4aae',hr:'#0f766e',manager:'#6d3fd6',admin:'#b4233c'};
  for(const [role,hex] of Object.entries(palette)){
   assert.match(layer,new RegExp(`\\.th-app\\.bt-studio\\.bt-studio-${role} \\{ --bt-blue:${hex};`),`${role} layer colour`);
