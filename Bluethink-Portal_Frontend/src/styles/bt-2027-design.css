@@ -938,3 +938,13 @@ html body .th-app.bt-studio .th-content > * > .MuiStack-root .MuiTypography-h4, 
   html body .th-app.bt-studio .th-topbar .th-top-left { min-width: 0; flex: 1 1 auto; overflow: hidden; }
   html body .th-app.bt-studio .th-topbar .th-icon-btn { width: 38px !important; height: 38px !important; }
 }
+/* Phones: nothing may make the page wider than the screen (real data, wide tables, charts). */
+@media (max-width: 900px) {
+  html, html body { max-width: 100%; overflow-x: hidden !important; }
+  html body .th-app.bt-studio, html body .th-app.bt-studio .th-main, html body .th-app.bt-studio .th-content, html body .th-app.bt-studio .th-page-shell {
+    max-width: 100vw !important; min-width: 0 !important; overflow-x: hidden !important; box-sizing: border-box !important;
+  }
+  html body .th-app.bt-studio .th-content * { max-width: 100%; }
+  html body .th-app.bt-studio .th-content :is(table, .recharts-wrapper, .recharts-surface, canvas) { max-width: 100% !important; }
+  html body .th-app.bt-studio .th-content :is(.recharts-responsive-container) { width: 100% !important; }
+}
