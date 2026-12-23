@@ -824,3 +824,24 @@ html body .th-app.bt-studio .bt9-stat-value { font-size: clamp(22px, 2.3vw, 32px
 html body .th-app.bt-studio .bt9-stat :is(.bt9-stat-label, .bt9-stat-note) { overflow-wrap: anywhere; }
 html body .th-app.bt-studio .th-header-actions, html body .th-app.bt-studio .bt-compact-dashboard-actions { flex-wrap: wrap !important; }
 html body .th-app.bt-studio .th-content { min-width: 0; overflow-x: clip; }
+
+/* =====================================================================
+   Review fixes 3 (Admin dashboard: leave list)
+   ===================================================================== */
+/* Rows: inner spacing so avatar and status pill sit inside the row's outline, never touching it. */
+html body .th-app.bt-studio .bt9-record-list { display: flex; flex-direction: column; gap: 8px; }
+html body .th-app.bt-studio .bt9-record-list .bt9-record {
+  padding: 12px 16px !important; margin: 0 !important; gap: 12px;
+  border: 1px solid #e8edf5 !important; border-radius: 12px !important; background: #fff !important;
+  display: flex !important; align-items: center !important;
+}
+html body .th-app.bt-studio .bt9-record-list .bt9-record:hover { border-color: var(--bt-blue-100) !important; background: #fafbfe !important; }
+html body .th-app.bt-studio .bt9-record-list .bt9-record > :last-child { flex-shrink: 0; margin-left: auto; }
+html body .th-app.bt-studio .bt9-record-avatar { border-radius: 10px !important; flex: 0 0 auto; }
+/* "Cancelled" is calm grey, not an error red; "Rejected" stays red, pending amber. */
+html body .th-app.bt-studio .bt9-status-bad { background: #fdecee !important; color: #b4233c !important; }
+html body .th-app.bt-studio .bt9-status-waiting { background: #fff4e0 !important; color: #a65f00 !important; }
+html body .th-app.bt-studio .bt9-status[data-status="CANCELLED"], html body .th-app.bt-studio .bt9-status-muted { background: #eef1f6 !important; color: #5f6f88 !important; }
+/* Shortcut rows (Administration / HR Shortcuts): same inner spacing, icon never touches the outline. */
+html body .th-app.bt-studio .bt9-action-row { padding: 12px 16px !important; gap: 12px; border-radius: 12px !important; border: 1px solid #e8edf5 !important; background: #fff !important; }
+html body .th-app.bt-studio .bt9-action-row:hover { border-color: var(--bt-blue-100) !important; background: #fafbfe !important; }

@@ -151,7 +151,8 @@ function Status({ value }: { value: unknown }) {
   if (!value) return null;
   const status = String(value).toUpperCase();
   const tone = ["APPROVED", "COMPLETED", "PAID", "PRESENT", "ACTIVE"].includes(status) ? "good" :
-    ["REJECTED", "ABSENT", "FAILED", "CANCELLED"].includes(status) ? "bad" :
+    ["REJECTED", "ABSENT", "FAILED"].includes(status) ? "bad" :
+    ["CANCELLED", "WITHDRAWN"].includes(status) ? "muted" :
     ["PENDING", "LATE", "IN_PROGRESS"].includes(status) ? "waiting" : "neutral";
   return <span className={`bt9-status bt9-status-${tone}`}>{String(value).replaceAll("_", " ")}</span>;
 }
