@@ -2625,7 +2625,7 @@ function Hierarchy({
                 display:
                   "block",
                 color:
-                  "#648b7b",
+                  "#6a7385",
                 marginTop: 3,
               }}
             >

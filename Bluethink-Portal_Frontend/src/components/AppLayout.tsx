@@ -51,6 +51,13 @@ import type { RootState } from "../store";
 import type { Role } from "../types/auth";
 import { readUiSettings } from "../utils/uiPreferences";
 
+const ROLE_LABEL: Record<Role, string> = {
+  ADMIN: "Administrator",
+  HR: "HR",
+  MANAGER: "Manager",
+  EMPLOYEE: "Employee",
+};
+
 const ROLE_PORTAL_NAME: Record<Role, string> = {
   ADMIN: "Admin Portal",
   HR: "HR Portal",
@@ -459,19 +466,6 @@ function PortalLayout() {
       />
 
       <aside className={`th-sidebar ${mobileOpen ? "open" : ""}`}>
-        <button className="th-brand bt-official-brand bt-wordmark-brand" onClick={() => go("dashboard")} aria-label="BlueThink Inc. - open dashboard" title={`${ROLE_PORTAL_NAME[role]} · BlueThink Inc.`}>
-          <BlueThinkWordmark compact />
-        </button>
-
-        <div className="th-profile th-profile-v6">
-          <Avatar src={profilePhotoUrl || undefined} className="th-profile-avatar">{initials}</Avatar>
-          <div className="th-profile-info">
-            <strong title={displayName}>{displayName}</strong>
-            <small className="th-profile-designation" title={displayDesignation}>{displayDesignation}</small>
-            <div className="th-profile-meta"><span>{session?.userId || "User"}</span><span className={`th-role-badge th-role-${role.toLowerCase()} bt-inline-role-badge`}><RoleMark fontSize="inherit" aria-hidden="true" />{role}</span></div>
-          </div>
-        </div>
-
         <div className="th-menu-label"><span>Explore</span></div>
         <nav className="th-menu" aria-label={`${role} navigation`}>
           {sections.map((section) => {
@@ -537,6 +531,11 @@ function PortalLayout() {
             <IconButton className="th-mobile-btn" aria-label="Open navigation" onClick={() => setMobileOpen(true)}>
               <MenuRoundedIcon />
             </IconButton>
+
+            <button className="bt-nav-brand" onClick={() => go("dashboard")} aria-label="BlueThink Inc. - open dashboard" title={`${ROLE_PORTAL_NAME[role]} · BlueThink Inc.`}>
+              <BlueThinkWordmark compact />
+              <span className="bt-nav-brand-tag">{ROLE_PORTAL_NAME[role]}</span>
+            </button>
 
             <div className="th-page-context" style={currentRelativePath === "team-chat" ? { display: "none" } : undefined}>
               <small>{ROLE_PORTAL_NAME[role]} · {ROLE_COPY[role]}</small>
@@ -616,6 +615,7 @@ function PortalLayout() {
                 <strong>{displayName}</strong>
                 <small>{displayDesignation}</small>
               </span>
+              <span className={`th-role-badge th-role-${role.toLowerCase()} bt-inline-role-badge bt-nav-role bt-nav-role-${role.toLowerCase()}`}><RoleMark fontSize="inherit" aria-hidden="true" />{ROLE_LABEL[role]}</span>
               <ExpandMoreRoundedIcon />
             </button>
 

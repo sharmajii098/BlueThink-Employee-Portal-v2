@@ -101,7 +101,7 @@ export default function BlueThinkChatPage() {
       </div>
     </div>
 
-    <Paper elevation={0} className="th-card" sx={{ p: 2, mb: 2 }}>
+    <Paper elevation={0} className="th-card bt-ai-analytics" sx={{ p: 2, mb: 2 }}>
       <Typography fontWeight={700} sx={{mb:1}}>Analytics · Attendance and timesheet reports</Typography>
       <Stack direction={{xs:"column",md:"row"}} spacing={1} alignItems="center">
         <TextField label="From" type="date" size="small" InputLabelProps={{shrink:true}} value={reportFrom} disabled={analyticsBusy} onChange={e=>{setReportFrom(e.target.value);setAnalytics(null);}}/>
@@ -114,9 +114,9 @@ export default function BlueThinkChatPage() {
       {analytics && <Typography sx={{mt:1}}>Attendance: {analytics.attendanceEntries} · Timesheets: {analytics.timesheetEntries} · Hours: {analytics.loggedHours} · Attendance status: {JSON.stringify(analytics.attendanceStatuses)} · Timesheet status: {JSON.stringify(analytics.timesheetStatuses)}</Typography>}
     </Paper>
     <KnowledgePanel role={role} onSearch={()=>{setPrompt("Search company knowledge: ");inputRef.current?.focus()}} />
-    <Paper elevation={0} className="th-card" sx={{ overflow: "hidden", minHeight: "68vh", display: "flex", flexDirection: "column", borderRadius: 3 }}>
-      <Stack direction="row" alignItems="center" spacing={1.5} sx={{ p: 2, borderBottom: "1px solid rgba(120,130,150,.18)" }}>
-        <Stack alignItems="center" justifyContent="center" sx={{ width: 42, height: 42, borderRadius: 2, bgcolor: "primary.main", color: "white" }}><AutoAwesomeRounded /></Stack>
+    <Paper elevation={0} className="th-card bt-ai-copilot" sx={{ overflow: "hidden", minHeight: "68vh", display: "flex", flexDirection: "column", borderRadius: 3 }}>
+      <Stack className="bt-ai-copilot-head" direction="row" alignItems="center" spacing={1.5} sx={{ p: 2, borderBottom: "1px solid rgba(120,130,150,.18)" }}>
+        <Stack className="bt-ai-orb" alignItems="center" justifyContent="center" sx={{ width: 42, height: 42, borderRadius: 2, bgcolor: "primary.main", color: "white" }}><AutoAwesomeRounded /></Stack>
         <div style={{ flex: 1 }}>
           <Typography fontWeight={800}>BlueThink Portal Copilot</Typography>
           <Typography variant="caption" color="text.secondary">Verified portal records · Role-aware · Confirmed self-service actions</Typography>
@@ -137,24 +137,24 @@ export default function BlueThinkChatPage() {
         </div>)}
       </Paper>}
       {error && <Alert severity="error" sx={{ m: 2, mb: 0 }} onClose={() => setError("")}>{error}</Alert>}
-      <div style={{ flex: 1, overflowY: "auto", padding: 20 }}>
+      <div className="bt-ai-thread" style={{ flex: 1, overflowY: "auto", padding: 20 }}>
         <Stack spacing={2} sx={{ maxWidth: 900, mx: "auto" }}>
           {messages.map((message) => <div key={message.id} style={{ display: "flex", justifyContent: message.role === "user" ? "flex-end" : "flex-start" }}>
-            <div style={{ maxWidth: "88%", whiteSpace: "pre-wrap", overflowWrap: "anywhere", padding: "13px 16px", borderRadius: 16, background: message.role === "user" ? "var(--bt-accent, #204d75)" : "var(--bt-tint, #f2f4f8)", color: message.role === "user" ? "#fff" : "inherit", border: message.role === "assistant" ? "1px solid rgba(120,130,150,.18)" : "none", lineHeight: 1.6 }}>
+            <div className={`bt-ai-msg ${message.role}`} style={{ maxWidth: "88%", whiteSpace: "pre-wrap", overflowWrap: "anywhere", padding: "13px 16px", borderRadius: 16, background: message.role === "user" ? "var(--bt-accent, #204d75)" : "var(--bt-tint, #f2f4f8)", color: message.role === "user" ? "#fff" : "inherit", border: message.role === "assistant" ? "1px solid rgba(120,130,150,.18)" : "none", lineHeight: 1.6 }}>
               {message.text}
             </div>
           </div>)}
           {busy && <Stack direction="row" spacing={1.2} alignItems="center" color="text.secondary"><CircularProgress size={18} /><Typography variant="body2">{elapsedSeconds < 8 ? "Checking your question…" : `Still working · ${elapsedSeconds}s. You can stop and retry.`}</Typography></Stack>}
         </Stack>
       </div>
-      <div style={{ borderTop: "1px solid rgba(120,130,150,.18)", padding: 14 }}>
+      <div className="bt-ai-composer" style={{ borderTop: "1px solid rgba(120,130,150,.18)", padding: 14 }}>
         <Stack direction="row" spacing={1} alignItems="flex-start" sx={{ maxWidth: 900, mx: "auto" }}>
           <TextField fullWidth inputRef={inputRef} value={prompt} onChange={(e) => setPrompt(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void sendMessage(); } }}
             placeholder={cooldownSeconds > 0 ? `Retry in ${cooldownSeconds}s. Your draft is preserved.` : "Ask BlueThink AI about your portal records…"} multiline maxRows={5} disabled={busy}
             inputProps={{ maxLength: 2000 }} helperText={`${prompt.length}/2000`} />
           {busy && <Button size="small" color="inherit" onClick={cancelMessage} sx={{ flexShrink: 0, minWidth: 120, height: 48, whiteSpace: "nowrap", textTransform: "none", alignSelf: "flex-start" }}>Stop request</Button>}
-          <IconButton color="primary" onClick={() => void sendMessage()} disabled={busy || cooldownSeconds > 0 || !prompt.trim()} aria-label="Send message" sx={{ flexShrink: 0, width: 48, height: 48, alignSelf: "flex-start", bgcolor: "action.hover" }}><SendRounded /></IconButton>
+          <IconButton color="primary" onClick={() => void sendMessage()} disabled={busy || cooldownSeconds > 0 || !prompt.trim()} aria-label="Send message" className="bt-ai-send" sx={{ flexShrink: 0, width: 48, height: 48, alignSelf: "flex-start", bgcolor: "action.hover" }}><SendRounded /></IconButton>
         </Stack>
         <Typography variant="caption" color="text.secondary" display="block" textAlign="center" sx={{ mt: 1 }}>Portal record answers use permission-checked database queries. General AI explanations may be inaccurate. Only explicitly confirmed actions in the Actions panel can create your own records. Approvals remain with authorized reviewers.</Typography>
       </div>

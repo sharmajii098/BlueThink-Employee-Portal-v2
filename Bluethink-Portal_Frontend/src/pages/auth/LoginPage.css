@@ -1,8 +1,8 @@
 /* BlueThink Inc. - V21 signature login. Isolated to this route. */
 .bt-auth, .bt-auth * { box-sizing: border-box; }
 .bt-auth {
-  --bt-ink: #193d2e;
-  --bt-blue: #388867;
+  --bt-ink: #1e2738;
+  --bt-blue: #44577c;
   position: relative;
   display: grid;
   place-items: center;
@@ -11,7 +11,7 @@
   min-height: 100dvh;
   padding: clamp(12px, 2.3vw, 34px);
   overflow: hidden;
-  background: #0e221a;
+  background: #11161f;
   color: var(--bt-ink);
   font-family: "Inter", "Segoe UI", system-ui, sans-serif;
 }
@@ -23,7 +23,7 @@
   background:
     radial-gradient(ellipse at 11% 25%, rgba(38, 95, 184, .40), transparent 34%),
     radial-gradient(ellipse at 90% 95%, rgba(64, 96, 156, .25), transparent 40%),
-    linear-gradient(145deg, #122c21 0%, #0d1f18 60%, #0a1913 100%);
+    linear-gradient(145deg, #161c28 0%, #10141c 60%, #0c1017 100%);
 }
 .bt-auth-background::before,
 .bt-auth-background::after { content: ""; position: absolute; border: 1px solid rgba(255,255,255,.055); border-radius: 50%; }
@@ -39,7 +39,7 @@
   overflow: hidden;
   border: 1px solid rgba(255,255,255,.18);
   border-radius: clamp(20px, 2vw, 32px);
-  background: #fcfefd;
+  background: #fcfdfe;
   box-shadow: 0 35px 105px rgba(0, 5, 19, .45), 0 4px 22px rgba(0,0,0,.12);
 }
 /* The illustration uses only CSS: no artificial metrics, screenshots or product logos. */
@@ -56,7 +56,7 @@
   background:
     radial-gradient(ellipse at 54% 37%, rgba(23, 97, 214, .42), transparent 38%),
     radial-gradient(ellipse at -10% 99%, rgba(9, 76, 169, .46), transparent 38%),
-    linear-gradient(155deg, #1e4b38 0%, #1b4332 37%, #132d22 100%);
+    linear-gradient(155deg, #252f44 0%, #212a3d 37%, #171d29 100%);
 }
 .bt-auth-hero::before {
   position: absolute;
@@ -84,12 +84,12 @@
   font-size: 10px;
   font-weight: 750;
   letter-spacing: .16em;
-  color: #cbeadd;
+  color: #d0d7e5;
   position: relative;
   z-index: 2;
 }
 .bt-auth-hero-bullet { width: 8px; height: 8px; border-radius: 50%; background: #fa4c62; box-shadow: 0 0 0 5px rgba(250,76,98,.12); }
-.bt-auth-hero-index { margin-left: auto; letter-spacing: .13em; color: #76c5a4; }
+.bt-auth-hero-index { margin-left: auto; letter-spacing: .13em; color: #8294b9; }
 .bt-auth-art {
   position: absolute;
   top: 10%;
@@ -130,12 +130,12 @@
 }
 .bt-auth-art-slab-mid {
   transform: translate(-8%, 12%) rotate(-35deg) skew(10deg,10deg);
-  background: linear-gradient(130deg, #76c7a5 0%, #409b75 40%, #265d46 100%);
+  background: linear-gradient(130deg, #8295bb 0%, #4e638d 40%, #2e3b55 100%);
   border: 1px solid rgba(146,206,255,.65);
 }
 .bt-auth-art-slab-front {
   transform: translate(22%, 30%) rotate(-35deg) skew(10deg,10deg);
-  background: linear-gradient(132deg, rgba(236,246,255,.95) 0%, rgba(104,168,241,.95) 17%, #3e9872 62%, #1f4c39 100%);
+  background: linear-gradient(132deg, rgba(236,246,255,.95) 0%, rgba(104,168,241,.95) 17%, #4c608a 62%, #263045 100%);
   border: 1px solid rgba(255,255,255,.72);
   overflow: hidden;
 }
@@ -157,11 +157,11 @@
 }
 .bt-auth-art-point { width: 8px; height: 8px; border-radius: 50%; position: absolute; background: #ff5f75; box-shadow: 0 0 18px rgba(255,95,117,.55); }
 .bt-auth-art-point-one { top: 19%; right: 18%; }
-.bt-auth-art-point-two { bottom: 19%; left: 20%; width: 5px; height: 5px; background: #c1e6d7; box-shadow: 0 0 18px #8dd1b5; }
+.bt-auth-art-point-two { bottom: 19%; left: 20%; width: 5px; height: 5px; background: #c7cfe0; box-shadow: 0 0 18px #97a7c7; }
 .bt-auth-hero-copy { margin-top: auto; padding-top: 360px; z-index: 1; }
 .bt-auth-hero-rule { width: 52px; height: 2px; background: rgba(255,255,255,.19); margin-bottom: 22px; }
 .bt-auth-hero-rule span { display: block; width: 21px; height: 100%; background: #ff5d70; }
-.bt-auth-hero-eyebrow { color: #aedeca; letter-spacing: .18em; font-size: 10px; font-weight: 750; margin: 0 0 16px; }
+.bt-auth-hero-eyebrow { color: #b5c0d7; letter-spacing: .18em; font-size: 10px; font-weight: 750; margin: 0 0 16px; }
 .bt-auth-hero-copy h1 {
   margin: 0;
   max-width: 620px;
@@ -171,10 +171,10 @@
   line-height: 1.09;
   letter-spacing: -.059em;
 }
-.bt-auth-hero-copy h1 em { font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-weight: 450; color: #c1e6d7; letter-spacing: -.053em; }
-.bt-auth-hero-description { max-width: 390px; margin: 20px 0 0; font-size: 14px; line-height: 1.85; color: #bfe5d5; }
-.bt-auth-hero-bottom { margin-top: 54px; padding-top: 24px; justify-content: space-between; border-top: 1px solid rgba(255,255,255,.15); font-size: 10px; color: #9bd5bd; }
-.bt-auth-hero-bottom > span:last-child { color: #e5f5ee; }
+.bt-auth-hero-copy h1 em { font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-weight: 450; color: #c7cfe0; letter-spacing: -.053em; }
+.bt-auth-hero-description { max-width: 390px; margin: 20px 0 0; font-size: 14px; line-height: 1.85; color: #c5cedf; }
+.bt-auth-hero-bottom { margin-top: 54px; padding-top: 24px; justify-content: space-between; border-top: 1px solid rgba(255,255,255,.15); font-size: 10px; color: #a4b1cc; }
+.bt-auth-hero-bottom > span:last-child { color: #e7ebf3; }
 .bt-auth-hero-bottom span span { font-size: 15px; margin-left: 5px; }
 
 .bt-auth-panel {
@@ -194,18 +194,18 @@
 }
 .bt-auth-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 15px; }
 .bt-auth-logo { display: block; object-fit: contain; object-position: left center; width: clamp(200px, 18vw, 267px); max-width: 72%; height: auto; }
-.bt-auth-panel-head-tag { display: inline-flex; align-items: center; gap: 7px; font-size: 9px; line-height: 1.3; font-weight: 750; letter-spacing: .13em; white-space: nowrap; color: #64917e; }
+.bt-auth-panel-head-tag { display: inline-flex; align-items: center; gap: 7px; font-size: 9px; line-height: 1.3; font-weight: 750; letter-spacing: .13em; white-space: nowrap; color: #6b758a; }
 .bt-auth-panel-head-tag > span { width: 6px; height: 6px; background: #ef4155; border-radius: 50%; }
 .bt-auth-form-wrap { width: min(100%, 442px); margin: auto; padding: 50px 0; }
 .bt-auth-intro { margin-bottom: 35px; }
-.bt-auth-eyebrow { display: flex; align-items: center; gap: 11px; font-size: 10px; font-weight: 800; letter-spacing: .19em; color: #409c76; margin: 0 0 17px; }
+.bt-auth-eyebrow { display: flex; align-items: center; gap: 11px; font-size: 10px; font-weight: 800; letter-spacing: .19em; color: #4e638e; margin: 0 0 17px; }
 .bt-auth-eyebrow span { width: 24px; height: 2px; border-radius: 4px; background: #df4053; }
-.bt-auth-intro h2 { margin: 0; color: #183c2d; font-size: clamp(43px, 3.35vw, 56px); font-weight: 720; letter-spacing: -.065em; line-height: 1.14; }
+.bt-auth-intro h2 { margin: 0; color: #1d2637; font-size: clamp(43px, 3.35vw, 56px); font-weight: 720; letter-spacing: -.065em; line-height: 1.14; }
 .bt-auth-intro h2 span { color: #e3465b; }
-.bt-auth-intro > p:last-child { color: #739b8a; font-size: 14px; line-height: 1.75; margin: 11px 0 0; }
+.bt-auth-intro > p:last-child { color: #798295; font-size: 14px; line-height: 1.75; margin: 11px 0 0; }
 .bt-auth-form { display: flex; flex-direction: column; gap: 20px; }
 .bt-auth-field { display: flex; flex-direction: column; gap: 9px; min-width: 0; cursor: default; }
-.bt-auth-field-label { color: #265541; font-size: 12px; font-weight: 720; letter-spacing: .01em; }
+.bt-auth-field-label { color: #2d384e; font-size: 12px; font-weight: 720; letter-spacing: .01em; }
 .bt-auth-input-wrap {
   display: flex;
   align-items: center;
@@ -213,13 +213,13 @@
   width: 100%;
   min-height: 59px;
   padding: 0 15px;
-  background: #f7fcfa;
-  border: 1px solid #e2f1eb;
+  background: #f8f9fb;
+  border: 1px solid #e4e8ef;
   border-radius: 13px;
   transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
 }
-.bt-auth-input-wrap:focus-within { background: #fff; border-color: #57ba91; box-shadow: 0 0 0 4px rgba(35,96,183,.10), 0 5px 17px rgba(29,71,136,.045); }
-.bt-auth-input-wrap > svg { width: 19px; height: 19px; flex: 0 0 auto; fill: none; stroke: #82b19d; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.bt-auth-input-wrap:focus-within { background: #fff; border-color: #667dab; box-shadow: 0 0 0 4px rgba(35,96,183,.10), 0 5px 17px rgba(29,71,136,.045); }
+.bt-auth-input-wrap > svg { width: 19px; height: 19px; flex: 0 0 auto; fill: none; stroke: #8994aa; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .bt-auth-input-wrap input {
   display: block;
   min-width: 0;
@@ -232,16 +232,16 @@
   box-shadow: none !important;
   outline: 0 !important;
   background: transparent !important;
-  color: #204d3a;
+  color: #273146;
   font: 500 14px/1.4 "Inter", "Segoe UI", system-ui, sans-serif;
 }
-.bt-auth-input-wrap input::placeholder { color: #a0c0b3; font-weight: 430; }
+.bt-auth-input-wrap input::placeholder { color: #a5acbb; font-weight: 430; }
 .bt-auth-input-wrap input:disabled { cursor: wait; }
-.bt-auth-reveal { display: grid; place-items: center; padding: 0; width: 37px; height: 37px; flex: 0 0 37px; border: 0; border-radius: 9px; background: transparent; color: #79a794; cursor: pointer; }
-.bt-auth-reveal:hover { color: #398d6a; background: #eaf6f1; }
+.bt-auth-reveal { display: grid; place-items: center; padding: 0; width: 37px; height: 37px; flex: 0 0 37px; border: 0; border-radius: 9px; background: transparent; color: #808ba0; cursor: pointer; }
+.bt-auth-reveal:hover { color: #465980; background: #eceff4; }
 .bt-auth-reveal svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .bt-auth-actions { display: flex; justify-content: flex-end; margin-top: -9px; }
-.bt-auth-actions a { color: #3b906d; font-size: 12px; font-weight: 700; text-decoration: none; }
+.bt-auth-actions a { color: #485c83; font-size: 12px; font-weight: 700; text-decoration: none; }
 .bt-auth-actions a:hover { text-decoration: underline; }
 .bt-auth-submit {
   width: 100%;
@@ -251,9 +251,9 @@
   justify-content: space-between;
   gap: 14px;
   padding: 7px 8px 7px 22px;
-  border: 1px solid #348060;
+  border: 1px solid #3f5175;
   border-radius: 13px;
-  background: linear-gradient(115deg, #22523e 0%, #3a8f6c 100%);
+  background: linear-gradient(115deg, #29344b 0%, #475b82 100%);
   box-shadow: 0 12px 27px rgba(31,79,159,.19);
   color: #fff;
   cursor: pointer;
@@ -264,13 +264,13 @@
 .bt-auth-submit:disabled { opacity: .7; cursor: wait; }
 .bt-auth-submit-icon { display: grid; place-items: center; height: 42px; width: 42px; border-radius: 10px; background: rgba(255,255,255,.16); }
 .bt-auth-submit-icon svg { width: 21px; height: 21px; fill: none; stroke: white; stroke-width: 1.8; stroke-linecap: round; }
-.bt-auth-location-note { display: flex; align-items: center; gap: 11px; margin-top: 0; color: #80a696; }
-.bt-auth-location-icon { display: grid; place-items: center; height: 28px; width: 28px; flex: 0 0 28px; border-radius: 8px; background: #eef8f4; }
-.bt-auth-location-icon svg { width: 15px; height: 15px; fill: none; stroke: #63a98c; stroke-width: 1.55; stroke-linecap: round; stroke-linejoin: round; }
+.bt-auth-location-note { display: flex; align-items: center; gap: 11px; margin-top: 0; color: #868fa0; }
+.bt-auth-location-icon { display: grid; place-items: center; height: 28px; width: 28px; flex: 0 0 28px; border-radius: 8px; background: #f0f2f6; }
+.bt-auth-location-icon svg { width: 15px; height: 15px; fill: none; stroke: #6e7e9e; stroke-width: 1.55; stroke-linecap: round; stroke-linejoin: round; }
 .bt-auth-location-note p { margin: 0; font-size: 11px; line-height: 1.55; }
 .bt-auth-error { padding: 13px 15px; background: #fff3f4; color: #a32337; border: 1px solid #f0ccd2; border-radius: 11px; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
-.bt-auth-panel-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 22px; border-top: 1px solid #e7f4ef; color: #92b0a4; font-size: 10px; }
-.bt-auth :is(button, a, input):focus-visible { outline: 3px solid #91d2b7 !important; outline-offset: 3px; }
+.bt-auth-panel-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 22px; border-top: 1px solid #e9ecf2; color: #969dab; font-size: 10px; }
+.bt-auth :is(button, a, input):focus-visible { outline: 3px solid #9baac8 !important; outline-offset: 3px; }
 .bt-auth .bt-auth-input-wrap input:focus-visible { outline: 0 !important; }
 @media (max-width: 1300px) {
   .bt-auth-hero { padding-inline: 45px; }

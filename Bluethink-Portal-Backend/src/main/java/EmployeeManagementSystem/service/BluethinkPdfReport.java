@@ -21,7 +21,7 @@ final class BluethinkPdfReport implements AutoCloseable {
     private PDPage page;
     private PDPageContentStream stream;
     private float y;
-    private final Color ink=new Color(29,57,79), muted=new Color(102,121,136), navy=new Color(21,61,96);
+    private final Color ink=new Color(29,57,79), muted=new Color(102,121,136), navy=new Color(0,66,164), red=new Color(226,18,28);
     private BluethinkPdfReport(String title,String context,String[] headings,float[] weights)throws IOException {
         this.title=title;this.context=context;this.headings=headings;
         size=headings.length>5?new PDRectangle(PDRectangle.A4.getHeight(),PDRectangle.A4.getWidth()):PDRectangle.A4;
@@ -67,7 +67,7 @@ final class BluethinkPdfReport implements AutoCloseable {
         stream.drawImage(logo,32,top-42,154,42);
         write(stream,"BLUETHINK IT CONSULTING PVT. LTD.",202,top-15,11,navy);
         write(stream,"B-12, SEC-2, Noida, U.P.-201301 | Think beyond",202,top-32,8,muted);
-        stream.setStrokingColor(navy);stream.moveTo(32,top-54);stream.lineTo(size.getWidth()-32,top-54);stream.stroke();
+        stream.setLineWidth(1.5f);stream.setStrokingColor(navy);stream.moveTo(32,top-54);stream.lineTo((size.getWidth()-32)*0.86f,top-54);stream.stroke();stream.setStrokingColor(red);stream.moveTo((size.getWidth()-32)*0.87f,top-54);stream.lineTo(size.getWidth()-32,top-54);stream.stroke();stream.setLineWidth(1f);
         y=top-78;write(stream,title,32,y,15,ink);y-=18;
         for(String line:wrap(context,8,size.getWidth()-64)){write(stream,line,32,y,8,muted);y-=12;}
         write(stream,"Generated: "+BluethinkReportBranding.generated()+" | Role-authorized HRMS records",32,y,7,muted);y-=18;
@@ -81,7 +81,7 @@ final class BluethinkPdfReport implements AutoCloseable {
         while(offset<lines){
             int capacity=(int)((y-48-12)/11);if(capacity<1){nextPage();continue;}
             int take=Math.min(capacity,lines-offset);float height=take*11+12;
-            stream.setNonStrokingColor(index%2==0?Color.WHITE:new Color(240,245,249));stream.addRect(32,y-height,size.getWidth()-64,height);stream.fill();
+            stream.setNonStrokingColor(index%2==0?Color.WHITE:new Color(244,247,253));stream.addRect(32,y-height,size.getWidth()-64,height);stream.fill();
             float x=32;for(int c=0;c<headings.length;c++){for(int l=0;l<take;l++){int n=offset+l;if(n<cells.get(c).size())write(stream,cells.get(c).get(n),x+6,y-13-l*11,8,ink);}x+=widths[c];}
             stream.setStrokingColor(new Color(220,228,234));stream.moveTo(32,y-height);stream.lineTo(size.getWidth()-32,y-height);stream.stroke();y-=height;offset+=take;if(offset<lines)nextPage();
         }

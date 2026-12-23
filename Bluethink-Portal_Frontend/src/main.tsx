@@ -32,6 +32,7 @@ import "./styles/v28_7-material-workspaces.css";
 import "./styles/v28_7_1-contrast-fix.css";
 import "./styles/production.css";
 import "./styles/ai-assistant-button.css";
+import "./styles/bt-2027-design.css";
 
 const queryClient = new QueryClient({ defaultOptions: { queries: {
   retry: (count, error: any) => ![401, 403, 404].includes(error?.response?.status) && count < 1,

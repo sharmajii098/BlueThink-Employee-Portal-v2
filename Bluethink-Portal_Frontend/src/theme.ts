@@ -3,10 +3,10 @@ import { createTheme } from "@mui/material/styles";
 export function createWorkspaceTheme(role = "EMPLOYEE") {
 // Four distinct premium role identities. Security rules and routing are unchanged.
 const tones: Record<string, {primary:string; tint:string; paper:string; ink:string; muted:string; line:string; highlight:string; contrast:string}> = {
-  ADMIN:    {primary:"#194C7A", tint:"#E9EEF4", paper:"#F3F4F6", ink:"#192F46", muted:"#52667B", line:"#D6DFEA", highlight:"#C95C50", contrast:"#FFFFFF"},
-  HR:       {primary:"#245740", tint:"#EEE7D8", paper:"#F5F0E6", ink:"#243E31", muted:"#566B5C", line:"#DBD2BF", highlight:"#987743", contrast:"#FFFFFF"},
-  MANAGER:  {primary:"#523760", tint:"#EDE4F2", paper:"#F6F3F8", ink:"#33253F", muted:"#675775", line:"#DFD4E6", highlight:"#906AA6", contrast:"#FFFFFF"},
-  EMPLOYEE: {primary:"#416A90", tint:"#E7ECF2", paper:"#F3F5F8", ink:"#273F58", muted:"#526980", line:"#D7E0EA", highlight:"#C86B61", contrast:"#FFFFFF"},
+  ADMIN:    {primary:"#B4233C", tint:"#FDEEF1", paper:"#F5F7FC", ink:"#101C33", muted:"#5F6F88", line:"#E3E8F1", highlight:"#E0435B", contrast:"#FFFFFF"},
+  HR:       {primary:"#0F766E", tint:"#e9edf4", paper:"#F5F7FC", ink:"#101C33", muted:"#5F6F88", line:"#E3E8F1", highlight:"#14A396", contrast:"#FFFFFF"},
+  MANAGER:  {primary:"#6D3FD6", tint:"#F2EDFF", paper:"#F5F7FC", ink:"#101C33", muted:"#5F6F88", line:"#E3E8F1", highlight:"#8B63F0", contrast:"#FFFFFF"},
+  EMPLOYEE: {primary:"#0B4AAE", tint:"#EDF3FF", paper:"#F5F7FC", ink:"#101C33", muted:"#5F6F88", line:"#E3E8F1", highlight:"#E2231A", contrast:"#FFFFFF"},
 };
 const tone = tones[role.toUpperCase()] ?? tones.EMPLOYEE;
 const primary = tone.primary;
