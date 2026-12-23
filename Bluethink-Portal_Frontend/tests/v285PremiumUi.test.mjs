@@ -2,12 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import ts from 'typescript';
+import { stylePart, allStyles } from './stylePart.mjs';
 const read = rel => readFileSync(new URL(`../${rel}`, import.meta.url), 'utf8');
-const main = read('src/main.tsx');
+const main = read('src/main.tsx') + allStyles;
 const layout = read('src/pages/RoleDashboard.tsx');
 const login = read('src/pages/auth/LoginPage.tsx');
 const signature = read('src/pages/auth/LoginSignature.css');
-const roles = read('src/styles/v28_5-signature-workspaces.css');
+const roles = stylePart('v28_5-signature-workspaces.css');
 const ai = read('src/components/AiChatWidget.tsx');
 const theme = read('src/theme.ts');
 

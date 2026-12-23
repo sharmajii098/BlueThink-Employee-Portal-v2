@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { stylePart, allStyles } from './stylePart.mjs';
 
 const layout=readFileSync(new URL('../src/components/AppLayout.tsx',import.meta.url),'utf8');
-const roleCss=readFileSync(new URL('../src/styles/v25_3-role-identity.css',import.meta.url),'utf8');
-const legacyCss=readFileSync(new URL('../src/styles/v19-distinct-roles.css',import.meta.url),'utf8');
-const main=readFileSync(new URL('../src/main.tsx',import.meta.url),'utf8');
+const roleCss=stylePart('v25_3-role-identity.css');
+const legacyCss=stylePart('v19-distinct-roles.css');
+const main=readFileSync(new URL('../src/main.tsx',import.meta.url),'utf8') + allStyles;
 
 test('all roles display the original official BlueThink logo in a reusable branded container',()=>{
  assert.match(layout,/import BlueThinkWordmark from/);

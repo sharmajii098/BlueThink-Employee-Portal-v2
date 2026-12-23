@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import ts from 'typescript';
+import { stylePart, allStyles } from './stylePart.mjs';
 const read = relative => readFileSync(new URL(`../${relative}`, import.meta.url), 'utf8');
-const main=read('src/main.tsx'), css=read('src/styles/v28_6-palette-workspaces.css');
+const main=read('src/main.tsx') + allStyles, css=stylePart('v28_6-palette-workspaces.css');
 const auth=read('src/pages/auth/LoginPage.tsx'), authCss=read('src/pages/auth/LoginPaletteV286.css');
 const layout=read('src/components/AppLayout.tsx'), wordmark=read('src/components/BlueThinkWordmark.tsx');
 const ai=read('src/components/AiChatWidget.tsx'), theme=read('src/theme.ts');
@@ -18,7 +19,7 @@ test('new palette CSS follows legacy styles and defines four distinct combinatio
   const block = css.split(`.th-app.bt-studio.bt-studio-${role} {`)[1]?.split('}')[0];
   assert.ok(block,`missing ${role} palette`);
   assert.ok(block.includes(primary),`${role} primary`);assert.ok(block.includes(background),`${role} background`);
-  assert.ok(read("src/styles/v28_7-material-workspaces.css").includes(`bt-studio-${role}`),`${role} latest palette`);
+  assert.ok(stylePart('v28_7-material-workspaces.css').includes(`bt-studio-${role}`),`${role} latest palette`);
   assert.match(css,new RegExp(`\.th-app\.bt-studio-${role} \.th-sidebar`));
  }
 });

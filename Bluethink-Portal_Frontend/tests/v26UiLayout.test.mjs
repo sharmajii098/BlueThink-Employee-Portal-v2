@@ -2,18 +2,19 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import ts from 'typescript';
+import { stylePart, allStyles } from './stylePart.mjs';
 
 const get = (rel) => readFileSync(new URL(`../${rel}`, import.meta.url), 'utf8');
-const css = get('src/styles/ui-v26-1.css');
-const main = get('src/main.tsx');
+const css = stylePart('ui-v26-1.css');
+const main = get('src/main.tsx') + allStyles;
 const layout = get('src/components/AppLayout.tsx');
 const settings = get('src/pages/SettingsPage.tsx');
 const pref = get('src/utils/uiPreferences.ts');
 const login = get('src/pages/auth/LoginPage.tsx');
 
 test('v26.1 UI layer is loaded last to resolve historical conflicts', () => {
-  assert.match(main, /styles\/enterprise-v26\.css/);
-  assert.ok(main.lastIndexOf('styles/ui-v26-1.css') > main.lastIndexOf('styles/enterprise-v26.css'));
+  assert.match(main, /Part: enterprise-v26\.css/);
+  assert.ok(main.lastIndexOf('ui-v26-1.css') > main.lastIndexOf('enterprise-v26.css'));
   assert.match(css, /max-width:\s*var\(--bt27-max-content\)\s*!important/);
   assert.match(css, /@media\s*\(max-width:\s*1100px\)/);
 });
