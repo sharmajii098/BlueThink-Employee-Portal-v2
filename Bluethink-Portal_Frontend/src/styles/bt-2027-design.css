@@ -782,3 +782,45 @@ html body .bt-ai-dialog[class*="bt-ai-role-"] .MuiOutlinedInput-root { border-ra
 html body .bt-ai-dialog[class*="bt-ai-role-"] .Mui-focused .MuiOutlinedInput-notchedOutline { border-color: var(--bt-blue) !important; }
 html body .bt-ai-dialog[class*="bt-ai-role-"] .MuiInputLabel-root.Mui-focused { color: var(--bt-blue) !important; }
 html body .bt-ai-dialog[class*="bt-ai-role-"] :is(a, .MuiButton-text) { color: var(--bt-blue) !important; }
+
+/* =====================================================================
+   Review fixes 2 (HR dashboard screenshot)
+   ===================================================================== */
+/* Top search: one rounded field, no square box inside when typing. */
+html body .th-app.bt-studio .th-topbar .th-search input,
+html body .th-app.bt-studio .th-topbar .th-search input:focus,
+html body .th-app.bt-studio .th-topbar .th-search input:focus-visible {
+  border: 0 !important; outline: none !important; box-shadow: none !important; background: transparent !important; border-radius: 0 !important;
+}
+/* Top-bar line: one clean role-coloured line, no separate red mark. */
+html body .th-app.bt-studio .th-topbar::before { display: none !important; content: none !important; }
+/* Status chips: soft rounded pills, sentence case. */
+html body .th-app.bt-studio .bt9-status {
+  border-radius: 999px !important; padding: 3px 10px !important; font-size: 11.5px !important; font-weight: 650 !important;
+  text-transform: capitalize !important; letter-spacing: 0 !important; border: 0 !important;
+}
+html body .th-app.bt-studio .bt9-status { text-transform: lowercase !important; display: inline-block !important; }
+html body .th-app.bt-studio .bt9-status::first-letter { text-transform: uppercase !important; }
+html body .th-app.bt-studio .bt9-status-good { background: #e6f6ee !important; color: #0f7a4f !important; }
+/* Today's Celebrations: white card like the rest, no beige band. */
+html body .th-app.bt-studio :is(.bt-todays-celebrations, .bt-dashboard-celebrations) {
+  background: #fff !important; background-image: none !important; border: 1px solid #e3e8f1 !important;
+  border-radius: 14px !important; box-shadow: 0 1px 2px rgba(16,28,51,.05), 0 4px 14px rgba(16,28,51,.05) !important;
+}
+html body .th-app.bt-studio .bt-todays-emoji { background: var(--bt-blue-50) !important; color: var(--bt-blue) !important; border: 0 !important; }
+html body .th-app.bt-studio .bt-todays-heading h2 { color: #101c33 !important; }
+html body .th-app.bt-studio .bt-celebration-view-notifications { color: var(--bt-blue) !important; border-color: var(--bt-blue-100) !important; background: #fff !important; }
+
+/* =====================================================================
+   Keep everything inside its box (any screen width, long names, big numbers)
+   ===================================================================== */
+html body .th-app.bt-studio .th-content :is(.th-card, .bt9-card, .bt9-stat, .MuiCard-root, .MuiPaper-root) { min-width: 0; max-width: 100%; }
+html body .th-app.bt-studio .th-content :is(.th-card, .bt9-card, .bt9-stat, .MuiCard-root) * { min-width: 0; }
+html body .th-app.bt-studio .th-content :is(.th-card, .bt9-card, .bt9-stat, .MuiCard-root) :is(p, span, strong, h1, h2, h3, h4, small, label, li, dd, dt, .MuiTypography-root) { overflow-wrap: anywhere; }
+html body .th-app.bt-studio .th-content :is(.th-card, .bt9-card, .MuiCard-root, .MuiPaper-root) > :is(table, .MuiTable-root) { display: block; overflow-x: auto; }
+html body .th-app.bt-studio .th-content :is(.MuiTableContainer-root, [class*="table-wrap"], [class*="table-scroll"]) { max-width: 100%; overflow-x: auto; }
+html body .th-app.bt-studio .th-content :is(img, video, canvas, svg:not(.MuiSvgIcon-root)) { max-width: 100%; }
+html body .th-app.bt-studio .bt9-stat-value { font-size: clamp(22px, 2.3vw, 32px) !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+html body .th-app.bt-studio .bt9-stat :is(.bt9-stat-label, .bt9-stat-note) { overflow-wrap: anywhere; }
+html body .th-app.bt-studio .th-header-actions, html body .th-app.bt-studio .bt-compact-dashboard-actions { flex-wrap: wrap !important; }
+html body .th-app.bt-studio .th-content { min-width: 0; overflow-x: clip; }
