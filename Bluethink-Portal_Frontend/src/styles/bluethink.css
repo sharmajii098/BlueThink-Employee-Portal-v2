@@ -9499,3 +9499,23 @@ html body .th-app.bt-studio .th-content .MuiFormControl-root { margin-top: 0; }
 
 /* Same card on every page: no coloured stripe on top of MUI cards (dashboard cards have none). */
 html body .th-app.bt-studio .th-page-shell .MuiCard-root::before { display: none !important; content: none !important; }
+
+/* Tables: words and badges keep their shape. Older layers let any text break
+   between letters ("ACTIV / E", "gmail.c / om"); in tables text now wraps only
+   between words, badges and action buttons never wrap, and a table that is still
+   too wide scrolls inside its card. */
+html body .th-app.bt-studio .th-content :is(.th-card, .bt9-card, .MuiCard-root, .MuiPaper-root, .table-card, div) :is(td, th, td *, th *) { overflow-wrap: break-word !important; word-break: normal; }
+html body .th-app.bt-studio .th-content :is(td, th) :is(.status, .chip, .badge, .pill, .MuiChip-root, .MuiChip-label, [class*="status-"], [class*="-status"], .th-role-badge, button, .icon-btn, a.th-outline, .th-outline, .th-primary) { white-space: nowrap !important; overflow-wrap: normal !important; word-break: normal !important; }
+html body .th-app.bt-studio .th-content :is(td, th) .row-actions { flex-wrap: nowrap; }
+html body .th-app.bt-studio .th-content :is(.table-scroll, .MuiTableContainer-root) { overflow-x: auto; }
+html body .th-app.bt-studio .th-content .bt-email { overflow-wrap: break-word; }
+
+/* Search boxes with an icon: one frame only (no second box inside). */
+html body .th-app.bt-studio .th-content :is(.payslip-search, .request-search) { height: 40px; min-width: 280px; background: #fff; border: 1px solid var(--bt-line-strong); border-radius: var(--bt-radius-sm); }
+html body .th-app.bt-studio .th-content :is(.payslip-search, .request-search):focus-within { border-color: var(--bt-blue); box-shadow: 0 0 0 3px rgb(var(--bt-rgb) / .14); }
+html body .th-app.bt-studio .th-content :is(.payslip-search, .request-search) input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(.MuiInputBase-input):not(.bt-keep-frame) { flex: 1; min-width: 0; height: 100% !important; padding: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important; }
+@media (max-width: 700px) { html body .th-app.bt-studio .th-content :is(.payslip-search, .request-search) { min-width: 0; width: 100%; } }
+@media (max-width: 1280px) {
+  html body .th-app.bt-studio .th-content :is(.table-scroll, .table-card) table :is(th, td) { padding-left: 10px !important; padding-right: 10px !important; }
+  html body .th-app.bt-studio .th-content :is(.table-scroll, .table-card) td .row-actions { display: grid !important; grid-template-columns: repeat(2, max-content); gap: 6px !important; justify-content: start; justify-items: start; }
+}
