@@ -17,3 +17,40 @@ ignore:
       name: passwd
       version: "1:4.13+dfsg1-4ubuntu3.4"
       type: deb
+
+  # ---- Added 2026-12-30. Review by 2027-01-15; remove each entry as soon as a fixed package is available. ----
+
+  # jjwt-impl <= 0.13.0: unbounded decompression of ENCRYPTED tokens (JWE). No fixed release exists.
+  # Not reachable here: JwtUtil only calls verifyWith(key).parseSignedClaims(token) and never sets a
+  # decryption key, so JWE payloads are never decrypted or decompressed.
+  - vulnerability: GHSA-j78m-9g88-c867
+    package:
+      name: jjwt-impl
+      type: java-archive
+
+  # BusyBox httpd HTTP_PROXY injection. Only the busybox "httpd" applet is affected; no image runs it
+  # (nginx serves the screens, clamd runs the antivirus). No fixed Alpine package yet.
+  - vulnerability: CVE-2026-157324
+    package:
+      name: busybox
+      type: apk
+  - vulnerability: CVE-2026-157324
+    package:
+      name: busybox-binsh
+      type: apk
+  - vulnerability: CVE-2026-157324
+    package:
+      name: ssl_client
+      type: apk
+
+  # OpenSSL slow certificate-chain check (RFC 3779 IPAddrBlocks), denial of service only, fixed upstream
+  # in 3.5.11 (advisory 2026-12-22) but Alpine still ships 3.5.10. The screens server does not verify
+  # client certificates; update the images and remove this entry when Alpine publishes 3.5.11.
+  - vulnerability: CVE-2026-120664
+    package:
+      name: libcrypto3
+      type: apk
+  - vulnerability: CVE-2026-120664
+    package:
+      name: libssl3
+      type: apk
