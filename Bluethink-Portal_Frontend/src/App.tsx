@@ -111,6 +111,7 @@ const ActivityLogsPage = lazy(() => import("./pages/ActivityLogsPage"));
 const LoginLocationMonitorPage = lazy(() => import("./pages/LoginLocationMonitorPage"));
 const BlueThinkChatPage = lazy(() => import("./pages/BlueThinkChatPage"));
 const TeamChatPage = lazy(() => import("./pages/TeamChatPage"));
+const CompanyFeedPage = lazy(() => import("./pages/CompanyFeedPage"));
 const DailyStandupPage = lazy(() => import("./pages/DailyStandupPage"));
 
 const EmployeeLifecyclePage = lazy(() => import("./pages/EmployeeLifecyclePage"));
@@ -376,6 +377,8 @@ function roleRoutes(role: string) {
         />
 
         <Route path={`${b}/team-chat`} element={<TeamChatPage />} />
+
+        <Route path={`${b}/company-feed`} element={<CompanyFeedPage />} />
 
         <Route path={`${b}/daily-standup`} element={<DailyStandupPage />} />
 

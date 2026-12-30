@@ -20,6 +20,7 @@ import SchoolRoundedIcon from "@mui/icons-material/SchoolRounded";
 import MiscellaneousServicesRoundedIcon from "@mui/icons-material/MiscellaneousServicesRounded";
 import AutoAwesomeRoundedIcon from "@mui/icons-material/AutoAwesomeRounded";
 import ForumRoundedIcon from "@mui/icons-material/ForumRounded";
+import DynamicFeedRoundedIcon from "@mui/icons-material/DynamicFeedRounded";
 
 export type NavigationChild = {
   label: string;
@@ -64,6 +65,7 @@ export const ROLE_NAVIGATION: Record<Role, NavigationSection[]> = {
   ADMIN: [
     { label: "Staff approvals", icon: <DescriptionRoundedIcon />, path: "staff-approvals" },
     { label: "Dashboard", icon: <DashboardRoundedIcon />, path: "dashboard" },
+    { label: "Company Feed", icon: <DynamicFeedRoundedIcon />, path: "company-feed" },
     { label: "Team Chat", icon: <ForumRoundedIcon />, path: "team-chat" },
     { label: "Daily Stand-up", icon: <EventAvailableRoundedIcon />, path: "daily-standup" },
     { label: "BlueThink AI Assistant", icon: <AutoAwesomeRoundedIcon />, path: "ai-assistant" },
@@ -203,6 +205,7 @@ export const ROLE_NAVIGATION: Record<Role, NavigationSection[]> = {
     { label: "My requests", icon: <DescriptionRoundedIcon />, path: "my-requests" },
     { label: "Dashboard", icon: <DashboardRoundedIcon />, path: "dashboard" },
     { label: "BlueThink AI Assistant", icon: <AutoAwesomeRoundedIcon />, path: "ai-assistant" },
+    { label: "Company Feed", icon: <DynamicFeedRoundedIcon />, path: "company-feed" },
     { label: "Team Chat", icon: <ForumRoundedIcon />, path: "team-chat" },
     { label: "Daily Stand-up", icon: <EventAvailableRoundedIcon />, path: "daily-standup" },
     {
@@ -341,6 +344,7 @@ export const ROLE_NAVIGATION: Record<Role, NavigationSection[]> = {
     { label: "My requests", icon: <DescriptionRoundedIcon />, path: "my-requests" },
     { label: "Dashboard", icon: <DashboardRoundedIcon />, path: "dashboard" },
     { label: "BlueThink AI Assistant", icon: <AutoAwesomeRoundedIcon />, path: "ai-assistant" },
+    { label: "Company Feed", icon: <DynamicFeedRoundedIcon />, path: "company-feed" },
     { label: "Team Chat", icon: <ForumRoundedIcon />, path: "team-chat" },
     { label: "Daily Stand-up", icon: <EventAvailableRoundedIcon />, path: "daily-standup" },
     {
@@ -450,6 +454,7 @@ export const ROLE_NAVIGATION: Record<Role, NavigationSection[]> = {
     { label: "My requests", icon: <DescriptionRoundedIcon />, path: "my-requests" },
     { label: "Dashboard", icon: <DashboardRoundedIcon />, path: "dashboard" },
     { label: "BlueThink AI Assistant", icon: <AutoAwesomeRoundedIcon />, path: "ai-assistant" },
+    { label: "Company Feed", icon: <DynamicFeedRoundedIcon />, path: "company-feed" },
     { label: "Team Chat", icon: <ForumRoundedIcon />, path: "team-chat" },
     { label: "Daily Stand-up", icon: <EventAvailableRoundedIcon />, path: "daily-standup" },
     {
