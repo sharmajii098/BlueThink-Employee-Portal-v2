@@ -38,7 +38,7 @@ class ApplicationStartupTest {
   return HttpClient.newHttpClient().send(request.build(),HttpResponse.BodyHandlers.ofString());
  }
  @Test void fourRolesCanLoginAndLogoutWithRealJwtAndDatabaseSessions() throws Exception {
-  offices.save(EmployeeManagementSystem.entity.OfficeLocation.builder().officeName("Main Office").latitude(28.61).longitude(77.21).allowedRadius(200.0).build());
+  if(offices.findByOfficeName("Main Office").isEmpty()) offices.save(EmployeeManagementSystem.entity.OfficeLocation.builder().officeName("Main Office").latitude(28.61).longitude(77.21).allowedRadius(200.0).build());
   var mapper=new com.fasterxml.jackson.databind.ObjectMapper();
   for(String role:java.util.List.of("ADMIN","HR","MANAGER","EMPLOYEE")) {
    String id="INTEGRATION_"+role;
@@ -64,7 +64,7 @@ class ApplicationStartupTest {
   return new com.fasterxml.jackson.databind.ObjectMapper().readTree(response.body()).path("token").asText();
  }
  @Test void companyFeedPostsLikesCommentsPollsSharesAndModeration() throws Exception {
-  offices.save(EmployeeManagementSystem.entity.OfficeLocation.builder().officeName("Feed Office").latitude(28.61).longitude(77.21).allowedRadius(200.0).build());
+  if(offices.findByOfficeName("Main Office").isEmpty()) offices.save(EmployeeManagementSystem.entity.OfficeLocation.builder().officeName("Main Office").latitude(28.61).longitude(77.21).allowedRadius(200.0).build());
   var json=new com.fasterxml.jackson.databind.ObjectMapper();
   assertEquals(401,get("/api/feed/posts").statusCode());
   String emp=login("FEED_EMPLOYEE","EMPLOYEE"), hr=login("FEED_HR","HR"), other=login("FEED_OTHER","EMPLOYEE");
