@@ -14,6 +14,8 @@ FROM nginx/nginx-unprivileged:1.30.9-alpine3.24@sha256:46616058d7d2fc49ef4c690a4
 USER root
 RUN apk add --no-cache --upgrade "busybox>=1.37.0-r34" "busybox-binsh>=1.37.0-r34" "ssl_client>=1.37.0-r34"
 RUN apk upgrade --no-cache
+# curl is not used here (the health check uses busybox wget); removing it removes its security advisories.
+RUN if apk info -e curl >/dev/null 2>&1; then apk del --no-cache curl; fi
 USER 101
 ARG BLUETHINK_RELEASE_ID=unknown
 LABEL org.opencontainers.image.revision="${BLUETHINK_RELEASE_ID}"
