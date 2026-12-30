@@ -38,3 +38,9 @@ test('video limit matches the server: 18 MB and 2 minutes',()=>{
   assert.match(page,/maxVideoBytes: 18 \* 1024 \* 1024/);
   assert.match(page,/maxVideoSeconds: 120/);
 });
+
+test("photo and video uploads are sent as files, not as JSON", () => {
+  const page = readFileSync(new URL("../src/pages/CompanyFeedPage.tsx", import.meta.url), "utf8");
+  const call = page.slice(page.indexOf('"/feed/media", form'), page.indexOf('"/feed/media", form') + 200);
+  assert.match(call, /"Content-Type": "multipart\/form-data"/);
+});

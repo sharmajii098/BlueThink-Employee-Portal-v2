@@ -269,7 +269,7 @@ function Composer({ myName, me, config, onPosted }: { myName: string; me: string
       const ids: number[] = []; const total = drafts.reduce((n, d) => n + d.file.size, 0) || 1; let sent = 0;
       for (const d of drafts) {
         const form = new FormData(); form.append("file", d.file); if (d.poster) form.append("poster", d.poster, "poster.jpg"); if (d.seconds) form.append("durationSeconds", String(Math.round(d.seconds)));
-        const r = await api.post<{ id: number }>("/feed/media", form, { onUploadProgress: ev => setProgress(Math.round(((sent + (ev.loaded || 0)) / total) * 100)) });
+        const r = await api.post<{ id: number }>("/feed/media", form, { headers: { "Content-Type": "multipart/form-data" }, timeout: 180000, onUploadProgress: ev => setProgress(Math.round(((sent + (ev.loaded || 0)) / total) * 100)) });
         sent += d.file.size; ids.push(r.data.id);
       }
       const r = await api.post<FeedPost>("/feed/posts", { body: body.trim(), mediaIds: ids, pollOptions: pollOn ? cleanOptions : undefined, pollDays: pollOn ? days : undefined });
