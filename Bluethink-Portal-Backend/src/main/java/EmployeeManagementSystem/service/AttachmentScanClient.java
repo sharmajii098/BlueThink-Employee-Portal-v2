@@ -12,13 +12,17 @@ public final class AttachmentScanClient {
         return Optional.ofNullable(name).orElse("file").replaceAll("[\\p{Cntrl}\\\\/\"]", "_");
     }
     public static String scan(byte[] bytes, String host, int port) throws IOException {
-        if (bytes == null || bytes.length == 0 || bytes.length > 10*1024*1024)
+        return scan(bytes, host, port, 10 * 1024 * 1024, 5000);
+    }
+    /** Same scan with a caller-chosen size cap (ClamAV accepts up to 25 MB by default) and read timeout. */
+    public static String scan(byte[] bytes, String host, int port, int maxBytes, int readTimeoutMs) throws IOException {
+        if (bytes == null || bytes.length == 0 || bytes.length > maxBytes || maxBytes > 25 * 1024 * 1024)
             throw new IOException("Unsupported scanner input size");
         if (host == null || host.isBlank() || port < 1 || port > 65535)
             throw new IOException("Malware scanner endpoint is not configured");
         try (Socket socket = new Socket()) {
             socket.connect(new InetSocketAddress(host, port), 1500);
-            socket.setSoTimeout(5000);
+            socket.setSoTimeout(Math.max(1000, readTimeoutMs));
             DataOutputStream out = new DataOutputStream(socket.getOutputStream());
             out.write("zINSTREAM\0".getBytes(StandardCharsets.US_ASCII));
             for (int offset = 0; offset < bytes.length;) {

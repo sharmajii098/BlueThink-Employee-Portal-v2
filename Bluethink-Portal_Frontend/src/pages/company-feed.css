@@ -261,3 +261,9 @@ html body .bt-feed-page .MuiButton-root.bt-feed-danger.Mui-disabled { opacity: .
 html body .bt-feed-page article.bt-feed-card > .bt-feed-media { width: calc(100% + 36px) !important; max-width: none !important; }
 html body .bt-feed-page article.bt-feed-card.is-compact > .bt-feed-media { width: 100% !important; }
 @media (max-width: 640px) { html body .bt-feed-page article.bt-feed-card > .bt-feed-media { width: calc(100% + 28px) !important; } }
+html body .th-app .bt-feed-page h2.bt-feed-section { margin: 6px 2px -4px !important; font-size: 14px !important; font-weight: 800 !important; letter-spacing: .02em; text-transform: uppercase; color: var(--f-muted) !important; }
+html body .bt-feed-page .bt-feed-report.is-hidden { border-color: var(--f-line); }
+.bt-feed-page .bt-feed-report.is-hidden .bt-feed-report-head { background: var(--f-soft); border-bottom-color: var(--f-line); }
+.bt-feed-page .bt-feed-report.is-hidden .bt-feed-report-head > svg { color: var(--f-muted); }
+html body .th-app.bt-studio .th-content .bt-feed-page .MuiButton-root.MuiButton-contained.bt-feed-danger:not(.Mui-disabled), html body .bt-feed-page.bt-feed-in-dialog .MuiButton-root.MuiButton-contained.bt-feed-danger:not(.Mui-disabled) { background: #b4233c !important; background-image: none !important; color: #fff !important; border-color: #b4233c !important; }
+html body .th-app.bt-studio .th-content .bt-feed-page .MuiButton-root.MuiButton-contained.bt-feed-danger:not(.Mui-disabled):hover { background: #941b31 !important; }

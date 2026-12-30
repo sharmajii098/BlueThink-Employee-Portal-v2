@@ -29,6 +29,7 @@ import ForumRoundedIcon from "@mui/icons-material/ForumRounded";
 import GridViewRoundedIcon from "@mui/icons-material/GridViewRounded";
 import type { RootState } from "../store";
 import { api } from "../services/api";
+import { avatarTone, initials, linkParts, pollPercent, sizeText, timeAgo } from "../utils/companyFeed";
 import "./company-feed.css";
 
 /* ---------- Types shared with /api/feed ---------- */
@@ -42,40 +43,23 @@ export type FeedPost = {
   id: number; kind: "TEXT" | "MEDIA" | "POLL" | "CELEBRATION" | "SHARE"; author: FeedAuthor | null; body: string; createdAt: string;
   media: FeedMedia[]; poll?: FeedPoll | null; celebration?: FeedCelebration | null; shared?: FeedPost | null; sharedUnavailable?: boolean;
   likeCount: number; likedByMe: boolean; likers: string[]; commentCount: number; shareCount: number; comments: FeedComment[];
-  canDelete: boolean; canModerate: boolean; reportedByMe: boolean; hidden: boolean;
+  canDelete: boolean; canModerate: boolean; reportedByMe: boolean; hidden: boolean; hiddenReason?: string | null;
 };
 type FeedPage = { items: FeedPost[]; nextBefore: number | null };
-type FeedConfig = { maxImages: number; maxImageBytes: number; maxVideoBytes: number; maxVideoSeconds: number; maxBodyChars: number };
+type FeedConfig = { maxImages: number; maxImageBytes: number; maxVideoBytes: number; maxVideoSeconds: number; maxBodyChars: number; openReports?: number };
 type FeedReport = { id: number; post: FeedPost; reporterName: string; reason: string; createdAt: string };
+type FeedModeration = { open: FeedReport[]; hidden: FeedPost[] };
 type Milestone = { userId?: string | null; employeeName?: string; department?: string | null; type: "BIRTHDAY" | "WORK_ANNIVERSARY"; date: string; daysUntil: number; yearsCompleted?: number };
 type ChatPerson = { username: string; name: string; designation?: string };
 type Filter = "ALL" | "MEDIA" | "POLLS" | "CELEBRATIONS" | "REPORTED";
 type Draft = { file: File; preview: string; kind: "IMAGE" | "VIDEO"; seconds?: number; poster?: Blob | null };
 
-const DEFAULT_CONFIG: FeedConfig = { maxImages: 10, maxImageBytes: 10 * 1024 * 1024, maxVideoBytes: 19 * 1024 * 1024, maxVideoSeconds: 120, maxBodyChars: 3000 };
+const DEFAULT_CONFIG: FeedConfig = { maxImages: 10, maxImageBytes: 10 * 1024 * 1024, maxVideoBytes: 18 * 1024 * 1024, maxVideoSeconds: 120, maxBodyChars: 3000 };
 const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const VIDEO_TYPES = ["video/mp4", "video/quicktime"];
 
 /* ---------- Small helpers ---------- */
-export const initials = (name?: string | null) => String(name || "?").split(/[\s@._-]+/).filter(Boolean).slice(0, 2).map(s => s[0]!.toUpperCase()).join("") || "?";
-const AVATAR_TONES = ["#0b4aae", "#0f766e", "#6d3fd6", "#b4233c", "#b45309", "#0e7490", "#4d7c0f", "#be185d"];
-export const avatarTone = (key?: string | null) => { let h = 0; for (const c of String(key || "")) h = (h * 31 + c.charCodeAt(0)) >>> 0; return AVATAR_TONES[h % AVATAR_TONES.length]; };
-export function timeAgo(iso: string, now = Date.now()) {
-  const t = new Date(iso).getTime(); if (!Number.isFinite(t)) return "";
-  const s = Math.max(0, Math.round((now - t) / 1000));
-  if (s < 60) return "just now"; if (s < 3600) return `${Math.floor(s / 60)} min`; if (s < 86400) return `${Math.floor(s / 3600)} h`;
-  if (s < 7 * 86400) return `${Math.floor(s / 86400)} d`;
-  return new Date(t).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: new Date(t).getFullYear() === new Date(now).getFullYear() ? undefined : "numeric" });
-}
-const sizeText = (b: number) => b >= 1024 * 1024 ? `${Math.round(b / 1024 / 1024)} MB` : `${Math.round(b / 1024)} KB`;
 const errorText = (e: any, fallback: string) => typeof e?.response?.data?.message === "string" ? e.response.data.message : fallback;
-/** Splits text into plain parts and https links; React escapes the text itself. */
-export function linkParts(text: string): { text: string; href?: string }[] {
-  const out: { text: string; href?: string }[] = []; const re = /https:\/\/[^\s<>"']+/g; let last = 0; let m: RegExpExecArray | null;
-  while ((m = re.exec(text))) { if (m.index > last) out.push({ text: text.slice(last, m.index) }); const href = m[0].replace(/[.,!?)]+$/, ""); out.push({ text: href, href }); last = m.index + href.length; re.lastIndex = last; }
-  if (last < text.length) out.push({ text: text.slice(last) }); return out;
-}
-export const pollPercent = (votes: number, total: number) => total > 0 ? Math.round((votes / total) * 100) : 0;
 
 /* Media files need the sign-in token, so they are fetched as blobs and cached for the page. */
 const mediaCache = new Map<string, Promise<string>>();
@@ -215,6 +199,7 @@ function PostCard({ post, me, myName, onChange, onRemove, onShare, onToast, comp
         {!post.canDelete && !post.canModerate && isCelebration && <MenuItem disabled>No actions</MenuItem>}
       </Menu>
     </header>
+    {post.hidden && <Alert severity="warning" sx={{ mb: 1.5 }}>HR has hidden this post from the feed.{post.hiddenReason ? ` Reason: ${post.hiddenReason}` : ""}</Alert>}
     {post.celebration && <CelebrationBanner c={post.celebration} />}
     {post.body && <RichText text={post.body} clamp />}
     <MediaGrid media={post.media} onOpen={setLightbox} />
@@ -384,10 +369,10 @@ export default function CompanyFeedPage() {
   const [filter, setFilter] = useState<Filter>("ALL"); const [posts, setPosts] = useState<FeedPost[]>([]); const [next, setNext] = useState<number | null>(null);
   const [loading, setLoading] = useState(true); const [more, setMore] = useState(false); const [error, setError] = useState(""); const [toast, setToast] = useState("");
   const [config, setConfig] = useState<FeedConfig>(DEFAULT_CONFIG); const [milestones, setMilestones] = useState<Milestone[]>([]); const [highlights, setHighlights] = useState<FeedPost[]>([]);
-  const [reports, setReports] = useState<FeedReport[]>([]); const [sharing, setSharing] = useState<{ post: FeedPost; how: "FEED" | "CHAT" } | null>(null);
+  const [reports, setReports] = useState<FeedReport[]>([]); const [hiddenPosts, setHiddenPosts] = useState<FeedPost[]>([]); const [sharing, setSharing] = useState<{ post: FeedPost; how: "FEED" | "CHAT" } | null>(null);
   const [single, setSingle] = useState<FeedPost | null>(null);
   const load = useCallback(async (f: Filter, before?: number | null) => {
-    if (f === "REPORTED") { setLoading(true); try { const r = await api.get<FeedReport[]>("/feed/reports"); setReports(Array.isArray(r.data) ? r.data : []); setError(""); } catch (e) { setError(errorText(e, "Could not load reports.")); } finally { setLoading(false); } return; }
+    if (f === "REPORTED") { setLoading(true); try { const r = await api.get<FeedModeration>("/feed/reports"); setReports(Array.isArray(r.data?.open) ? r.data.open : []); setHiddenPosts(Array.isArray(r.data?.hidden) ? r.data.hidden : []); setError(""); } catch (e) { setError(errorText(e, "Could not load reports.")); } finally { setLoading(false); } return; }
     before ? setMore(true) : setLoading(true);
     try { const r = await api.get<FeedPage>("/feed/posts", { params: { filter: f, before: before || undefined, limit: f === "MEDIA" ? 24 : 10 } }); const items = Array.isArray(r.data?.items) ? r.data.items : []; setPosts(old => before ? [...old, ...items.filter(i => !old.some(o => o.id === i.id))] : items); setNext(r.data?.nextBefore ?? null); setError(""); }
     catch (e) { setError(errorText(e, "The feed could not be loaded. Check your connection and try again.")); }
@@ -405,22 +390,30 @@ export default function CompanyFeedPage() {
   useEffect(() => { const el = sentinel.current; if (!el || !next || filter === "REPORTED" || typeof IntersectionObserver === "undefined") return; const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting) && !more) void load(filter, next); }, { rootMargin: "600px" }); io.observe(el); return () => io.disconnect(); }, [next, filter, more, load]);
   const change = useCallback((id: number, p: Partial<FeedPost>) => { setPosts(list => list.map(x => x.id === id ? { ...x, ...p } : x)); setSingle(s => s && s.id === id ? { ...s, ...p } : s); }, []);
   const remove = useCallback((id: number) => { setPosts(list => list.filter(x => x.id !== id)); setSingle(s => s && s.id === id ? null : s); }, []);
-  async function resolveReport(r: FeedReport, action: "HIDE" | "DISMISS" | "UNHIDE") {
-    try { if (action === "HIDE") await api.post(`/feed/posts/${r.post.id}/hide`, { reason: `Reported: ${r.reason}`.slice(0, 300) }); else if (action === "UNHIDE") await api.post(`/feed/posts/${r.post.id}/unhide`); await api.post(`/feed/reports/${r.id}/resolve`, { action }); setReports(list => list.filter(x => x.id !== r.id)); setToast(action === "DISMISS" ? "Report dismissed." : action === "HIDE" ? "Post hidden." : "Post shown again."); }
+  async function resolveReport(r: FeedReport, action: "HIDE" | "DISMISS") {
+    try { await api.post(`/feed/reports/${r.id}/resolve`, { action }); setReports(list => list.filter(x => x.post.id !== r.post.id)); if (action === "HIDE") setHiddenPosts(list => [{ ...r.post, hidden: true }, ...list.filter(p => p.id !== r.post.id)]); setConfig(c => ({ ...c, openReports: Math.max(0, (c.openReports || 1) - 1) })); setToast(action === "DISMISS" ? "Report dismissed." : "Post hidden from the feed."); }
     catch (e) { setToast(errorText(e, "Could not update the report.")); }
+  }
+  async function unhide(p: FeedPost) {
+    try { await api.post(`/feed/posts/${p.id}/unhide`); setHiddenPosts(list => list.filter(x => x.id !== p.id)); setToast("Post shown on the feed again."); }
+    catch (e) { setToast(errorText(e, "Could not show the post again.")); }
   }
   const tabs: { key: Filter; label: string }[] = useMemo(() => [{ key: "ALL", label: "All posts" }, { key: "MEDIA", label: "Photos & videos" }, { key: "POLLS", label: "Polls" }, { key: "CELEBRATIONS", label: "Celebrations" }, ...(canModerate ? [{ key: "REPORTED" as Filter, label: "Reported" }] : [])], [canModerate]);
   const card = (p: FeedPost) => <PostCard key={p.id} post={p} me={me} myName={myName} onChange={change} onRemove={remove} onShare={(post, how) => setSharing({ post, how })} onToast={setToast} />;
   return <div className="bt-feed-page">
     <div className="th-page-header bt-feed-header"><div><h1>Company Feed</h1><div className="th-breadcrumb">Dashboard <span>›</span> Company Feed</div><p>Photos, videos and moments from everyone at BlueThink.</p></div></div>
-    <div className="bt-feed-tabs" role="tablist">{tabs.map(t => <button key={t.key} type="button" role="tab" aria-selected={filter === t.key} className={filter === t.key ? "is-on" : ""} onClick={() => setFilter(t.key)}>{t.label}{t.key === "REPORTED" && reports.length > 0 && filter !== "REPORTED" ? <span className="dot" /> : null}</button>)}</div>
+    <div className="bt-feed-tabs" role="tablist">{tabs.map(t => <button key={t.key} type="button" role="tab" aria-selected={filter === t.key} className={filter === t.key ? "is-on" : ""} onClick={() => setFilter(t.key)}>{t.label}{t.key === "REPORTED" && (config.openReports || 0) > 0 && filter !== "REPORTED" ? <span className="dot" /> : null}</button>)}</div>
     <div className="bt-feed-layout">
       <main className="bt-feed-main">
         {filter === "ALL" && <CelebrationStrip items={milestones} onPick={() => setFilter("CELEBRATIONS")} />}
         {(filter === "ALL" || filter === "POLLS") && <Composer myName={myName} me={me} config={config} onPosted={p => { setPosts(l => [p, ...l]); setToast("Your post is live."); }} />}
         {error && <Alert severity="error" action={<Button color="inherit" size="small" onClick={() => void load(filter)}>Retry</Button>}>{error}</Alert>}
         {loading ? <div className="bt-feed-loading">{[0, 1].map(i => <div key={i} className="bt-feed-card bt-feed-skeleton"><span className="a" /><span className="l1" /><span className="l2" /><span className="m" /></div>)}</div>
-          : filter === "REPORTED" ? (reports.length === 0 ? <div className="bt-feed-card bt-feed-empty"><FlagRoundedIcon /><h3>No open reports</h3><p>Posts that employees report to HR appear here.</p></div> : reports.map(r => <div key={r.id} className="bt-feed-report"><div className="bt-feed-report-head"><FlagRoundedIcon /><div><strong>Reported by {r.reporterName}</strong><span>{timeAgo(r.createdAt)} · “{r.reason}”</span></div><div className="acts">{r.post.hidden ? <Button size="small" onClick={() => void resolveReport(r, "UNHIDE")}>Show again</Button> : <Button size="small" variant="contained" className="bt-feed-danger" onClick={() => void resolveReport(r, "HIDE")}>Hide post</Button>}<Button size="small" onClick={() => void resolveReport(r, "DISMISS")}>Dismiss</Button></div></div><PostCard post={r.post} me={me} myName={myName} onChange={() => undefined} onRemove={() => undefined} onShare={() => undefined} onToast={setToast} compact /></div>))
+          : filter === "REPORTED" ? <>
+            <h2 className="bt-feed-section">Open reports</h2>
+            {reports.length === 0 ? <div className="bt-feed-card bt-feed-empty"><FlagRoundedIcon /><h3>No open reports</h3><p>Posts that employees report to HR appear here.</p></div> : reports.map(r => <div key={r.id} className="bt-feed-report"><div className="bt-feed-report-head"><FlagRoundedIcon /><div><strong>Reported by {r.reporterName}</strong><span>{timeAgo(r.createdAt)} · “{r.reason}”</span></div><div className="acts"><Button size="small" variant="contained" className="bt-feed-danger" onClick={() => void resolveReport(r, "HIDE")}>Hide post</Button><Button size="small" onClick={() => void resolveReport(r, "DISMISS")}>Dismiss</Button></div></div><PostCard post={r.post} me={me} myName={myName} onChange={() => undefined} onRemove={() => undefined} onShare={() => undefined} onToast={setToast} compact /></div>)}
+            {hiddenPosts.length > 0 && <><h2 className="bt-feed-section">Hidden posts</h2>{hiddenPosts.map(p => <div key={p.id} className="bt-feed-report is-hidden"><div className="bt-feed-report-head"><VisibilityOffRoundedIcon /><div><strong>Hidden from the feed</strong><span>{p.hiddenReason || "No reason given"}</span></div><div className="acts"><Button size="small" onClick={() => void unhide(p)}>Show again</Button></div></div><PostCard post={p} me={me} myName={myName} onChange={() => undefined} onRemove={() => undefined} onShare={() => undefined} onToast={setToast} compact /></div>)}</>}
+          </>
           : filter === "MEDIA" ? <MediaWall posts={posts} onOpen={id => void openPost(id)} />
           : posts.length === 0 ? <div className="bt-feed-card bt-feed-empty"><PhotoLibraryRoundedIcon /><h3>{filter === "POLLS" ? "No polls yet" : filter === "CELEBRATIONS" ? "No celebrations yet" : "Be the first to share"}</h3><p>{filter === "CELEBRATIONS" ? "Birthday, work anniversary and welcome posts are added here automatically." : "Share a photo, a video or a thought with everyone at BlueThink."}</p></div>
           : posts.map(card)}
