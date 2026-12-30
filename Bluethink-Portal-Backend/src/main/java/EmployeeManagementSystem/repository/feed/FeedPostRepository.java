@@ -28,6 +28,18 @@ public interface FeedPostRepository extends JpaRepository<FeedPost, Long> {
     @Query("select p.sharedPostId, count(p.id) from FeedPost p where p.sharedPostId in :ids and p.deletedAt is null and p.hidden = false group by p.sharedPostId")
     List<Object[]> shareCounts(@Param("ids") Collection<Long> ids);
 
+    @Query("select p from FeedPost p where p.deletedAt is null and p.hidden = false and p.id < :before and exists (select s.id from FeedSave s where s.postId = p.id and s.userId = :userId) order by p.id desc")
+    List<FeedPost> savedBefore(@Param("userId") String userId, @Param("before") Long before, Pageable page);
+
+    @Query("select p from FeedPost p where p.deletedAt is null and p.hidden = false and p.authorUserId = :author and p.id < :before order by p.id desc")
+    List<FeedPost> byAuthorBefore(@Param("author") String author, @Param("before") Long before, Pageable page);
+
+    @Query("select p from FeedPost p where p.deletedAt is null and p.hidden = false and lower(p.body) like :pattern and p.id < :before order by p.id desc")
+    List<FeedPost> bodyLikeBefore(@Param("pattern") String pattern, @Param("before") Long before, Pageable page);
+
+    @Query("select count(p.id) from FeedPost p where p.deletedAt is null and p.hidden = false and p.authorUserId = :author")
+    long countVisibleBy(@Param("author") String author);
+
     long countByAuthorUserIdAndCreatedAtAfter(String authorUserId, Instant after);
 
     boolean existsByCelebrationKey(String celebrationKey);

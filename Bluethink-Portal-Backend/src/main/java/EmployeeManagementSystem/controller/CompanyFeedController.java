@@ -4,6 +4,7 @@ import EmployeeManagementSystem.entity.feed.FeedMedia;
 import EmployeeManagementSystem.service.feed.FeedCelebrationService;
 import EmployeeManagementSystem.service.feed.FeedMediaStore;
 import EmployeeManagementSystem.service.feed.FeedService;
+import EmployeeManagementSystem.service.feed.FeedStoryService;
 import EmployeeManagementSystem.service.feed.FeedService.Actor;
 import EmployeeManagementSystem.service.feed.FeedViews.*;
 import org.springframework.core.io.FileSystemResource;
@@ -28,14 +29,18 @@ public class CompanyFeedController {
     private final FeedService feed;
     private final FeedCelebrationService celebrations;
     private final FeedMediaStore store;
+    private final FeedStoryService stories;
 
-    public CompanyFeedController(FeedService feed, FeedCelebrationService celebrations, FeedMediaStore store) {
+    public CompanyFeedController(FeedService feed, FeedCelebrationService celebrations, FeedMediaStore store, FeedStoryService stories) {
         this.feed = feed;
+        this.stories = stories;
         this.celebrations = celebrations;
         this.store = store;
     }
 
-    public record TextRequest(String body) { }
+    public record TextRequest(String body, Long parentId) { }
+    public record ReactionRequest(String reaction) { }
+    public record StoryRequest(Long mediaId, String caption) { }
     public record NoteRequest(String note) { }
     public record ReasonRequest(String reason) { }
     public record VoteRequest(Long optionId) { }
@@ -47,9 +52,11 @@ public class CompanyFeedController {
     @GetMapping("/posts")
     public PageView posts(@RequestParam(defaultValue = "ALL") String filter,
                           @RequestParam(required = false) Long before,
-                          @RequestParam(defaultValue = "10") int limit) {
+                          @RequestParam(defaultValue = "10") int limit,
+                          @RequestParam(required = false) String tag,
+                          @RequestParam(required = false) String author) {
         celebrations.ensureToday();
-        return feed.page(actor(), filter, before, limit);
+        return feed.page(actor(), filter, before, limit, tag, author);
     }
 
     @GetMapping("/posts/{id}")
@@ -64,7 +71,9 @@ public class CompanyFeedController {
     public Map<String, Object> delete(@PathVariable Long id) { feed.delete(actor(), id); return Map.of("deleted", true); }
 
     @PostMapping("/posts/{id}/like")
-    public Map<String, Object> like(@PathVariable Long id) { return feed.like(actor(), id); }
+    public Map<String, Object> like(@PathVariable Long id, @RequestBody(required = false) ReactionRequest request) {
+        return feed.like(actor(), id, request == null ? null : request.reaction());
+    }
 
     @DeleteMapping("/posts/{id}/like")
     public Map<String, Object> unlike(@PathVariable Long id) { return feed.unlike(actor(), id); }
@@ -74,8 +83,46 @@ public class CompanyFeedController {
 
     @PostMapping("/posts/{id}/comments")
     public ResponseEntity<CommentView> comment(@PathVariable Long id, @RequestBody TextRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(feed.comment(actor(), id, request == null ? null : request.body()));
+        return ResponseEntity.status(HttpStatus.CREATED).body(feed.comment(actor(), id, request == null ? null : request.body(), request == null ? null : request.parentId()));
     }
+
+    @PostMapping("/comments/{id}/like")
+    public Map<String, Object> likeComment(@PathVariable Long id) { return feed.likeComment(actor(), id); }
+
+    @DeleteMapping("/comments/{id}/like")
+    public Map<String, Object> unlikeComment(@PathVariable Long id) { return feed.unlikeComment(actor(), id); }
+
+    @PostMapping("/posts/{id}/save")
+    public Map<String, Object> save(@PathVariable Long id) { return feed.save(actor(), id); }
+
+    @DeleteMapping("/posts/{id}/save")
+    public Map<String, Object> unsave(@PathVariable Long id) { return feed.unsave(actor(), id); }
+
+    @GetMapping("/people")
+    public List<AuthorView> people(@RequestParam(defaultValue = "") String q) { return feed.people(actor(), q); }
+
+    @GetMapping("/people/{username}")
+    public ProfileView profile(@PathVariable String username) { return feed.profile(actor(), username); }
+
+    @GetMapping("/tags")
+    public List<TagView> tags() { return feed.popularTags(actor()); }
+
+    @GetMapping("/stories")
+    public List<StoryGroupView> stories() { return stories.active(actor()); }
+
+    @PostMapping("/stories")
+    public ResponseEntity<StoryItemView> addStory(@RequestBody StoryRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(stories.create(actor(), request == null ? null : request.mediaId(), request == null ? null : request.caption()));
+    }
+
+    @PostMapping("/stories/{id}/view")
+    public Map<String, Object> viewStory(@PathVariable Long id) { return stories.view(actor(), id); }
+
+    @GetMapping("/stories/{id}/viewers")
+    public List<StoryViewerView> storyViewers(@PathVariable Long id) { return stories.viewers(actor(), id); }
+
+    @DeleteMapping("/stories/{id}")
+    public Map<String, Object> deleteStory(@PathVariable Long id) { stories.delete(actor(), id); return Map.of("deleted", true); }
 
     @DeleteMapping("/comments/{id}")
     public Map<String, Object> deleteComment(@PathVariable Long id) { feed.deleteComment(actor(), id); return Map.of("deleted", true); }
@@ -133,6 +180,10 @@ public class CompanyFeedController {
 
     @Scheduled(fixedDelay = 3_600_000L, initialDelay = 600_000L)
     public void cleanup() { feed.cleanupUnattached(); }
+
+    /** Ended stories disappear within 10 minutes, with their files. */
+    @Scheduled(fixedDelay = 600_000L, initialDelay = 300_000L)
+    public void cleanupStories() { stories.cleanupExpired(); }
 
     private ResponseEntity<FileSystemResource> serve(Long id, boolean poster) {
         FeedMedia m = feed.viewableMedia(actor(), id);

@@ -26,4 +26,15 @@ public interface FeedLikeRepository extends JpaRepository<FeedLike, Long> {
     List<Long> likedBy(@Param("ids") Collection<Long> ids, @Param("userId") String userId);
 
     List<FeedLike> findTop3ByPostIdOrderByIdDesc(Long postId);
+
+    java.util.Optional<FeedLike> findByPostIdAndUserId(Long postId, String userId);
+
+    @Query("select l.postId, l.reaction, count(l.id) from FeedLike l where l.postId in :ids group by l.postId, l.reaction")
+    List<Object[]> reactionCounts(@Param("ids") Collection<Long> ids);
+
+    @Query("select l.postId, l.reaction from FeedLike l where l.postId in :ids and l.userId = :userId")
+    List<Object[]> myReactions(@Param("ids") Collection<Long> ids, @Param("userId") String userId);
+
+    @Query("select count(l.id) from FeedLike l, FeedPost p where l.postId = p.id and p.authorUserId = :userId and p.deletedAt is null and p.hidden = false")
+    long receivedBy(@Param("userId") String userId);
 }

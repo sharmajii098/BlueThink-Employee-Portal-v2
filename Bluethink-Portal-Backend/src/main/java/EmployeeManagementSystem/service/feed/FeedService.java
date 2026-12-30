@@ -33,6 +33,8 @@ public class FeedService {
     public static final int MAX_BODY = 3000;
     public static final int MAX_COMMENT = 1000;
     public static final Set<Integer> POLL_DAYS = Set.of(1, 3, 7);
+    /** Heart, clap, laugh, celebrate, wow. LIKE is the heart and the double-tap. */
+    public static final List<String> REACTIONS = List.of("LIKE", "CLAP", "LAUGH", "CELEBRATE", "WOW");
 
     private final FeedPostRepository posts;
     private final FeedMediaRepository media;
@@ -45,14 +47,19 @@ public class FeedService {
     private final DepartmentRepository departments;
     private final NotificationService notifications;
     private final FeedMediaStore store;
+    private final FeedCommentLikeRepository commentLikes;
+    private final FeedSaveRepository saves;
+    private final FeedStoryRepository stories;
 
     public FeedService(FeedPostRepository posts, FeedMediaRepository media, FeedLikeRepository likes,
                        FeedCommentRepository comments, FeedPollOptionRepository options, FeedPollVoteRepository votes,
                        FeedReportRepository reports, RegisterEmployeeRepository users, DepartmentRepository departments,
-                       NotificationService notifications, FeedMediaStore store) {
+                       NotificationService notifications, FeedMediaStore store, FeedCommentLikeRepository commentLikes,
+                       FeedSaveRepository saves, FeedStoryRepository stories) {
         this.posts = posts; this.media = media; this.likes = likes; this.comments = comments; this.options = options;
         this.votes = votes; this.reports = reports; this.users = users; this.departments = departments;
-        this.notifications = notifications; this.store = store;
+        this.notifications = notifications; this.store = store; this.commentLikes = commentLikes;
+        this.saves = saves; this.stories = stories;
     }
 
     public record Actor(String userId, String role) {
@@ -64,12 +71,32 @@ public class FeedService {
     /* ------------------------------------------------------------------ reading */
 
     @Transactional(readOnly = true)
-    public PageView page(Actor me, String filter, Long before, int limit) {
+    public PageView page(Actor me, String filter, Long before, int limit) { return page(me, filter, before, limit, null, null); }
+
+    /** One page of the feed. tag shows posts with that #hashtag; author shows one person's posts (their profile grid). */
+    @Transactional(readOnly = true)
+    public PageView page(Actor me, String filter, Long before, int limit, String tag, String author) {
         int size = Math.max(1, Math.min(30, limit));
         long cursor = before == null || before <= 0 ? Long.MAX_VALUE : before;
         PageRequest page = PageRequest.of(0, size + 1);
         String f = filter == null ? "ALL" : filter.trim().toUpperCase(Locale.ROOT);
+        if (tag != null && !tag.isBlank()) {
+            String t = FeedText.normaliseTag(tag);
+            if (t == null) throw bad("That is not a valid hashtag.");
+            List<FeedPost> raw = posts.bodyLikeBefore("%#" + t + "%", cursor, page);
+            boolean moreRaw = raw.size() > size;
+            List<FeedPost> window = moreRaw ? raw.subList(0, size) : raw;
+            List<FeedPost> matching = window.stream().filter(p -> FeedText.hasTag(p.getBody(), t)).toList();
+            return new PageView(views(me, matching, true), moreRaw ? window.get(window.size() - 1).getId() : null);
+        }
+        if (author != null && !author.isBlank()) {
+            List<FeedPost> byAuthor = posts.byAuthorBefore(author.trim(), cursor, page);
+            boolean moreAuthor = byAuthor.size() > size;
+            List<FeedPost> shownAuthor = moreAuthor ? byAuthor.subList(0, size) : byAuthor;
+            return new PageView(views(me, shownAuthor, true), moreAuthor ? shownAuthor.get(shownAuthor.size() - 1).getId() : null);
+        }
         List<FeedPost> found = switch (f) {
+            case "SAVED" -> posts.savedBefore(me.userId(), cursor, page);
             case "MEDIA" -> posts.visibleWithMediaBefore(cursor, page);
             case "POLLS" -> posts.visibleKindBefore("POLL", cursor, page);
             case "CELEBRATIONS" -> posts.visibleKindBefore("CELEBRATION", cursor, page);
@@ -102,8 +129,7 @@ public class FeedService {
     public List<CommentView> comments(Actor me, Long postId) {
         FeedPost post = visiblePost(me, postId);
         FeedPeople people = people();
-        return comments.findByPostIdAndDeletedFalseOrderByIdAsc(post.getId(), PageRequest.of(0, 500)).stream()
-                .map(c -> commentView(me, c, people)).toList();
+        return commentViews(me, comments.findByPostIdAndDeletedFalseOrderByIdAsc(post.getId(), PageRequest.of(0, 500)), people);
     }
 
     @Transactional(readOnly = true)
@@ -152,6 +178,7 @@ public class FeedService {
         for (int i = 0; i < attached.size(); i++) attached.get(i).attach(post.getId(), i);
         media.saveAll(attached);
         for (int i = 0; i < pollOptions.size(); i++) options.save(new FeedPollOption(post.getId(), pollOptions.get(i), i));
+        notifyMentions(me, body, Set.of(), "mentioned you in a Company Feed post.");
         return views(me, List.of(post), true).get(0);
     }
 
@@ -178,6 +205,7 @@ public class FeedService {
         List<FeedMedia> files = media.findByPostId(post.getId());
         media.deleteAll(files);
         likes.deleteForPost(post.getId());
+        saves.deleteForPost(post.getId());
         for (FeedReport r : reports.findByPostIdAndStatus(post.getId(), "OPEN")) { r.resolve(me.userId(), "DELETED"); reports.save(r); }
         afterCommit(() -> files.forEach(store::deleteFiles));
         String author = post.getAuthorUserId();
@@ -185,13 +213,21 @@ public class FeedService {
     }
 
     /** Not transactional on purpose: a parallel duplicate like is ignored instead of failing. */
-    public Map<String, Object> like(Actor me, Long id) {
+    public Map<String, Object> like(Actor me, Long id) { return like(me, id, "LIKE"); }
+
+    /** Adds a reaction, or changes the one this person already gave. */
+    public Map<String, Object> like(Actor me, Long id, String reaction) {
+        String r = reaction == null || reaction.isBlank() ? "LIKE" : reaction.trim().toUpperCase(Locale.ROOT);
+        if (!REACTIONS.contains(r)) throw bad("Choose one of the reactions.");
         FeedPost post = visiblePost(me, id);
-        if (!likes.existsByPostIdAndUserId(post.getId(), me.userId())) {
-            try { likes.saveAndFlush(new FeedLike(post.getId(), me.userId())); }
+        Optional<FeedLike> existing = likes.findByPostIdAndUserId(post.getId(), me.userId());
+        if (existing.isPresent()) {
+            if (!r.equals(existing.get().getReaction())) { existing.get().setReaction(r); likes.saveAndFlush(existing.get()); }
+        } else {
+            try { likes.saveAndFlush(new FeedLike(post.getId(), me.userId(), r)); }
             catch (DataIntegrityViolationException alreadyLiked) { log.debug("Duplicate like ignored for post {}", id); }
         }
-        return Map.of("liked", true);
+        return Map.of("liked", true, "reaction", r);
     }
 
     @Transactional
@@ -202,20 +238,38 @@ public class FeedService {
     }
 
     @Transactional
-    public CommentView comment(Actor me, Long id, String text) {
+    public CommentView comment(Actor me, Long id, String text) { return comment(me, id, text, null); }
+
+    /** A comment, or a reply when parentId is given. Replies to a reply go under the same first comment. */
+    @Transactional
+    public CommentView comment(Actor me, Long id, String text, Long parentId) {
         FeedPost post = visiblePost(me, id);
         String body = clean(text, MAX_COMMENT);
         if (body.isEmpty()) throw bad("Write a comment first.");
+        FeedComment parent = null;
+        if (parentId != null) {
+            parent = comments.findById(parentId).filter(c -> !c.isDeleted() && c.getPostId().equals(post.getId()))
+                    .orElseThrow(() -> bad("The comment you are replying to is no longer available."));
+            if (parent.getParentId() != null) parent = comments.findById(parent.getParentId()).filter(c -> !c.isDeleted())
+                    .orElseThrow(() -> bad("The comment you are replying to is no longer available."));
+        }
         if (comments.countByAuthorUserIdAndCreatedAtAfter(me.userId(), Instant.now().minus(Duration.ofMinutes(10))) >= 40)
             throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "You have commented a lot in the last few minutes. Please wait a little.");
-        FeedComment saved = comments.save(new FeedComment(post.getId(), me.userId(), body));
+        FeedComment saved = comments.saveAndFlush(new FeedComment(post.getId(), me.userId(), body, parent == null ? null : parent.getId()));
         FeedPeople people = people();
+        Set<String> told = new HashSet<>();
+        told.add(me.userId());
+        if (parent != null && told.add(parent.getAuthorUserId())) {
+            String to = parent.getAuthorUserId(), message = people.name(me.userId()) + " replied to your comment on the Company Feed.";
+            afterCommit(() -> notify(to, message));
+        }
         String author = post.getAuthorUserId();
-        if (author != null && !author.equals(me.userId())) {
+        if (author != null && told.add(author)) {
             String message = people.name(me.userId()) + " commented on your Company Feed post.";
             afterCommit(() -> notify(author, message));
         }
-        return commentView(me, saved, people);
+        notifyMentions(me, body, told, "mentioned you in a Company Feed comment.");
+        return commentViews(me, List.of(saved), people).get(0);
     }
 
     @Transactional
@@ -226,6 +280,79 @@ public class FeedService {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only the author, HR or Admin can delete this comment.");
         c.markDeleted();
         comments.save(c);
+        if (c.getParentId() == null) for (FeedComment reply : comments.findByParentIdAndDeletedFalse(c.getId())) { reply.markDeleted(); comments.save(reply); }
+    }
+
+    /** Not transactional on purpose: a parallel duplicate like is ignored. */
+    public Map<String, Object> likeComment(Actor me, Long commentId) {
+        FeedComment c = visibleComment(me, commentId);
+        if (!commentLikes.existsByCommentIdAndUserId(c.getId(), me.userId())) {
+            try { commentLikes.saveAndFlush(new FeedCommentLike(c.getId(), me.userId())); }
+            catch (DataIntegrityViolationException already) { log.debug("Duplicate comment like ignored for {}", commentId); }
+        }
+        return Map.of("liked", true);
+    }
+
+    @Transactional
+    public Map<String, Object> unlikeComment(Actor me, Long commentId) {
+        FeedComment c = visibleComment(me, commentId);
+        commentLikes.deleteLike(c.getId(), me.userId());
+        return Map.of("liked", false);
+    }
+
+    /** Bookmarks a post for this person only. Not transactional, like like(). */
+    public Map<String, Object> save(Actor me, Long id) {
+        FeedPost post = visiblePost(me, id);
+        if (!saves.existsByPostIdAndUserId(post.getId(), me.userId())) {
+            try { saves.saveAndFlush(new FeedSave(post.getId(), me.userId())); }
+            catch (DataIntegrityViolationException already) { log.debug("Duplicate save ignored for post {}", id); }
+        }
+        return Map.of("saved", true);
+    }
+
+    @Transactional
+    public Map<String, Object> unsave(Actor me, Long id) {
+        if (id == null) throw notFound();
+        saves.deleteSave(id, me.userId());
+        return Map.of("saved", false);
+    }
+
+    /* ------------------------------------------------------------------ people and tags */
+
+    @Transactional(readOnly = true)
+    public ProfileView profile(Actor me, String username) {
+        FeedPeople people = people();
+        AuthorView person = username == null ? null : people.known(username.trim());
+        if (person == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "This person was not found.");
+        return new ProfileView(person, posts.countVisibleBy(person.username()), likes.receivedBy(person.username()), me.userId().equals(person.username()));
+    }
+
+    /** People to @mention: name or user id contains the typed text. At most 8. */
+    @Transactional(readOnly = true)
+    public List<AuthorView> people(Actor me, String q) {
+        String needle = q == null ? "" : q.trim().toLowerCase(Locale.ROOT);
+        if (needle.isEmpty() || needle.length() > 60) return List.of();
+        FeedPeople people = people();
+        return users.findAll().stream()
+                .filter(u -> u.getUserId() != null && !u.getUserId().isBlank())
+                .filter(u -> u.getUserId().toLowerCase(Locale.ROOT).contains(needle)
+                        || (u.getName() != null && u.getName().toLowerCase(Locale.ROOT).contains(needle)))
+                .sorted(Comparator.comparing((RegisterEmployee u) -> !(u.getName() != null && u.getName().toLowerCase(Locale.ROOT).startsWith(needle)))
+                        .thenComparing(u -> u.getName() == null ? u.getUserId() : u.getName(), String.CASE_INSENSITIVE_ORDER))
+                .limit(8).map(u -> people.from(u, u.getUserId())).toList();
+    }
+
+    /** Most used hashtags in the last 30 days of posts. */
+    @Transactional(readOnly = true)
+    public List<TagView> popularTags(Actor me) {
+        Instant since = Instant.now().minus(Duration.ofDays(30));
+        Map<String, Long> counts = new HashMap<>();
+        for (FeedPost p : posts.visibleBefore(Long.MAX_VALUE, PageRequest.of(0, 400)))
+            if (p.getCreatedAt() != null && p.getCreatedAt().isAfter(since))
+                for (String t : FeedText.tags(p.getBody())) counts.merge(t, 1L, Long::sum);
+        return counts.entrySet().stream()
+                .sorted(Map.Entry.<String, Long>comparingByValue().reversed().thenComparing(Map.Entry.comparingByKey()))
+                .limit(10).map(e -> new TagView(e.getKey(), e.getValue())).toList();
     }
 
     /** Not transactional on purpose: the unique key turns a parallel second vote into a clear message. */
@@ -327,8 +454,8 @@ public class FeedService {
         FeedMedia m = media.findById(mediaId).orElseThrow(this::notFound);
         if (!store.servable(m.getScanStatus())) throw new ResponseStatusException(HttpStatus.LOCKED, "This file has not been cleared by the virus scanner.");
         if (m.getPostId() == null) {
-            if (!m.getUploadedBy().equals(me.userId())) throw notFound();
-            return m;
+            if (m.getUploadedBy().equals(me.userId()) || stories.existsByMediaIdAndExpiresAtAfter(m.getId(), Instant.now())) return m;
+            throw notFound();
         }
         FeedPost post = posts.findById(m.getPostId()).orElseThrow(this::notFound);
         if (!canSee(me, post)) throw notFound();
@@ -338,7 +465,9 @@ public class FeedService {
     /** Removes photos and videos that were uploaded but never posted. */
     @Transactional
     public int cleanupUnattached() {
-        List<FeedMedia> stale = media.findTop200ByPostIdIsNullAndCreatedAtBefore(Instant.now().minus(Duration.ofHours(24)));
+        Instant now = Instant.now();
+        List<FeedMedia> stale = media.unusedBefore(now.minus(Duration.ofHours(24)), now, PageRequest.of(0, 200)).stream()
+                .filter(m -> !stories.existsByMediaId(m.getId())).toList();
         media.deleteAll(stale);
         afterCommit(() -> stale.forEach(store::deleteFiles));
         return stale.size();
@@ -372,7 +501,7 @@ public class FeedService {
     private record Bundle(Map<Long, List<FeedMedia>> media, Map<Long, List<FeedPollOption>> options, Map<Long, Long> optionVotes,
                           Map<Long, Long> myVotes, Map<Long, Long> likeCounts, Set<Long> liked, Map<Long, List<String>> likers,
                           Map<Long, Long> commentCounts, Map<Long, List<FeedComment>> latest, Map<Long, Long> shareCounts,
-                          Set<Long> reported) { }
+                          Set<Long> reported, Map<Long, String> myReactions, Map<Long, List<String>> topReactions, Set<Long> saved) { }
 
     private Bundle bundle(Actor me, List<FeedPost> list, boolean withComments) {
         List<Long> ids = list.stream().map(FeedPost::getId).toList();
@@ -393,13 +522,24 @@ public class FeedService {
         Map<Long, Long> commentCounts = counts(comments.counts(ids));
         Map<Long, List<FeedComment>> latest = new HashMap<>();
         if (withComments) for (Long id : ids) if (commentCounts.getOrDefault(id, 0L) > 0) {
-            List<FeedComment> two = new ArrayList<>(comments.findTop2ByPostIdAndDeletedFalseOrderByIdDesc(id));
+            List<FeedComment> two = new ArrayList<>(comments.findTop2ByPostIdAndParentIdIsNullAndDeletedFalseOrderByIdDesc(id));
             Collections.reverse(two);
             latest.put(id, two);
         }
         Map<Long, Long> shareCounts = counts(posts.shareCounts(ids));
         Set<Long> reported = reports.findByPostIdInAndReporterUserId(ids, me.userId()).stream().map(FeedReport::getPostId).collect(Collectors.toSet());
-        return new Bundle(mediaBy, optionsBy, optionVotes, myVotes, likeCounts, liked, likers, commentCounts, latest, shareCounts, reported);
+        Map<Long, String> myReactions = new HashMap<>();
+        for (Object[] r : likes.myReactions(ids, me.userId())) myReactions.put(((Number) r[0]).longValue(), r[1] == null ? "LIKE" : r[1].toString());
+        Map<Long, Map<String, Long>> perPost = new HashMap<>();
+        for (Object[] r : likes.reactionCounts(ids))
+            perPost.computeIfAbsent(((Number) r[0]).longValue(), k -> new HashMap<>()).merge(r[1] == null ? "LIKE" : r[1].toString(), ((Number) r[2]).longValue(), Long::sum);
+        Map<Long, List<String>> topReactions = new HashMap<>();
+        perPost.forEach((post, byType) -> topReactions.put(post, byType.entrySet().stream()
+                .sorted(Map.Entry.<String, Long>comparingByValue().reversed().thenComparing(e -> REACTIONS.indexOf(e.getKey())))
+                .limit(3).map(Map.Entry::getKey).toList()));
+        Set<Long> saved = new HashSet<>(saves.savedBy(ids, me.userId()));
+        return new Bundle(mediaBy, optionsBy, optionVotes, myVotes, likeCounts, liked, likers, commentCounts, latest, shareCounts, reported,
+                myReactions, topReactions, saved);
     }
 
     private PostView view(Actor me, FeedPost p, Bundle b, FeedPeople people, PostView shared, boolean sharedGone) {
@@ -415,19 +555,49 @@ public class FeedService {
         }
         CelebrationView celebration = p.getCelebrationType() == null ? null
                 : new CelebrationView(p.getCelebrationType(), p.getCelebrationName(), p.getCelebrationUserId(), p.getCelebrationYears(), null, p.getCelebrationDetail());
-        List<CommentView> latest = b.latest().getOrDefault(p.getId(), List.of()).stream().map(c -> commentView(me, c, people)).toList();
+        List<CommentView> latest = commentViews(me, b.latest().getOrDefault(p.getId(), List.of()), people);
         boolean owner = me.userId().equals(p.getAuthorUserId());
         return new PostView(p.getId(), p.getKind(), people.author(p.getAuthorUserId()), p.getBody(), p.getCreatedAt(),
                 mediaViews, poll, celebration, shared, sharedGone,
                 b.likeCounts().getOrDefault(p.getId(), 0L), b.liked().contains(p.getId()), b.likers().getOrDefault(p.getId(), List.of()),
                 b.commentCounts().getOrDefault(p.getId(), 0L), b.shareCounts().getOrDefault(p.getId(), 0L), latest,
                 owner || me.moderator(), me.moderator(), b.reported().contains(p.getId()),
-                p.isHidden(), p.isHidden() && (owner || me.moderator()) ? p.getHiddenReason() : null);
+                p.isHidden(), p.isHidden() && (owner || me.moderator()) ? p.getHiddenReason() : null,
+                b.myReactions().get(p.getId()), b.topReactions().getOrDefault(p.getId(), List.of()), b.saved().contains(p.getId()),
+                mentionMap(p.getBody(), people));
     }
 
-    private CommentView commentView(Actor me, FeedComment c, FeedPeople people) {
-        return new CommentView(c.getId(), people.author(c.getAuthorUserId()), c.getBody(), c.getCreatedAt(),
-                me.userId().equals(c.getAuthorUserId()) || me.moderator());
+    private List<CommentView> commentViews(Actor me, List<FeedComment> list, FeedPeople people) {
+        if (list.isEmpty()) return List.of();
+        List<Long> ids = list.stream().map(FeedComment::getId).toList();
+        Map<Long, Long> replies = counts(comments.replyCounts(ids));
+        Map<Long, Long> likeCounts = counts(commentLikes.counts(ids));
+        Set<Long> liked = new HashSet<>(commentLikes.likedBy(ids, me.userId()));
+        return list.stream().map(c -> new CommentView(c.getId(), people.author(c.getAuthorUserId()), c.getBody(), c.getCreatedAt(),
+                me.userId().equals(c.getAuthorUserId()) || me.moderator(), c.getParentId(),
+                replies.getOrDefault(c.getId(), 0L), likeCounts.getOrDefault(c.getId(), 0L), liked.contains(c.getId()),
+                mentionMap(c.getBody(), people))).toList();
+    }
+
+    /** user id to name, for the @mentions in a text that belong to a real account. */
+    private static Map<String, String> mentionMap(String text, FeedPeople people) {
+        Map<String, String> out = new LinkedHashMap<>();
+        for (String id : FeedText.mentions(text)) { AuthorView a = people.known(id); if (a != null) out.put(id, a.name()); }
+        return out;
+    }
+
+    private void notifyMentions(Actor me, String text, Set<String> alreadyTold, String what) {
+        List<String> ids = FeedText.mentions(text);
+        if (ids.isEmpty()) return;
+        FeedPeople people = people();
+        String message = people.name(me.userId()) + " " + what;
+        int sent = 0;
+        for (String id : ids) {
+            if (sent >= 10) break;
+            if (id.equals(me.userId()) || alreadyTold.contains(id) || people.known(id) == null) continue;
+            sent++;
+            afterCommit(() -> notify(id, message));
+        }
     }
 
     /* ------------------------------------------------------------------ helpers */
@@ -442,6 +612,13 @@ public class FeedService {
         FeedPost p = posts.findById(id).orElseThrow(this::notFound);
         if (p.getDeletedAt() != null || p.isHidden()) throw notFound();
         return p;
+    }
+
+    private FeedComment visibleComment(Actor me, Long commentId) {
+        FeedComment c = commentId == null ? null : comments.findById(commentId).orElse(null);
+        if (c == null || c.isDeleted()) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "This comment is no longer available.");
+        visiblePost(me, c.getPostId());
+        return c;
     }
 
     private void requireModerator(Actor me) {
