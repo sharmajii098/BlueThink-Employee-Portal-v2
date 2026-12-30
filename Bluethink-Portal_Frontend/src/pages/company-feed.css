@@ -267,3 +267,173 @@ html body .bt-feed-page .bt-feed-report.is-hidden { border-color: var(--f-line);
 .bt-feed-page .bt-feed-report.is-hidden .bt-feed-report-head > svg { color: var(--f-muted); }
 html body .th-app.bt-studio .th-content .bt-feed-page .MuiButton-root.MuiButton-contained.bt-feed-danger:not(.Mui-disabled), html body .bt-feed-page.bt-feed-in-dialog .MuiButton-root.MuiButton-contained.bt-feed-danger:not(.Mui-disabled) { background: #b4233c !important; background-image: none !important; color: #fff !important; border-color: #b4233c !important; }
 html body .th-app.bt-studio .th-content .bt-feed-page .MuiButton-root.MuiButton-contained.bt-feed-danger:not(.Mui-disabled):hover { background: #941b31 !important; }
+
+/* ===== Instagram-style feed ===== */
+
+/* Photo and video carousel: keeps the first photo's shape (4:5 tall to 1.91:1 wide), swipe between items */
+html body .bt-feed-page article.bt-feed-card > .bt-feed-carousel { width: calc(100% + 36px) !important; max-width: none !important; margin: 0 -18px 8px; }
+html body .bt-feed-page article.bt-feed-card.is-compact > .bt-feed-carousel { width: 100% !important; margin: 0 0 8px; border-radius: 12px; }
+.bt-feed-page .bt-feed-carousel { position: relative; overflow: hidden; background: #0f172a; max-height: 720px; touch-action: pan-y; user-select: none; -webkit-user-select: none; outline: none; }
+.bt-feed-page .bt-feed-carousel:focus-visible { box-shadow: inset 0 0 0 3px var(--f-accent); }
+.bt-feed-page .bt-feed-track { display: flex; height: 100%; transition: transform .32s cubic-bezier(.2, .7, .2, 1); }
+.bt-feed-page .bt-feed-slide { position: relative; flex: 0 0 100%; height: 100%; display: grid; place-items: center; background: #f1f4f9; overflow: hidden; }
+.bt-feed-page .bt-feed-slide.is-video { background: #000; }
+.bt-feed-page .bt-feed-slide img, .bt-feed-page .bt-feed-slide video { width: 100%; height: 100%; object-fit: cover; display: block; -webkit-user-drag: none; }
+.bt-feed-page .bt-feed-car-count { position: absolute; top: 12px; right: 12px; padding: 5px 9px; border-radius: 999px; background: rgb(15 23 42 / .62); color: #fff; font: 700 12px/1 inherit; }
+html body .bt-feed-page .bt-feed-car-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border: 0; border-radius: 50%; display: grid; place-items: center; padding: 0; background: rgb(255 255 255 / .9); color: #0f172a; box-shadow: 0 2px 8px rgb(0 0 0 / .2); cursor: pointer; opacity: 0; transition: opacity .2s; }
+.bt-feed-page .bt-feed-car-nav.prev { left: 10px; } .bt-feed-page .bt-feed-car-nav.next { right: 10px; }
+.bt-feed-page .bt-feed-carousel:hover .bt-feed-car-nav, .bt-feed-page .bt-feed-car-nav:focus-visible { opacity: 1; }
+@media (hover: none) { html body .bt-feed-page .bt-feed-car-nav { display: none; } }
+.bt-feed-page .bt-feed-dots { position: absolute; left: 0; right: 0; bottom: 10px; display: flex; justify-content: center; gap: 5px; pointer-events: none; }
+.bt-feed-page .bt-feed-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgb(255 255 255 / .55); box-shadow: 0 0 2px rgb(0 0 0 / .4); transition: transform .2s, background .2s; }
+.bt-feed-page .bt-feed-dots i.is-on { background: #fff; transform: scale(1.25); }
+html body .bt-feed-page .bt-feed-sound { position: absolute; right: 12px; bottom: 12px; width: 32px; height: 32px; border: 0; border-radius: 50%; display: grid; place-items: center; padding: 0; background: rgb(15 23 42 / .65); color: #fff; cursor: pointer; }
+.bt-feed-page .bt-feed-sound svg { font-size: 18px; }
+.bt-feed-page .bt-feed-heart-burst { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; color: #fff; }
+.bt-feed-page .bt-feed-heart-burst svg { font-size: 110px; filter: drop-shadow(0 6px 18px rgb(0 0 0 / .35)); animation: bt-feed-burst .85s ease forwards; }
+@keyframes bt-feed-burst { 0% { transform: scale(0); opacity: 0; } 15% { transform: scale(1.2); opacity: 1; } 30% { transform: scale(.95); } 45% { transform: scale(1.05); } 80% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.1) translateY(-20px); opacity: 0; } }
+@media (max-width: 640px) { html body .bt-feed-page article.bt-feed-card > .bt-feed-carousel { width: calc(100% + 28px) !important; margin: 0 -14px 8px; } }
+
+/* Mentions and hashtags in text */
+html body .bt-feed-page .bt-feed-mention-link, html body .bt-feed-page .bt-feed-tag-link { border: 0; background: none; padding: 0; margin: 0; font: inherit; font-weight: 700; color: var(--f-accent); cursor: pointer; }
+html body .bt-feed-page .bt-feed-mention-link:hover, html body .bt-feed-page .bt-feed-tag-link:hover { text-decoration: underline; }
+html body .bt-feed-page .bt-feed-name-link { border: 0; background: none; padding: 0; font: inherit; font-weight: inherit; color: inherit; cursor: pointer; text-align: left; }
+html body .bt-feed-page .bt-feed-name-link:hover { text-decoration: underline; }
+html body .bt-feed-page .bt-feed-face { border: 0; background: none; padding: 0; border-radius: 50%; cursor: pointer; flex: 0 0 auto; line-height: 0; }
+
+/* @mention suggestions */
+.bt-feed-page .bt-feed-mention { position: relative; flex: 1; min-width: 0; }
+html body .bt-feed-page .bt-feed-mention-list { position: absolute; z-index: 20; left: 0; top: calc(100% + 4px); width: min(320px, 100%); max-height: 280px; overflow-y: auto; border-radius: 12px; padding: 4px; }
+html body .bt-feed-page .bt-feed-mention-list button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 0; border-radius: 8px; background: none; text-align: left; cursor: pointer; font: inherit; }
+html body .bt-feed-page .bt-feed-mention-list button.is-on, html body .bt-feed-page .bt-feed-mention-list button:hover { background: rgb(var(--f-rgb) / .08); }
+.bt-feed-page .bt-feed-mention-list span { display: flex; flex-direction: column; min-width: 0; }
+html body .bt-feed-page .bt-feed-mention-list strong { font-size: 13.5px; color: var(--f-ink); }
+html body .bt-feed-page .bt-feed-mention-list em { font-style: normal; font-size: 12px; color: var(--f-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Actions: like (hold for reactions), comment, share, save */
+html body .bt-feed-page .bt-feed-actions { grid-template-columns: 1fr 1fr 1fr auto; }
+html body .bt-feed-page .bt-feed-actions .bt-feed-save { padding: 0 14px; }
+html body .bt-feed-page .bt-feed-actions .bt-feed-save.is-on { color: var(--f-ink); }
+html body .bt-feed-page .bt-feed-actions .bt-feed-react { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+html body .bt-feed-page .bt-feed-actions .bt-feed-react.is-on { color: var(--f-red); }
+html body .bt-feed-page .bt-feed-actions .bt-feed-react.is-emoji { color: var(--f-ink); }
+.bt-feed-page .bt-feed-react .emoji { font-size: 20px; line-height: 1; animation: bt-feed-pop .35s ease; }
+.bt-feed-page .bt-feed-counts .emojis { display: inline-flex; flex: 0 0 auto; }
+.bt-feed-page .bt-feed-counts .emojis i { font-style: normal; font-size: 13px; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px #fff; margin-right: -5px; }
+.bt-feed-page .bt-feed-counts .emojis i:last-child { margin-right: 2px; }
+.bt-feed-reaction-pick { display: flex; gap: 2px; padding: 5px 7px; border-radius: 999px !important; box-shadow: 0 8px 28px rgb(15 23 42 / .22) !important; margin-top: -6px; }
+.bt-feed-reaction-pick button { width: 42px; height: 42px; border: 0; background: none; border-radius: 50%; font-size: 26px; line-height: 1; cursor: pointer; transition: transform .15s ease; }
+.bt-feed-reaction-pick button:hover, .bt-feed-reaction-pick button:focus-visible { transform: scale(1.3) translateY(-4px); }
+.bt-feed-reaction-pick button.is-on { background: #eef2f8; }
+
+/* Comments with replies and likes */
+.bt-feed-page .bt-feed-thread { display: flex; flex-direction: column; gap: 8px; }
+.bt-feed-page .bt-feed-comment-main { flex: 1; min-width: 0; }
+.bt-feed-page .bt-feed-comment.is-reply { margin-left: 40px; }
+html body .bt-feed-page .bt-feed-comment .head .bt-feed-name-link { font-size: 13.5px; font-weight: 700; color: var(--f-ink); }
+.bt-feed-page .bt-feed-comment-acts { display: flex; gap: 14px; padding: 4px 12px 0; font-size: 12px; color: var(--f-muted); font-weight: 600; }
+html body .bt-feed-page .bt-feed-comment-acts button { border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; }
+html body .bt-feed-page .bt-feed-comment-acts button:hover { color: var(--f-ink); }
+html body .bt-feed-page .bt-feed-comment-like { margin-top: 6px; color: var(--f-muted); font-size: 15px; }
+html body .bt-feed-page .bt-feed-comment-like.is-on { color: var(--f-red); }
+html body .bt-feed-page .bt-feed-replies-toggle { display: flex; align-items: center; gap: 10px; margin-left: 40px; border: 0; background: none; padding: 0; font: 600 12.5px/1 inherit; color: var(--f-muted); cursor: pointer; }
+.bt-feed-page .bt-feed-replies-toggle span { width: 24px; height: 1px; background: currentColor; }
+.bt-feed-page .bt-feed-replying { display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 10px; background: rgb(var(--f-rgb) / .07); font-size: 13px; color: var(--f-muted); }
+.bt-feed-page .bt-feed-replying strong { color: var(--f-ink); }
+.bt-feed-page .bt-feed-replying .MuiIconButton-root { margin-left: auto; }
+html body .bt-feed-page .bt-feed-comment-box .bt-feed-mention .MuiOutlinedInput-root { border-radius: 999px; background: var(--f-soft); }
+html body .bt-feed-page .bt-feed-comment-box .bt-feed-mention .MuiOutlinedInput-notchedOutline { border-color: transparent; }
+
+/* Stories bar */
+html body .bt-feed-page .bt-feed-storybar { display: flex; gap: 10px; padding: 14px 14px 12px; overflow-x: auto; scrollbar-width: none; align-items: flex-start; }
+html body .bt-feed-page .bt-feed-storybar::-webkit-scrollbar { display: none; }
+.bt-feed-page .bt-feed-story-item { position: relative; flex: 0 0 72px; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+html body .bt-feed-page .bt-feed-story-item .ring { border: 0; padding: 3px; border-radius: 50%; cursor: pointer; background: conic-gradient(from 210deg, #feda75, #fa7e1e, #d62976, #962fbf, #4f5bd5, #feda75); line-height: 0; }
+html body .bt-feed-page .bt-feed-story-item .ring.seen { background: #cfd6e2; }
+html body .bt-feed-page .bt-feed-story-item .ring.none { background: transparent; padding: 3px; }
+html body .bt-feed-page .bt-feed-story-item .ring .MuiAvatar-root { box-shadow: 0 0 0 3px #fff; font-weight: 700; }
+html body .bt-feed-page .bt-feed-story-item .plus { position: absolute; top: 46px; left: 48px; width: 22px; height: 22px; border-radius: 50%; border: 2px solid #fff; background: var(--f-accent); color: #fff; display: grid; place-items: center; padding: 0; cursor: pointer; }
+.bt-feed-page .bt-feed-story-item .plus svg { font-size: 16px; }
+html body .bt-feed-page .bt-feed-story-item .name { max-width: 72px; font-size: 12px; font-weight: 600; color: var(--f-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html body .bt-feed-page .bt-feed-story-empty { align-self: center; margin: 0 0 18px 6px; font-size: 13px; color: var(--f-muted); }
+
+/* Story viewer (full screen, outside the page) */
+.bt-feed-storyview { background: #0b0f19 !important; }
+.bt-feed-story-frame { position: relative; height: 100%; max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; background: #000; color: #fff; }
+.bt-feed-story-frame .bars { position: absolute; z-index: 3; top: 10px; left: 10px; right: 10px; display: flex; gap: 4px; }
+.bt-feed-story-frame .bars span { flex: 1; height: 3px; border-radius: 2px; background: rgb(255 255 255 / .35); overflow: hidden; }
+.bt-feed-story-frame .bars i { display: block; height: 100%; background: #fff; }
+.bt-feed-story-frame header { position: absolute; z-index: 3; top: 20px; left: 6px; right: 6px; display: flex; align-items: center; gap: 2px; }
+.bt-feed-story-frame header .who { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; border: 0; background: none; color: #fff; font: inherit; padding: 6px; cursor: pointer; text-align: left; }
+.bt-feed-story-frame header .who strong { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bt-feed-story-frame header .who span { font-size: 12.5px; opacity: .75; }
+.bt-feed-story-frame header .MuiIconButton-root { color: #fff; }
+.bt-feed-story-frame .stage { position: relative; flex: 1; display: grid; place-items: center; overflow: hidden; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.bt-feed-story-frame .stage img, .bt-feed-story-frame .stage video { width: 100%; height: 100%; object-fit: contain; }
+.bt-feed-story-frame .tap { position: absolute; top: 0; bottom: 0; border: 0; background: transparent; cursor: pointer; z-index: 1; }
+.bt-feed-story-frame .tap.prev { left: 0; width: 33%; } .bt-feed-story-frame .tap.next { right: 0; width: 67%; }
+.bt-feed-story-frame .caption { position: absolute; z-index: 2; left: 16px; right: 16px; bottom: 64px; margin: 0; padding: 10px 14px; border-radius: 14px; background: rgb(0 0 0 / .5); font-size: 15px; line-height: 1.4; text-align: center; }
+.bt-feed-story-frame .seenby { position: absolute; z-index: 3; left: 16px; bottom: 18px; display: inline-flex; align-items: center; gap: 6px; border: 0; border-radius: 999px; padding: 8px 14px; background: rgb(255 255 255 / .16); color: #fff; font: 600 13px/1 inherit; cursor: pointer; }
+.bt-feed-story-frame .viewers { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; max-height: 60%; overflow-y: auto; background: #fff; color: #0f172a; border-radius: 18px 18px 0 0; padding: 12px 16px 20px; }
+.bt-feed-story-frame .viewers .vh { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.bt-feed-story-frame .viewers .row { display: flex; align-items: center; gap: 10px; padding: 7px 0; }
+.bt-feed-story-frame .viewers .row span { display: flex; flex-direction: column; }
+.bt-feed-story-frame .viewers .row em { font-style: normal; font-size: 12px; color: #64748b; }
+.bt-feed-story-frame .viewers p { color: #64748b; font-size: 14px; }
+.bt-feed-story-preview { position: relative; border-radius: 14px; overflow: hidden; background: #0f172a; aspect-ratio: 9 / 14; max-height: 52vh; margin: 0 auto; display: grid; place-items: center; }
+.bt-feed-story-preview img, .bt-feed-story-preview video { width: 100%; height: 100%; object-fit: cover; }
+.bt-feed-story-preview .edit { position: absolute !important; top: 10px; right: 10px; background: rgb(255 255 255 / .92) !important; }
+
+/* Draft edit button and photo editor */
+html body .bt-feed-page .bt-feed-draft .MuiIconButton-root.edit { left: 6px; right: auto; }
+.bt-feed-editor-stage { display: grid; place-items: center; min-height: 240px; max-height: 58vh; border-radius: 12px; background: repeating-conic-gradient(#eef2f8 0 25%, #f8fafc 0 50%) 0 0 / 18px 18px; overflow: hidden; }
+.bt-feed-editor-stage canvas { max-width: 100%; max-height: 58vh; display: block; touch-action: none; }
+.bt-feed-editor-stage.can-move canvas { cursor: grab; }
+.bt-feed-editor-stage.can-move canvas:active { cursor: grabbing; }
+.bt-feed-editor-hint { margin: 6px 0 0; text-align: center; font-size: 12.5px; color: #64748b; }
+.bt-feed-editor-row { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.bt-feed-chips { display: flex; gap: 6px; flex-wrap: wrap; flex: 1; }
+html body .bt-feed-chips button { border: 1px solid #dbe2ec; background: #fff; border-radius: 999px; padding: 7px 12px; font: 600 12.5px/1 inherit; color: #334155; cursor: pointer; }
+html body .bt-feed-chips button.is-on { background: var(--f-accent, #0b4aae); border-color: var(--f-accent, #0b4aae); color: #fff; }
+.bt-feed-editor-zoom { display: flex; align-items: center; gap: 14px; margin-top: 6px; font-size: 13px; font-weight: 600; color: #334155; }
+.bt-feed-filters { display: flex; gap: 10px; margin-top: 10px; overflow-x: auto; padding-bottom: 4px; }
+html body .bt-feed-filters button { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 5px; border: 0; background: none; padding: 0; cursor: pointer; font: 600 11.5px/1.2 inherit; color: #64748b; }
+.bt-feed-filters img { width: 68px; height: 68px; border-radius: 10px; object-fit: cover; outline: 2px solid transparent; outline-offset: 2px; }
+html body .bt-feed-filters button.is-on { color: #0f172a; }
+.bt-feed-filters button.is-on img { outline-color: var(--f-accent, #0b4aae); }
+
+/* Profile and hashtag pages */
+html body .bt-feed-page .bt-feed-viewhead { display: flex; align-items: center; gap: 14px; padding: 16px 18px; }
+.bt-feed-page .bt-feed-viewhead > div { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+html body .th-app .bt-feed-page .bt-feed-viewhead h2, html body .bt-feed-page .bt-feed-viewhead h2 { margin: 0 !important; font: 800 20px/1.25 inherit !important; color: var(--f-ink) !important; letter-spacing: -.01em; }
+.bt-feed-page .bt-feed-viewhead h2 em { font-style: normal; font-weight: 600; color: var(--f-muted); font-size: 15px; }
+html body .bt-feed-page .bt-feed-viewhead span { font-size: 13.5px; color: var(--f-muted); }
+.bt-feed-page .bt-feed-profile-info .stats { display: flex; gap: 18px; margin-top: 6px; }
+html body .bt-feed-page .bt-feed-profile-info .stats span { font-size: 13.5px; color: var(--f-muted); }
+html body .bt-feed-page .bt-feed-profile-info .stats strong { color: var(--f-ink); font-size: 15px; }
+.bt-feed-page .bt-feed-tag-badge { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: rgb(var(--f-rgb) / .1); color: var(--f-accent); flex: 0 0 auto; }
+.bt-feed-page .bt-feed-tag-badge svg { font-size: 30px; }
+.bt-feed-page .bt-feed-wall.is-profile .bt-feed-wall-item:first-child { grid-column: auto; grid-row: auto; }
+.bt-feed-page .bt-feed-wall.is-profile .bt-feed-wall-item { aspect-ratio: 1; }
+html body .bt-feed-page .bt-feed-text-tile { width: 100%; height: 100%; aspect-ratio: 1; border: 0; padding: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: #fff; font: 700 13.5px/1.35 inherit; text-align: center; cursor: pointer; overflow: hidden; }
+.bt-feed-page .bt-feed-text-tile span { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+html body .bt-feed-page .bt-feed-tag-cloud { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 6px; }
+html body .bt-feed-page .bt-feed-tag-cloud button { display: inline-flex; align-items: center; gap: 6px; border: 0; border-radius: 999px; padding: 7px 11px; background: rgb(var(--f-rgb) / .08); color: var(--f-accent); font: 700 12.5px/1 inherit; cursor: pointer; }
+html body .bt-feed-page .bt-feed-tag-cloud button:hover { background: rgb(var(--f-rgb) / .15); }
+html body .bt-feed-page .bt-feed-tag-cloud button span { color: var(--f-muted); font-weight: 600; }
+@media (max-width: 640px) {
+  html body .bt-feed-page .bt-feed-actions button span { display: none; }
+  html body .bt-feed-page .bt-feed-actions .bt-feed-react span:not(.emoji) { display: none; }
+  .bt-feed-page .bt-feed-comment.is-reply, html body .bt-feed-page .bt-feed-replies-toggle { margin-left: 30px; }
+  html body .bt-feed-page .bt-feed-viewhead { padding: 14px; gap: 10px; }
+  .bt-feed-story-frame { max-width: none; }
+}
+/* Fixes after screenshots: "+" sits on the circle, celebrations share the stories row, comment actions line up */
+.bt-feed-page .bt-feed-story-item .face-wrap { position: relative; display: inline-block; line-height: 0; }
+html body .bt-feed-page .bt-feed-story-item .plus { top: auto; left: auto; right: -2px; bottom: -2px; }
+.bt-feed-page .bt-feed-story-divider { flex: 0 0 1px; align-self: stretch; margin: 4px 4px 18px; background: var(--f-line); }
+html body .bt-feed-page .bt-feed-stories.is-inline { display: flex; gap: 6px; padding: 0; overflow: visible; flex: 0 0 auto; }
+html body .bt-feed-page .bt-feed-stories.is-inline .story { flex: 0 0 72px; padding: 0; }
+html body .bt-feed-page .bt-feed-comment-acts { align-items: center; line-height: 1.2; }
+html body .bt-feed-page .bt-feed-comment-acts button, html body .bt-feed-page .bt-feed-comment-acts span { line-height: 1.2 !important; padding: 0 !important; margin: 0 !important; min-height: 0 !important; height: auto !important; font-size: 12px !important; }
+.bt-feed-page .bt-feed-counts .emojis i { font-size: 14px; margin-right: -3px; }
