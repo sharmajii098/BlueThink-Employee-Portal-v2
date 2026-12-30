@@ -225,6 +225,10 @@ public class SecurityConfig {
                 .requestMatchers("/api/employee-suggestions/**").authenticated()
                 .requestMatchers("/api/policy-acknowledgements/**").authenticated()
                 .requestMatchers("/api/employee-skills/**").authenticated()
+                // Company Feed: everyone signed in reads and posts; only HR and Admin moderate.
+                .requestMatchers("/api/feed/reports", "/api/feed/reports/**").hasAnyRole("ADMIN", "HR")
+                .requestMatchers(HttpMethod.POST, "/api/feed/posts/*/hide", "/api/feed/posts/*/unhide").hasAnyRole("ADMIN", "HR")
+                .requestMatchers("/api/feed/**").authenticated()
                 .requestMatchers("/api/**").authenticated()
 
                 .anyRequest().authenticated()

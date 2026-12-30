@@ -20,6 +20,8 @@
         <java.version>17</java.version>
         <mockito.version>5.20.0</mockito.version>
         <jjwt.version>0.12.6</jjwt.version>
+        <!-- Kafka 4.1.x is end-of-life; 4.2.2 fixes three critical client advisories (Dec 2026). -->
+        <kafka.version>4.2.2</kafka.version>
     <maven.compiler.proc>full</maven.compiler.proc></properties>
     <dependencyManagement>
         <dependencies>

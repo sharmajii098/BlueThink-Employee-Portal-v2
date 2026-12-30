@@ -88,3 +88,6 @@ PRIVATE-Recovery*/
 
 # Face recognition model files are supplied separately, never committed
 *.onnx
+
+# also a link or file named node_modules, not only a folder
+node_modules
