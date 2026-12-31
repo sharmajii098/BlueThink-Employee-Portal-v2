@@ -9,8 +9,14 @@ import type { RootState } from "../store";
 import { api } from "../services/api";
 import { AiChatCooldown } from "../utils/aiRetryAfter";
 import { safeAiChatError } from "../utils/aiSafeError";
+import { preparePhoto } from "../pages/feed/PhotoEditor";
+import { ATTACH_MAX_BYTES, chatHistory, streamAiChat, type AiActionCard, type AiAttachment, type AiDownload, type AiSource } from "../utils/aiStream";
 
-export type AiMessage = { id: string; role: "user" | "assistant"; text: string };
+export type AiMessage = { id: string; role: "user" | "assistant"; text: string;
+  /** Streamed answers: where it came from, confirm cards, report buttons, and the saved entry that can be rated. */
+  sources?: AiSource[]; actions?: AiActionCard[]; downloads?: AiDownload[]; entryId?: number; rating?: 1 | -1; streaming?: boolean;
+  /** Names of files that went with a question. */
+  files?: string[] };
 type AiChatState = {
   messages: AiMessage[];
   actionDraft: ActionDraft | null;
@@ -26,6 +32,14 @@ type AiChatState = {
   sendMessage: (value?: string) => Promise<void>;
   resetChat: () => void;
   cancelMessage: () => void;
+  /** What BlueThink AI is doing right now while an answer streams, e.g. "Checking your portal records…". */
+  streamStatus: string;
+  updateMessage: (id: string, change: Partial<AiMessage>) => void;
+  /** Files attached for the next questions in this chat (kept on the server for 30 minutes). */
+  attachments: AiAttachment[];
+  attachBusy: boolean;
+  attachFile: (file: File) => Promise<void>;
+  removeAttachment: (id: string) => void;
 };
 const AiChatContext = createContext<AiChatState | null>(null);
 
@@ -52,6 +66,8 @@ export function AiChatProvider({ children }: { children: ReactNode }) {
 function SessionAiChatProvider({ children }: { children: ReactNode }) {
   const session = useSelector((state: RootState) => state.auth.session);
   const [messages, setMessages] = useState<AiMessage[]>([]);
+  const messagesRef = useRef<AiMessage[]>([]);
+  messagesRef.current = messages;
   const [actionDraft, renderActionDraft] = useState<ActionDraft | null>(null);
   const draftRef = useRef<ActionDraft | null>(null);
   function setActionDraft(value: ActionDraft | null) {
@@ -60,6 +76,19 @@ function SessionAiChatProvider({ children }: { children: ReactNode }) {
   }
   const [prompt, setPrompt] = useState("");
   const [busy, setBusy] = useState(false);
+  const [streamStatus, setStreamStatus] = useState("");
+  const [attachments, setAttachments] = useState<AiAttachment[]>([]);
+  const [attachBusy, setAttachBusy] = useState(false);
+  const attachmentsRef = useRef<AiAttachment[]>([]);
+  function keepAttachments(next: AiAttachment[]) { attachmentsRef.current = next; setAttachments(next); }
+  // When the server's AI can prepare requests itself, plain-language requests go to it instead of the step-by-step drafts.
+  const agentActions = useRef(false);
+  useEffect(() => {
+    if (!session?.token) return;
+    let cancelled = false;
+    api.get("/ai/capabilities").then(r => { if (!cancelled) agentActions.current = r.data?.actions === true; }).catch(() => { agentActions.current = false; });
+    return () => { cancelled = true; };
+  }, [session?.token]);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
 
   useEffect(() => {
@@ -103,6 +132,7 @@ function SessionAiChatProvider({ children }: { children: ReactNode }) {
     setMessages([]);
     setPrompt("");
     setError("");
+    keepAttachments([]);
     cooldown.clear();
     setCooldownSeconds(0);
   }, [session?.token, session?.userId, session?.role, cooldown]);
@@ -147,6 +177,8 @@ function SessionAiChatProvider({ children }: { children: ReactNode }) {
       setError(safeAiChatError(401));
       return;
     }
+    const files = attachmentsRef.current;
+    const history = chatHistory(messagesRef.current);
     const previous = intentContext.current;
     const query = resolveFollowUp(text, previous);
     const exportRequest = reportDownload(text, previous);
@@ -156,15 +188,15 @@ function SessionAiChatProvider({ children }: { children: ReactNode }) {
     request.current = controller;
     const id = `${Date.now()}-${++sequence.current}`;
     setPrompt(""); setError(""); setBusy(true);
-    setMessages(current => [...current, { id: `${id}-u`, role: "user", text }]);
+    setMessages(current => [...current, { id: `${id}-u`, role: "user", text, ...(files.length ? { files: files.map(f => f.name) } : {}) }]);
     try {
 
-      if (/^cancel draft[.!]?$/i.test(text)) {
+      if (!files.length && /^cancel draft[.!]?$/i.test(text)) {
         setActionDraft(null);
         setMessages(current => [...current, {id: `${id}-a`, role: "assistant", text: "Chat draft cleared. No request has been submitted by this operation."}]);
         return;
       }
-      if (draftRef.current) {
+      if (!files.length && draftRef.current) {
         const updated = updateDraft(draftRef.current, text);
         if (updated) {
           setActionDraft(updated.draft);
@@ -176,13 +208,15 @@ function SessionAiChatProvider({ children }: { children: ReactNode }) {
         setMessages(current => [...current, {id: `${id}-a`, role: "assistant", text: draftRef.current ? "That field could not be applied to your current draft. " + draftPrompt(draftRef.current) : "There is no active chat draft. If you opened an action form, continue in that form; otherwise start a new request. Nothing has been submitted."}]);
         return;
       }
-      const permissionMessage = actionPermissionMessage(text, String(session.role || ""));
+      const permissionMessage = agentActions.current || files.length ? null : actionPermissionMessage(text, String(session.role || ""));
       if (permissionMessage) {
         setActionDraft(null);
         setMessages(current => [...current, {id: `${id}-a`, role: "assistant", text: permissionMessage}]);
         return;
       }
-      const draft = actionIntent(text, String(session.role || ""));
+      const matched = actionIntent(text, String(session.role || ""));
+      // Reviews of other people's requests stay in the step-by-step flow; everything else goes to the AI when it can.
+      const draft = files.length || (agentActions.current && matched && !matched.startsWith("REVIEW_")) ? null : matched;
       if (draft) {
         const hints = suggestDraftFields(text, draft);
         const collected = newDraft(draft, hints);
@@ -191,7 +225,7 @@ function SessionAiChatProvider({ children }: { children: ReactNode }) {
         setMessages(current => [...current, {id: `${id}-a`, role: "assistant", text: `I can help prepare your ${actionLabel[draft]}. ${guidance}`}]);
         return;
       }
-      if (exportRequest) {
+      if (exportRequest && !files.length) {
         await downloadAiAttendance(exportRequest.format, exportRequest.from, exportRequest.to, controller.signal);
         if (active.current && request.current === controller && !controller.signal.aborted) {
           intentContext.current = previous;
@@ -199,28 +233,55 @@ function SessionAiChatProvider({ children }: { children: ReactNode }) {
         }
         return;
       }
-      const response = await api.post("/ai/chat", { message: query }, {
-        headers: { Authorization: `Bearer ${session.token}` },
-        signal: controller.signal,
-        timeout: 150000, // Longer than server model read timeout to show its real error.
+      const answerId = `${id}-a`;
+      const live = () => active.current && request.current === controller && !controller.signal.aborted;
+      const patch = (change: (m: AiMessage) => AiMessage) => setMessages(current => {
+        if (!current.some(m => m.id === answerId)) current = [...current, { id: answerId, role: "assistant", text: "", streaming: true }];
+        return current.map(m => m.id === answerId ? change(m) : m);
       });
-      if (active.current && request.current === controller && !controller.signal.aborted) {
-        const answer = getAiAnswer(response.data);
-        if (answer === null) {
-          throw Object.assign(
-            new Error("Invalid AI response"),
-            { code: "AI_INVALID_RESPONSE" }
-          );
+      let streamedText = "";
+      const streamed = await streamAiChat(String(api.defaults.baseURL || "/api"), session.token, query, controller.signal, item => {
+        if (!live()) return;
+        switch (item.event) {
+          case "status": setStreamStatus(item.data.text); break;
+          case "token": streamedText += item.data.text; setStreamStatus(""); patch(m => ({ ...m, text: streamedText })); break;
+          case "reset": streamedText = ""; patch(m => ({ ...m, text: "" })); break;
+          case "source": patch(m => ({ ...m, sources: [...(m.sources || []).filter(s => s.title + s.detail !== item.data.title + item.data.detail), item.data] })); break;
+          case "action": patch(m => ({ ...m, actions: [...(m.actions || []), { ...item.data, state: "open" }] })); break;
+          case "download": patch(m => ({ ...m, downloads: [...(m.downloads || []), item.data] })); break;
+          case "done": patch(m => ({ ...m, streaming: false, entryId: item.data.entryId })); break;
         }
-        intentContext.current = completedIntent(query, answer);
-        setMessages(current => [...current, { id: `${id}-a`, role: "assistant", text: answer }]);
+      }, files.map(f => f.id), history);
+      if (!streamed && files.length) throw Object.assign(new Error("No file support"), { response: { status: 501 } });
+      if (!streamed) {
+        // Older server without streaming: ask the plain endpoint.
+        const response = await api.post("/ai/chat", { message: query }, {
+          headers: { Authorization: `Bearer ${session.token}` },
+          signal: controller.signal,
+          timeout: 150000, // Longer than server model read timeout to show its real error.
+        });
+        if (live()) {
+          const answer = getAiAnswer(response.data);
+          if (answer === null) {
+            throw Object.assign(
+              new Error("Invalid AI response"),
+              { code: "AI_INVALID_RESPONSE" }
+            );
+          }
+          streamedText = answer;
+          setMessages(current => [...current, { id: answerId, role: "assistant", text: answer }]);
+        }
+      }
+      if (live()) {
+        if (!streamedText.trim()) throw Object.assign(new Error("Invalid AI response"), { code: "AI_INVALID_RESPONSE" });
+        intentContext.current = completedIntent(query, streamedText);
       }
     } catch (failure: unknown) {
       if (!active.current || request.current !== controller || controller.signal.aborted) return;
       intentContext.current = previous;
       // A failed read-only chat request should be easy to retry without an orphan user bubble.
       // Do not overwrite a new draft typed while waiting for the response.
-      setMessages(current => current.filter(item => item.id !== `${id}-u`));
+      setMessages(current => current.filter(item => item.id !== `${id}-u` && item.id !== `${id}-a`));
       setPrompt(current => current.trim() ? current : text);
       const problem = failure as {
         code?: string;
@@ -244,10 +305,16 @@ function SessionAiChatProvider({ children }: { children: ReactNode }) {
         setCooldownSeconds(waitSeconds);
         return;
       }
+      const serverMessage = (problem?.response?.data as { message?: unknown } | undefined)?.message;
+      if (files.length && status === 400 && typeof serverMessage === "string" && /attach|file/i.test(serverMessage)) {
+        if (/expired/i.test(serverMessage)) keepAttachments([]);
+        setError(serverMessage);
+        return;
+      }
       setError(safeAiChatError(status, problem?.response?.data?.code ?? problem?.code));
     } finally {
       if (active.current && request.current === controller) {
-        pending.current = false; pendingText.current = ""; setBusy(false); request.current = null;
+        pending.current = false; pendingText.current = ""; setBusy(false); setStreamStatus(""); request.current = null;
       }
     }
   }
@@ -259,20 +326,54 @@ function SessionAiChatProvider({ children }: { children: ReactNode }) {
     // Explicit cancel is not a failed server request; the user can edit/retry their draft.
     const text = pendingText.current;
     pending.current = false; pendingText.current = ""; request.current = null;
-    setBusy(false);
-    setMessages(current => current.filter(m => !(m.role === "user" && m.text === text && m.id === current[current.length - 1]?.id)));
+    setBusy(false); setStreamStatus("");
+    setMessages(current => {
+      const kept = current.filter(m => !(m.role === "assistant" && m.streaming));
+      return kept.filter(m => !(m.role === "user" && m.text === text && m.id === kept[kept.length - 1]?.id));
+    });
     setPrompt(current => current.trim() ? current : text);
     setError("Request cancelled. Your question is preserved in the input.");
   }
 
+  async function attachFile(file: File) {
+    if (attachmentsRef.current.length >= 5) { setError("You can attach up to 5 files. Remove one first."); return; }
+    if (file.size > ATTACH_MAX_BYTES) { setError("Files can be up to 10 MB."); return; }
+    setAttachBusy(true); setError("");
+    try {
+      // Big phone photos are made smaller first; the AI reads photos up to 3 MB.
+      const upload = /\.(jpe?g|png|webp)$/i.test(file.name) ? await preparePhoto(file) : file;
+      const form = new FormData();
+      form.append("file", upload);
+      const result = await api.post("/ai/attachments", form, { headers: { "Content-Type": "multipart/form-data" }, timeout: 120000 });
+      keepAttachments([...attachmentsRef.current, result.data as AiAttachment]);
+    } catch (failure: unknown) {
+      const problem = failure as { response?: { status?: number; data?: { message?: string; error?: string } } };
+      const reason = problem.response?.data?.message || problem.response?.data?.error;
+      setError(reason && problem.response?.status && problem.response.status < 500 ? reason
+        : problem.response?.status === 503 ? (reason || "Files cannot be attached right now. Please try again later.")
+        : "The file could not be attached. Please try again.");
+    } finally { setAttachBusy(false); }
+  }
+
+  function removeAttachment(attachmentId: string) {
+    keepAttachments(attachmentsRef.current.filter(a => a.id !== attachmentId));
+    api.delete(`/ai/attachments/${encodeURIComponent(attachmentId)}`).catch(() => undefined);
+  }
+
+  function updateMessage(messageId: string, change: Partial<AiMessage>) {
+    setMessages(current => current.map(m => m.id === messageId ? { ...m, ...change } : m));
+  }
+
   function resetChat() {
     if (pending.current) return;
+    for (const a of attachmentsRef.current) api.delete(`/ai/attachments/${encodeURIComponent(a.id)}`).catch(() => undefined);
+    keepAttachments([]);
     intentContext.current = null;
     setActionDraft(null);
     setMessages([]); setPrompt(""); setError("");
   }
 
-  return <AiChatContext.Provider value={{ messages, actionDraft, clearActionDraft: () => setActionDraft(null), setMessages: value => { intentContext.current = null; setActionDraft(null); setMessages(value); }, prompt, setPrompt, busy, elapsedSeconds, cooldownSeconds, error, setError, sendMessage, resetChat, cancelMessage }}>
+  return <AiChatContext.Provider value={{ streamStatus, updateMessage, attachments, attachBusy, attachFile, removeAttachment, messages, actionDraft, clearActionDraft: () => setActionDraft(null), setMessages: value => { intentContext.current = null; setActionDraft(null); setMessages(value); }, prompt, setPrompt, busy, elapsedSeconds, cooldownSeconds, error, setError, sendMessage, resetChat, cancelMessage }}>
     {children}
   </AiChatContext.Provider>;
 }

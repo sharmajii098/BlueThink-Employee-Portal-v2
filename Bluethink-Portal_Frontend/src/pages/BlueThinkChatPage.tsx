@@ -1,9 +1,13 @@
 import KnowledgePanel from "../components/KnowledgePanel";
 import "../styles/ai-v22.css";
 import AiActionLauncher from "../components/AiActionLauncher";
+import { AiAnswerExtras, AiText } from "../components/AiAnswerParts";
+import { AiAttachmentChips, AiComposerButtons } from "../components/AiComposerTools";
+import AiFeedbackPanel from "../components/AiFeedbackPanel";
+import AiInsightsPanel from "../components/AiInsightsPanel";
 import { useAiChat } from "../contexts/AiChatContext";
 import { localDate, recentReportStart } from "../utils/reportDates";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import { AddRounded, ArrowBackRounded, AutoAwesomeRounded, SendRounded, SmartToyRounded } from "@mui/icons-material";
 import { Alert, Button, Chip, CircularProgress, IconButton, Paper, Stack, TextField, Typography } from "@mui/material";
@@ -14,7 +18,7 @@ import { api } from "../services/api";
 export default function BlueThinkChatPage() {
   const session = useSelector((s: RootState) => s.auth.session);
   const navigate = useNavigate();
-  const { messages, setMessages, prompt, setPrompt, busy, cooldownSeconds, error, elapsedSeconds, setError, sendMessage, resetChat, cancelMessage } = useAiChat();
+  const { streamStatus, updateMessage, messages, setMessages, prompt, setPrompt, busy, cooldownSeconds, error, elapsedSeconds, setError, sendMessage, resetChat, cancelMessage } = useAiChat();
   const [historyOpen, setHistoryOpen] = useState(false);
   const [history, setHistory] = useState<Array<{id:number;createdAt:string;question:string;answer:string}>>([]);
   const [exportBusy, setExportBusy] = useState(false);
@@ -23,6 +27,9 @@ export default function BlueThinkChatPage() {
   const [reportTo, setReportTo] = useState(() => localDate());
   const [analytics, setAnalytics] = useState<{attendanceEntries:number;timesheetEntries:number;loggedHours:number;attendanceStatuses:Record<string,number>;timesheetStatuses:Record<string,number>} | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const threadEnd = useRef<HTMLDivElement>(null);
+  // Keep the newest answer in view while it streams in.
+  useEffect(() => { threadEnd.current?.scrollIntoView({ block: "nearest" }); }, [messages, busy]);
   const analyticsPending = useRef(false);
   // Prevent rapid repeat clicks even when the backend responds in milliseconds.
   const lastAnalyticsRequest = useRef<{ key: string; at: number } | null>(null);
@@ -113,6 +120,8 @@ export default function BlueThinkChatPage() {
       </Stack>
       {analytics && <Typography sx={{mt:1}}>Attendance: {analytics.attendanceEntries} · Timesheets: {analytics.timesheetEntries} · Hours: {analytics.loggedHours} · Attendance status: {JSON.stringify(analytics.attendanceStatuses)} · Timesheet status: {JSON.stringify(analytics.timesheetStatuses)}</Typography>}
     </Paper>
+    {(role === "HR" || role === "ADMIN" || role === "MANAGER") && <AiInsightsPanel role={role} />}
+    {(role === "HR" || role === "ADMIN") && <AiFeedbackPanel />}
     <KnowledgePanel role={role} onSearch={()=>{setPrompt("Search company knowledge: ");inputRef.current?.focus()}} />
     <Paper elevation={0} className="th-card bt-ai-copilot" sx={{ overflow: "hidden", minHeight: "68vh", display: "flex", flexDirection: "column", borderRadius: 3 }}>
       <Stack className="bt-ai-copilot-head" direction="row" alignItems="center" spacing={1.5} sx={{ p: 2, borderBottom: "1px solid rgba(120,130,150,.18)" }}>
@@ -141,14 +150,19 @@ export default function BlueThinkChatPage() {
         <Stack spacing={2} sx={{ maxWidth: 900, mx: "auto" }}>
           {messages.map((message) => <div key={message.id} style={{ display: "flex", justifyContent: message.role === "user" ? "flex-end" : "flex-start" }}>
             <div className={`bt-ai-msg ${message.role}`} style={{ maxWidth: "88%", whiteSpace: "pre-wrap", overflowWrap: "anywhere", padding: "13px 16px", borderRadius: 16, background: message.role === "user" ? "var(--bt-accent, #204d75)" : "var(--bt-tint, #f2f4f8)", color: message.role === "user" ? "#fff" : "inherit", border: message.role === "assistant" ? "1px solid rgba(120,130,150,.18)" : "none", lineHeight: 1.6 }}>
-              {message.text}
+              {message.role === "assistant" ? <AiText text={message.text} /> : message.text}
+              {!!message.files?.length && <div style={{ marginTop: 4, fontSize: 12, opacity: .85 }}>📎 {message.files.join(", ")}</div>}
+              <AiAnswerExtras message={message} onUpdate={change => updateMessage(message.id, change)} />
             </div>
           </div>)}
-          {busy && <Stack direction="row" spacing={1.2} alignItems="center" color="text.secondary"><CircularProgress size={18} /><Typography variant="body2">{elapsedSeconds < 8 ? "Checking your question…" : `Still working · ${elapsedSeconds}s. You can stop and retry.`}</Typography></Stack>}
+          {busy && <Stack direction="row" spacing={1.2} alignItems="center" color="text.secondary"><CircularProgress size={18} /><Typography variant="body2">{streamStatus || (messages.some(m => m.streaming && m.text) ? "Writing the answer…" : elapsedSeconds < 8 ? "Checking your question…" : `Still working · ${elapsedSeconds}s. You can stop and retry.`)}</Typography></Stack>}
+          <div ref={threadEnd} />
         </Stack>
       </div>
       <div className="bt-ai-composer" style={{ borderTop: "1px solid rgba(120,130,150,.18)", padding: 14 }}>
+        <div style={{ maxWidth: 900, margin: "0 auto" }}><AiAttachmentChips /></div>
         <Stack direction="row" spacing={1} alignItems="flex-start" sx={{ maxWidth: 900, mx: "auto" }}>
+          <AiComposerButtons disabled={busy} />
           <TextField fullWidth inputRef={inputRef} value={prompt} onChange={(e) => setPrompt(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void sendMessage(); } }}
             placeholder={cooldownSeconds > 0 ? `Retry in ${cooldownSeconds}s. Your draft is preserved.` : "Ask BlueThink AI about your portal records…"} multiline maxRows={5} disabled={busy}
@@ -156,7 +170,7 @@ export default function BlueThinkChatPage() {
           {busy && <Button size="small" color="inherit" onClick={cancelMessage} sx={{ flexShrink: 0, minWidth: 120, height: 48, whiteSpace: "nowrap", textTransform: "none", alignSelf: "flex-start" }}>Stop request</Button>}
           <IconButton color="primary" onClick={() => void sendMessage()} disabled={busy || cooldownSeconds > 0 || !prompt.trim()} aria-label="Send message" className="bt-ai-send" sx={{ flexShrink: 0, width: 48, height: 48, alignSelf: "flex-start", bgcolor: "action.hover" }}><SendRounded /></IconButton>
         </Stack>
-        <Typography variant="caption" color="text.secondary" display="block" textAlign="center" sx={{ mt: 1 }}>Portal record answers use permission-checked database queries. General AI explanations may be inaccurate. Only explicitly confirmed actions in the Actions panel can create your own records. Approvals remain with authorized reviewers.</Typography>
+        <Typography variant="caption" color="text.secondary" display="block" textAlign="center" sx={{ mt: 1 }}>Portal record answers use permission-checked database queries. General AI explanations may be inaccurate. Requests are only submitted when you press Confirm on their card or in the Actions panel. Approvals remain with authorized reviewers.</Typography>
       </div>
     </Paper>
   </div>;
