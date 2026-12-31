@@ -67,6 +67,8 @@ class ApplicationStartupTest {
   if(offices.findByOfficeName("Main Office").isEmpty()) offices.save(EmployeeManagementSystem.entity.OfficeLocation.builder().officeName("Main Office").latitude(28.61).longitude(77.21).allowedRadius(200.0).build());
   var json=new com.fasterxml.jackson.databind.ObjectMapper();
   assertEquals(401,send("/api/ai/chat/stream","POST",null,"{\"message\":\"hello\"}").statusCode());
+  assertEquals(401,send("/api/ai/attachments","POST",null,"{}").statusCode());
+  assertEquals(401,send("/api/ai/transcribe","POST",null,"{}").statusCode());
   String emp=login("AI_EMPLOYEE","EMPLOYEE"), hr=login("AI_HR","HR");
   var streamed=send("/api/ai/chat/stream","POST",emp,"{\"message\":\"What is my leave balance?\"}");
   assertEquals(200,streamed.statusCode(),streamed.body());
@@ -77,6 +79,8 @@ class ApplicationStartupTest {
   var invalid=send("/api/ai/chat/stream","POST",emp,"{\"message\":\"\"}");
   assertTrue(invalid.body().contains("event: error"),invalid.body());
   assertTrue(invalid.body().contains("\"status\":400"),invalid.body());
+  var expiredFile=send("/api/ai/chat/stream","POST",emp,"{\"message\":\"What does this say?\",\"attachmentIds\":[\"missing\"]}");
+  assertTrue(expiredFile.body().contains("event: error")&&expiredFile.body().contains("attach it again"),expiredFile.body());
   if(body.contains("event: done")){
    String done=body.substring(body.indexOf("event: done"));
    long entryId=json.readTree(done.substring(done.indexOf("data: ")+6,done.indexOf("\n",done.indexOf("data: ")))).path("entryId").asLong();

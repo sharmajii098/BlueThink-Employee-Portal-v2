@@ -1,4 +1,5 @@
 import { AiAnswerExtras, AiText } from "./AiAnswerParts";
+import { AiAttachmentChips, AiComposerButtons } from "./AiComposerTools";
 import { useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -129,6 +130,7 @@ export default function AiChatWidget() {
             <Typography variant="caption" color="text.secondary" sx={{ px: .5 }}>{message.role === "user" ? "You" : "BlueThink AI"}</Typography>
             <Box sx={{ p: 1.3, borderRadius: 2, whiteSpace: "pre-wrap", overflowWrap: "anywhere", fontSize: 14, lineHeight: 1.6,
               bgcolor: message.role === "user" ? "primary.main" : "background.paper", color: message.role === "user" ? "primary.contrastText" : "text.primary", border: "1px solid", borderColor: "divider" }}>{message.role === "assistant" ? <AiText text={message.text} /> : message.text}
+              {!!message.files?.length && <Box sx={{ mt: .5, fontSize: 12, opacity: .85 }}>📎 {message.files.join(", ")}</Box>}
               <AiAnswerExtras message={message} onUpdate={change => updateMessage(message.id, change)} /></Box>
           </Box>)}
           {busy && <Stack direction="row" alignItems="center" spacing={1} role="status"><CircularProgress size={16} /><Typography variant="body2">{streamStatus || (messages.some(m => m.streaming && m.text) ? "Writing the answer…" : elapsedSeconds < 8 ? "Checking your question…" : `Still working · ${elapsedSeconds}s. You can stop and retry.`)}</Typography><Button size="small" onClick={cancelMessage}>Stop</Button></Stack>}
@@ -144,7 +146,9 @@ export default function AiChatWidget() {
         </Stack>
       </Box>
       <Box component="form" onSubmit={event => { event.preventDefault(); void sendMessage(); }} sx={{ p: maximized ? 2.5 : 1.5, borderTop: "1px solid #e5ecec" }}>
+        <Box sx={{ maxWidth: maximized ? 940 : "none", mx: "auto" }}><AiAttachmentChips /></Box>
         <Stack direction="row" spacing={1} alignItems="flex-end" sx={{ maxWidth: maximized ? 940 : "none", mx: "auto" }}>
+          <AiComposerButtons disabled={busy} />
           <TextField inputRef={input} fullWidth size="small" label="Ask BlueThink AI" multiline maxRows={4}
             value={prompt} onChange={event => setPrompt(event.target.value)} disabled={busy}
             inputProps={{ maxLength: 2000 }}

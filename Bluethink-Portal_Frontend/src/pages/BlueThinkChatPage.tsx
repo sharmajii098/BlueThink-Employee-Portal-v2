@@ -2,6 +2,7 @@ import KnowledgePanel from "../components/KnowledgePanel";
 import "../styles/ai-v22.css";
 import AiActionLauncher from "../components/AiActionLauncher";
 import { AiAnswerExtras, AiText } from "../components/AiAnswerParts";
+import { AiAttachmentChips, AiComposerButtons } from "../components/AiComposerTools";
 import AiFeedbackPanel from "../components/AiFeedbackPanel";
 import { useAiChat } from "../contexts/AiChatContext";
 import { localDate, recentReportStart } from "../utils/reportDates";
@@ -148,6 +149,7 @@ export default function BlueThinkChatPage() {
           {messages.map((message) => <div key={message.id} style={{ display: "flex", justifyContent: message.role === "user" ? "flex-end" : "flex-start" }}>
             <div className={`bt-ai-msg ${message.role}`} style={{ maxWidth: "88%", whiteSpace: "pre-wrap", overflowWrap: "anywhere", padding: "13px 16px", borderRadius: 16, background: message.role === "user" ? "var(--bt-accent, #204d75)" : "var(--bt-tint, #f2f4f8)", color: message.role === "user" ? "#fff" : "inherit", border: message.role === "assistant" ? "1px solid rgba(120,130,150,.18)" : "none", lineHeight: 1.6 }}>
               {message.role === "assistant" ? <AiText text={message.text} /> : message.text}
+              {!!message.files?.length && <div style={{ marginTop: 4, fontSize: 12, opacity: .85 }}>📎 {message.files.join(", ")}</div>}
               <AiAnswerExtras message={message} onUpdate={change => updateMessage(message.id, change)} />
             </div>
           </div>)}
@@ -156,7 +158,9 @@ export default function BlueThinkChatPage() {
         </Stack>
       </div>
       <div className="bt-ai-composer" style={{ borderTop: "1px solid rgba(120,130,150,.18)", padding: 14 }}>
+        <div style={{ maxWidth: 900, margin: "0 auto" }}><AiAttachmentChips /></div>
         <Stack direction="row" spacing={1} alignItems="flex-start" sx={{ maxWidth: 900, mx: "auto" }}>
+          <AiComposerButtons disabled={busy} />
           <TextField fullWidth inputRef={inputRef} value={prompt} onChange={(e) => setPrompt(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void sendMessage(); } }}
             placeholder={cooldownSeconds > 0 ? `Retry in ${cooldownSeconds}s. Your draft is preserved.` : "Ask BlueThink AI about your portal records…"} multiline maxRows={5} disabled={busy}

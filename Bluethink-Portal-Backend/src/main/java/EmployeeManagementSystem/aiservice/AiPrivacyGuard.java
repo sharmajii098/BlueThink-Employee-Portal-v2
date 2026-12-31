@@ -187,6 +187,26 @@ public final class AiPrivacyGuard {
         }
     }
 
+    /**
+     * For attached files: hides passwords, keys, contact details, Aadhaar, PAN, bank and card numbers
+     * so the rest of the document can still be used. Callers must still check inspect() afterwards.
+     */
+    public static String mask(String input) {
+        if (input == null || input.isEmpty()) return input == null ? "" : input;
+        String text = Normalizer.normalize(input, Normalizer.Form.NFKC).replaceAll("\\p{Cf}", "");
+        StringBuilder normalized = new StringBuilder();
+        text.codePoints().forEach(codePoint -> {
+            int digit = Character.digit(codePoint, 10);
+            if (digit >= 0 && Character.isDigit(codePoint)) normalized.append((char) ('0' + digit));
+            else normalized.appendCodePoint(codePoint);
+        });
+        text = normalized.toString();
+        for (Pattern pattern : new Pattern[]{PRIVATE_KEY, CREDENTIAL, API_KEY, AUTH_TOKEN, BANK, CARD, AADHAAR, PAN, EMAIL, PHONE}) {
+            text = pattern.matcher(text).replaceAll("[hidden]");
+        }
+        return text;
+    }
+
     public static void requireSafe(String input) {
 
         if (input == null || input.isBlank()) {

@@ -46,10 +46,10 @@ export function allowedDownload(path: string): boolean {
 }
 
 /** A failure shaped like an axios error, so the existing retry and message handling keep working. */
-export type StreamFailure = Error & { code?: string; response?: { status?: number; headers?: Record<string, string>; data?: { code?: unknown } } };
-export function streamFailure(status: number, code?: string, retryAfter?: number): StreamFailure {
+export type StreamFailure = Error & { code?: string; response?: { status?: number; headers?: Record<string, string>; data?: { code?: unknown; message?: string } } };
+export function streamFailure(status: number, code?: string, retryAfter?: number, message?: string): StreamFailure {
   const failure = new Error("AI stream failed") as StreamFailure;
-  failure.response = { status, headers: retryAfter ? { "retry-after": String(retryAfter) } : {}, data: { code } };
+  failure.response = { status, headers: retryAfter ? { "retry-after": String(retryAfter) } : {}, data: { code, message } };
   return failure;
 }
 
@@ -58,11 +58,11 @@ export function streamFailure(status: number, code?: string, retryAfter?: number
  * Resolves false when the server has no streaming endpoint (an older backend), so the caller can use the plain one.
  */
 export async function streamAiChat(baseUrl: string, token: string, message: string, signal: AbortSignal,
-                                   onEvent: (event: AiStreamEvent) => void): Promise<boolean> {
+                                   onEvent: (event: AiStreamEvent) => void, attachmentIds: string[] = []): Promise<boolean> {
   const response = await fetch(`${baseUrl.replace(/\/$/, "")}/ai/chat/stream`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "text/event-stream", Authorization: `Bearer ${token}` },
-    body: JSON.stringify({ message }),
+    body: JSON.stringify(attachmentIds.length ? { message, attachmentIds } : { message }),
     signal,
     cache: "no-store",
   });
@@ -82,14 +82,14 @@ export async function streamAiChat(baseUrl: string, token: string, message: stri
     const parsed = parseSse(buffer);
     buffer = parsed.rest;
     for (const item of parsed.events) {
-      if (item.event === "error") throw streamFailure(item.data.status || 500, item.data.code, item.data.retryAfter);
+      if (item.event === "error") throw streamFailure(item.data.status || 500, item.data.code, item.data.retryAfter, item.data.message);
       onEvent(item);
       if (item.event === "done") finished = true;
     }
   }
   const tail = parseSse(buffer + "\n\n");
   for (const item of tail.events) {
-    if (item.event === "error") throw streamFailure(item.data.status || 500, item.data.code, item.data.retryAfter);
+    if (item.event === "error") throw streamFailure(item.data.status || 500, item.data.code, item.data.retryAfter, item.data.message);
     onEvent(item);
     if (item.event === "done") finished = true;
   }
@@ -145,3 +145,22 @@ export const VALUE_LABELS: Record<string, string> = {
   FULL_DAY: "Full day", FIRST_HALF: "First half", SECOND_HALF: "Second half", OFFICE: "Office", HYBRID: "Hybrid", WFH: "Work from home",
   PAYMENT: "Payment", COMP_OFF: "Comp-off", LOW: "Low", MEDIUM: "Medium", HIGH: "High", URGENT: "Urgent",
 };
+
+/** Card fields in a natural reading order; anything else follows. */
+export const FIELD_ORDER = ["startDate", "endDate", "date", "workDate", "expenseDate", "leaveType", "leaveDurationType", "category", "priority",
+  "subject", "amount", "hours", "hoursWorked", "workMode", "project", "compensationMode", "taskDescription", "description", "reason", "receiptName", "text"];
+export function orderedFields(fields: Record<string, string>): Array<[string, string]> {
+  const rank = (k: string) => { const i = FIELD_ORDER.indexOf(k); return i < 0 ? 999 : i; };
+  return Object.entries(fields).filter(([, v]) => v !== "").sort((a, b) => rank(a[0]) - rank(b[0]));
+}
+
+/** Text to read aloud: no ** marks or list bullets; Hindi voice when the answer is in Devanagari. */
+export function speechText(text: string): { text: string; lang: string } {
+  const plain = text.replace(/\*\*/g, "").replace(/^\s*[-*•]\s+/gm, "").replace(/^\s*(\d+)[.)]\s+/gm, "$1. ").replace(/#(\w)/g, "$1");
+  return { text: plain, lang: /[\u0900-\u097F]/.test(plain) ? "hi-IN" : "en-IN" };
+}
+
+/** Files the chat accepts, matching the server's check. */
+export const ATTACH_ACCEPT = ".pdf,.docx,.xlsx,.csv,.txt,.md,.jpg,.jpeg,.png,.webp";
+export const ATTACH_MAX_BYTES = 10 * 1024 * 1024;
+export type AiAttachment = { id: string; name: string; kind: "text" | "image"; characters: number; note?: string | null; expiresAt: string };

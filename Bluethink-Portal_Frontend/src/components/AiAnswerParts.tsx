@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Box, Button, Chip, Stack, TextField, Tooltip, Typography } from "@mui/material";
-import { DescriptionRounded, DownloadRounded, ThumbDownAltOutlined, ThumbDownAltRounded, ThumbUpAltOutlined, ThumbUpAltRounded } from "@mui/icons-material";
+import { DescriptionRounded, DownloadRounded, StopCircleRounded, VolumeUpRounded, ThumbDownAltOutlined, ThumbDownAltRounded, ThumbUpAltOutlined, ThumbUpAltRounded } from "@mui/icons-material";
 import { api } from "../services/api";
 import "../styles/ai-answers.css";
-import { ACTION_TITLES, FIELD_LABELS, VALUE_LABELS, allowedDownload, boldParts, textBlocks, type AiActionCard, type AiDownload } from "../utils/aiStream";
+import { ACTION_TITLES, FIELD_LABELS, VALUE_LABELS, orderedFields, speechText, allowedDownload, boldParts, textBlocks, type AiActionCard, type AiDownload } from "../utils/aiStream";
 import type { AiMessage } from "../contexts/AiChatContext";
 
 /** Answer text with **bold** and simple lists; everything is shown as text, never as HTML. */
@@ -34,7 +34,10 @@ export function AiAnswerExtras({ message, onUpdate }: Props) {
       {message.sources.map(s => <Chip key={s.title + s.detail} size="small" variant="outlined" icon={<DescriptionRounded />}
         label={s.detail ? `${s.title} · ${s.detail}` : s.title} sx={{ maxWidth: 320 }} />)}
     </Stack>}
-    {message.entryId && !message.streaming && <Rating message={message} onUpdate={onUpdate} />}
+    {!message.streaming && message.text.trim() && <Stack direction="row" alignItems="center" spacing={1} flexWrap="wrap">
+      <ReadAloud text={message.text} />
+      {message.entryId && <Rating message={message} onUpdate={onUpdate} />}
+    </Stack>}
   </Stack>;
 }
 
@@ -62,7 +65,7 @@ function ActionCard({ card, onChange }: { card: AiActionCard; onChange: (card: A
   return <Box className={`bt-ai-action-card ${state}`} sx={{ border: "1px solid", borderColor: state === "done" ? "success.main" : "divider", borderRadius: 2, p: 1.5, bgcolor: "background.paper" }}>
     <Typography variant="subtitle2" fontWeight={800}>{ACTION_TITLES[card.type] || "Request"} · {state === "done" ? "done" : state === "cancelled" ? "cancelled" : "check and confirm"}</Typography>
     <Box component="dl" sx={{ m: 0, mt: .75, display: "grid", gridTemplateColumns: "max-content 1fr", columnGap: 1.5, rowGap: .25, fontSize: 13 }}>
-      {Object.entries(card.fields).filter(([, v]) => v !== "").map(([k, v]) => <FieldRow key={k} name={FIELD_LABELS[k] || k} value={VALUE_LABELS[v] || v} />)}
+      {orderedFields(card.fields).map(([k, v]) => <FieldRow key={k} name={FIELD_LABELS[k] || k} value={VALUE_LABELS[v] || v} />)}
     </Box>
     {state === "open" && !expired && <Stack direction="row" spacing={1} sx={{ mt: 1.25 }}>
       <Button size="small" variant="contained" onClick={() => void confirm()}>Confirm</Button>
@@ -132,4 +135,30 @@ function Rating({ message, onUpdate }: Props) {
       <Button size="small" color="inherit" onClick={() => setAsking(false)}>Skip</Button>
     </Stack>}
   </Stack>;
+}
+
+/** Reads the answer aloud with the browser's own voice; nothing is sent anywhere. */
+function ReadAloud({ text }: { text: string }) {
+  const [speaking, setSpeaking] = useState(false);
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) return null;
+  function toggle() {
+    const synth = window.speechSynthesis;
+    if (speaking) { synth.cancel(); setSpeaking(false); return; }
+    synth.cancel();
+    const { text: words, lang } = speechText(text);
+    const utterance = new SpeechSynthesisUtterance(words);
+    utterance.lang = lang;
+    const voice = synth.getVoices().find(v => v.lang === lang && v.localService) || synth.getVoices().find(v => v.lang.startsWith(lang.slice(0, 2)));
+    if (voice) utterance.voice = voice;
+    utterance.rate = 1;
+    utterance.onend = () => setSpeaking(false);
+    utterance.onerror = () => setSpeaking(false);
+    setSpeaking(true);
+    synth.speak(utterance);
+  }
+  return <Tooltip title={speaking ? "Stop reading" : "Read aloud"}>
+    <Button size="small" color="inherit" aria-label={speaking ? "Stop reading aloud" : "Read answer aloud"} onClick={toggle} sx={{ minWidth: 0 }}>
+      {speaking ? <StopCircleRounded fontSize="small" /> : <VolumeUpRounded fontSize="small" />}
+    </Button>
+  </Tooltip>;
 }

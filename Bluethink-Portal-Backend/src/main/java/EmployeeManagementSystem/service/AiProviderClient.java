@@ -78,15 +78,20 @@ import java.util.concurrent.Flow;
  }
  /** One chat completion with optional tools, for the agent. Messages are already privacy-checked by the caller. */
  public JsonNode chatCompletion(List<Map<String,Object>> messages,List<Map<String,Object>> tools){
-  AgentCall call=agentCall(messages,tools,false);
+  AgentCall call=agentCall(messages,tools,false,false);
   return post(call.endpoint(),call.key(),call.body());
  }
  private record AgentCall(String endpoint,String key,Map<String,Object> body){}
- private AgentCall agentCall(List<Map<String,Object>> messages,List<Map<String,Object>> tools,boolean stream){
+ /** The model that can look at photos (Groq: Llama 4 Scout by default). */
+ public String visionModel(){
+  return "groq".equals(provider())?env.getProperty("bluethink.ai.groq-vision-model","meta-llama/llama-4-scout-17b-16e-instruct")
+      :env.getProperty("bluethink.ai.openai-model","");
+ }
+ private AgentCall agentCall(List<Map<String,Object>> messages,List<Map<String,Object>> tools,boolean stream,boolean vision){
   if(!agentEnabled())throw unavailable("The AI agent is not switched on");
   boolean groq="groq".equals(provider());
   String key=env.getProperty(groq?"bluethink.ai.groq-key":"bluethink.ai.openai-key","");
-  String model=groq?env.getProperty("bluethink.ai.groq-model","llama-3.3-70b-versatile"):env.getProperty("bluethink.ai.openai-model","");
+  String model=vision?visionModel():groq?env.getProperty("bluethink.ai.groq-model","llama-3.3-70b-versatile"):env.getProperty("bluethink.ai.openai-model","");
   if(key.isBlank()||model.isBlank())throw unavailable("AI provider credentials are not configured");
   Map<String,Object> body=new java.util.LinkedHashMap<>();
   body.put("model",model);body.put("messages",messages);
@@ -104,7 +109,11 @@ import java.util.concurrent.Flow;
   * collected. Returns the assembled reply in the non-streamed shape, so callers handle both alike.
   */
  public JsonNode streamChatCompletion(List<Map<String,Object>> messages,List<Map<String,Object>> tools,java.util.function.Consumer<String> onText){
-  AgentCall call=agentCall(messages,tools,true);
+  return streamChatCompletion(messages,tools,onText,false);
+ }
+ /** As above; with vision the photo-reading model answers (messages may then hold image parts). */
+ public JsonNode streamChatCompletion(List<Map<String,Object>> messages,List<Map<String,Object>> tools,java.util.function.Consumer<String> onText,boolean vision){
+  AgentCall call=agentCall(messages,tools,true,vision);
   if(call.key().isBlank())throw new AiProviderFailure(AiProviderFailure.Kind.CONFIGURATION);
   ScheduledExecutorService watchdog=null;
   try{
@@ -143,6 +152,46 @@ import java.util.concurrent.Flow;
    throw AiProviderFailure.fromTransport(e);
   }finally{
    if(watchdog!=null)watchdog.shutdownNow();
+  }
+ }
+ /** Speech to text with Groq Whisper, for the microphone button. The audio is not kept. */
+ public String transcribe(byte[] audio,String filename,String contentType,String language){
+  if(!cloudApproved())throw unavailable("Voice input needs the approved AI provider");
+  if(!"groq".equals(provider()))throw unavailable("Voice input is available with Groq only");
+  String key=env.getProperty("bluethink.ai.groq-key","");
+  if(key.isBlank())throw new AiProviderFailure(AiProviderFailure.Kind.CONFIGURATION);
+  if(audio==null||audio.length==0||audio.length>15*1024*1024)throw new IllegalArgumentException("Recording is empty or too long.");
+  String endpoint="https://api.groq.com/openai/v1/audio/transcriptions";
+  String boundary="----BlueThink"+java.util.UUID.randomUUID().toString().replace("-","");
+  ByteArrayOutputStream body=new ByteArrayOutputStream();
+  java.util.function.BiConsumer<String,String> field=(name,value)->body.writeBytes(("--"+boundary+"\r\nContent-Disposition: form-data; name=\""+name+"\"\r\n\r\n"+value+"\r\n").getBytes(java.nio.charset.StandardCharsets.UTF_8));
+  field.accept("model",env.getProperty("bluethink.ai.groq-transcribe-model","whisper-large-v3-turbo"));
+  field.accept("response_format","json");
+  field.accept("temperature","0");
+  if(language!=null&&language.matches("[a-z]{2}"))field.accept("language",language);
+  String safeName=(filename==null||!filename.matches("[A-Za-z0-9._-]{1,60}"))?"speech.webm":filename;
+  String safeType=(contentType==null||!contentType.matches("audio/[a-z0-9.+-]{1,40}(;.*)?"))?"audio/webm":contentType.split(";")[0];
+  body.writeBytes(("--"+boundary+"\r\nContent-Disposition: form-data; name=\"file\"; filename=\""+safeName+"\"\r\nContent-Type: "+safeType+"\r\n\r\n").getBytes(java.nio.charset.StandardCharsets.UTF_8));
+  body.writeBytes(audio);
+  body.writeBytes(("\r\n--"+boundary+"--\r\n").getBytes(java.nio.charset.StandardCharsets.UTF_8));
+  try{
+   Duration limit=Duration.ofSeconds(groqTimeoutSeconds());
+   var req=HttpRequest.newBuilder(URI.create(endpoint)).timeout(limit).header("Authorization","Bearer "+key)
+       .header("Content-Type","multipart/form-data; boundary="+boundary).POST(HttpRequest.BodyPublishers.ofByteArray(body.toByteArray())).build();
+   var pending=client.sendAsync(req,info->new BoundedBody());
+   HttpResponse<byte[]> response;
+   try{response=pending.get(limit.toNanos(),TimeUnit.NANOSECONDS);}
+   catch(TimeoutException|InterruptedException e){pending.cancel(true);throw e;}
+   if(response.statusCode()!=200)throw AiProviderFailure.fromHttp(response.statusCode());
+   String text=json.readTree(response.body()).path("text").asText("").strip();
+   return text;
+  }catch(InterruptedException e){
+   Thread.currentThread().interrupt();
+   throw new AiProviderFailure(AiProviderFailure.Kind.INTERRUPTED);
+  }catch(ExecutionException|TimeoutException e){
+   throw AiProviderFailure.fromTransport(e);
+  }catch(IOException e){
+   throw new AiProviderFailure(AiProviderFailure.Kind.INVALID_RESPONSE);
   }
  }
  private static final class AtomicBooleanHolder{volatile boolean value;}

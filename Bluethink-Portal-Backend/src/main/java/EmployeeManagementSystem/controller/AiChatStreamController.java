@@ -34,6 +34,10 @@ public class AiChatStreamController {
     private final AiRequestDiagnostics diagnostics;
     private final AiFeedbackService feedback;
     @Autowired(required = false) private AiAgentService agent;
+    @Autowired(required = false) private AiAttachmentService attachments;
+
+    /** The chat request, with the ids of files attached in this chat (optional). */
+    public record StreamRequest(String message, String prompt, String contextQuestion, java.util.List<String> attachmentIds) { }
 
     public AiChatStreamController(AiAssistantService service, AiHistoryService history, AiAuditService audit,
                                   AiRequestDiagnostics diagnostics, AiFeedbackService feedback) {
@@ -83,7 +87,7 @@ public class AiChatStreamController {
     }
 
     @PostMapping("/chat/stream")
-    public void stream(@RequestBody(required = false) AiAssistantController.ChatRequest request, HttpServletResponse response) throws IOException {
+    public void stream(@RequestBody(required = false) StreamRequest request, HttpServletResponse response) throws IOException {
         response.setStatus(200);
         response.setContentType("text/event-stream");
         response.setCharacterEncoding("UTF-8");
@@ -97,8 +101,12 @@ public class AiChatStreamController {
             String question = AiChatDataPolicy.requireQuestion(message);
             String previous = AiChatDataPolicy.requireContext(request == null ? null : request.contextQuestion());
             String resolved = AiFollowupResolver.resolve(question, previous);
-            sse.status("Thinking…");
-            String answer = AiExternalRequestBudget.execute(() -> answer(question, resolved, sse));
+            java.util.List<AiAttachmentService.Attachment> files = request == null || request.attachmentIds() == null
+                    || request.attachmentIds().isEmpty() || attachments == null ? java.util.List.of() : attachments.resolve(request.attachmentIds());
+            if (!files.isEmpty() && (agent == null || !agent.enabled()))
+                throw new IllegalArgumentException("Questions about attached files need the smart AI, which is switched off on this server.");
+            sse.status(files.isEmpty() ? "Thinking…" : "Reading your " + (files.size() == 1 ? "file" : files.size() + " files") + "…");
+            String answer = AiExternalRequestBudget.execute(() -> files.isEmpty() ? answer(question, resolved, sse) : agent.answer(question, sse, files));
             if (!sse.visible.toString().equals(answer)) {
                 // The verified router answers in one piece; replace anything shown before it.
                 if (sse.showedText()) sse.reset();
@@ -107,7 +115,7 @@ public class AiChatStreamController {
             Long entryId = null;
             try {
                 // Private uploaded file excerpts are ephemeral: do not persist them in the chat ledger.
-                if (!AiOwnedDocumentSearch.handles(resolved) && !AiKnowledgeService.handles(resolved))
+                if (files.isEmpty() && !AiOwnedDocumentSearch.handles(resolved) && !AiKnowledgeService.handles(resolved))
                     entryId = history.saveAndGetId(resolved, answer);
             } catch (DataAccessException ex) {
                 log.error("Could not save AI chat history; the answer was still shown", ex);

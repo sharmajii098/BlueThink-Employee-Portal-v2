@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import ts from 'typescript';
 const code=readFileSync(new URL('../src/utils/aiStream.ts',import.meta.url),'utf8');
 const js=ts.transpileModule(code,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
-const { parseSse, allowedDownload, textBlocks, boldParts, streamFailure }=await import(`data:text/javascript;base64,${Buffer.from(js).toString('base64')}`);
+const { parseSse, allowedDownload, textBlocks, boldParts, streamFailure, orderedFields, speechText, ATTACH_ACCEPT }=await import(`data:text/javascript;base64,${Buffer.from(js).toString('base64')}`);
 const context=readFileSync(new URL('../src/contexts/AiChatContext.tsx',import.meta.url),'utf8');
 const parts=readFileSync(new URL('../src/components/AiAnswerParts.tsx',import.meta.url),'utf8');
 
@@ -54,4 +54,24 @@ test('the chat streams first, falls back to the plain endpoint, and confirm is a
   assert.match(parts,/\/ai\/actions\/confirm/);
   assert.match(parts,/onClick=\{\(\) => void confirm\(\)\}/);
   assert.match(parts,/Nothing is submitted until you press Confirm\./);
+});
+
+test('card fields read in a natural order',()=>{
+  const f=orderedFields({reason:'Family function',leaveDurationType:'FULL_DAY',endDate:'2027-01-05',leaveType:'Casual Leave',startDate:'2027-01-05',extra:'x',empty:''});
+  assert.deepEqual(f.map(x=>x[0]),['startDate','endDate','leaveType','leaveDurationType','reason','extra']);
+});
+
+test('answers are read aloud without formatting marks, in Hindi when written in Hindi',()=>{
+  assert.deepEqual(speechText('You have **4** leaves:\n- Casual: 2 #Leave'),{text:'You have 4 leaves:\nCasual: 2 Leave',lang:'en-IN'});
+  assert.equal(speechText('आपकी **4** छुट्टियाँ बची हैं').lang,'hi-IN');
+});
+
+test('the chat accepts only the file types the server reads, and sends them with the question',()=>{
+  assert.equal(ATTACH_ACCEPT,'.pdf,.docx,.xlsx,.csv,.txt,.md,.jpg,.jpeg,.png,.webp');
+  const ctx=readFileSync(new URL('../src/contexts/AiChatContext.tsx',import.meta.url),'utf8');
+  assert.match(ctx,/files\.map\(f => f\.id\)/);
+  assert.match(ctx,/\/ai\/attachments/);
+  const tools=readFileSync(new URL('../src/components/AiComposerTools.tsx',import.meta.url),'utf8');
+  assert.match(tools,/\/ai\/transcribe/);
+  assert.match(tools,/MAX_SECONDS = 120/);
 });
