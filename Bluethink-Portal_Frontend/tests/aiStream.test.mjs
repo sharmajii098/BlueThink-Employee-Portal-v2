@@ -89,3 +89,12 @@ test('the chat so far goes with each question so follow-ups keep their details',
   const tools=readFileSync(new URL('../src/components/AiComposerTools.tsx',import.meta.url),'utf8');
   assert.match(tools,/\/ai\/transcribe\?language=\$\{lang\}/);
 });
+
+test('HR insights show for HR, Admin and managers only, with the reasons behind each item',()=>{
+  const page=readFileSync(new URL('../src/pages/BlueThinkChatPage.tsx',import.meta.url),'utf8');
+  const panel=readFileSync(new URL('../src/components/AiInsightsPanel.tsx',import.meta.url),'utf8');
+  assert.match(page,/\(role === "HR" \|\| role === "ADMIN" \|\| role === "MANAGER"\) && <AiInsightsPanel role=\{role\} \/>/);
+  assert.match(panel,/a\.reasons\.map/);
+  assert.match(panel,/\/ai\/insights\/today/);
+  assert.match(panel,/\/ai\/insights\/summary/);
+});

@@ -4,6 +4,7 @@ import AiActionLauncher from "../components/AiActionLauncher";
 import { AiAnswerExtras, AiText } from "../components/AiAnswerParts";
 import { AiAttachmentChips, AiComposerButtons } from "../components/AiComposerTools";
 import AiFeedbackPanel from "../components/AiFeedbackPanel";
+import AiInsightsPanel from "../components/AiInsightsPanel";
 import { useAiChat } from "../contexts/AiChatContext";
 import { localDate, recentReportStart } from "../utils/reportDates";
 import { useEffect, useRef, useState } from "react";
@@ -119,6 +120,7 @@ export default function BlueThinkChatPage() {
       </Stack>
       {analytics && <Typography sx={{mt:1}}>Attendance: {analytics.attendanceEntries} · Timesheets: {analytics.timesheetEntries} · Hours: {analytics.loggedHours} · Attendance status: {JSON.stringify(analytics.attendanceStatuses)} · Timesheet status: {JSON.stringify(analytics.timesheetStatuses)}</Typography>}
     </Paper>
+    {(role === "HR" || role === "ADMIN" || role === "MANAGER") && <AiInsightsPanel role={role} />}
     {(role === "HR" || role === "ADMIN") && <AiFeedbackPanel />}
     <KnowledgePanel role={role} onSearch={()=>{setPrompt("Search company knowledge: ");inputRef.current?.focus()}} />
     <Paper elevation={0} className="th-card bt-ai-copilot" sx={{ overflow: "hidden", minHeight: "68vh", display: "flex", flexDirection: "column", borderRadius: 3 }}>

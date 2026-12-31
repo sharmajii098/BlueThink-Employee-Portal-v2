@@ -71,6 +71,8 @@ public class SecurityConfig {
 
                 // Ratings of AI answers across the company are for HR and Admin; anyone may rate their own answers.
                 .requestMatchers(HttpMethod.GET, "/api/ai/feedback/summary").hasAnyRole("ADMIN", "HR")
+                // HR insights: HR and Admin see everyone, managers their direct reports (checked again in the service).
+                .requestMatchers("/api/ai/insights", "/api/ai/insights/**").hasAnyRole("ADMIN", "HR", "MANAGER")
 
                 // Manager team directory must be matched before the admin/HR employee rule.
                 .requestMatchers(HttpMethod.GET, "/api/employees/team").hasRole("MANAGER")
