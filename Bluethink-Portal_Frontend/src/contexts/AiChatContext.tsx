@@ -204,7 +204,8 @@ function SessionAiChatProvider({ children }: { children: ReactNode }) {
           return;
         }
       }
-      if (/^(?:(?:duration|start date|end date|leave type|leave category|reason|work date|hours worked|work mode|expense category|amount in INR|expense date|HR category|ticket category|overtime hours|compensation|work summary|subject|details|issue|purpose|priority|project|receipt reference)\s*:|(?:FULL_DAY|FIRST_HALF|SECOND_HALF|OFFICE|WFH|HYBRID|work from home|work from office|working from office|working from home|hybrid working)[.!?]?$)/i.test(text)) {
+      // With the smart AI on and no draft open, short replies such as "Work from office" answer the AI's own question.
+      if ((draftRef.current || !agentActions.current) && /^(?:(?:duration|start date|end date|leave type|leave category|reason|work date|hours worked|work mode|expense category|amount in INR|expense date|HR category|ticket category|overtime hours|compensation|work summary|subject|details|issue|purpose|priority|project|receipt reference)\s*:|(?:FULL_DAY|FIRST_HALF|SECOND_HALF|OFFICE|WFH|HYBRID|work from home|work from office|working from office|working from home|hybrid working)[.!?]?$)/i.test(text)) {
         setMessages(current => [...current, {id: `${id}-a`, role: "assistant", text: draftRef.current ? "That field could not be applied to your current draft. " + draftPrompt(draftRef.current) : "There is no active chat draft. If you opened an action form, continue in that form; otherwise start a new request. Nothing has been submitted."}]);
         return;
       }
