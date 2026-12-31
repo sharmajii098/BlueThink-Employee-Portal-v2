@@ -1930,20 +1930,51 @@ public class FrontendApiController {
         int year = intValue(body.get("year"), LocalDate.now().getYear());
         if (month.isBlank()) month = LocalDate.now().getMonth().name();
         if (year < 2000 || year > 2100) throw badException("Invalid payroll year");
-        List<Map<String,Object>> generated =
-            monthlySalaryService
-                .generateMonthlySalaryForAllEmployees(month, year)
-                .stream()
-                .map(this::salaryMap)
-                .collect(java.util.stream.Collectors.toList());
-
+        // Each employee runs in its own transaction (a call through the service proxy), so one employee who is
+        // not ready is reported and skipped and cannot block, or half-finish, anyone else's payroll.
+        List<EmployeeProfile> active = profileRepo.findAll().stream()
+                .filter(p -> "ACTIVE".equalsIgnoreCase(p.getStatus()))
+                .sorted(java.util.Comparator.comparing(EmployeeProfile::getId))
+                .toList();
+        List<Map<String, Object>> generated = new ArrayList<>();
+        List<Map<String, Object>> errors = new ArrayList<>();
+        int alreadyDone = 0;
+        for (EmployeeProfile profile : active) {
+            try {
+                generated.add(salaryMap(monthlySalaryService.generateMonthlySalary(profile.getId(), month, year)));
+            } catch (org.springframework.web.server.ResponseStatusException ex) {
+                if (ex.getStatusCode().value() == 409 && String.valueOf(ex.getReason()).startsWith("Salary already generated")) alreadyDone++;
+                else errors.add(payrollProblem(profile, ex.getReason()));
+            } catch (IllegalStateException | IllegalArgumentException ex) {
+                errors.add(payrollProblem(profile, ex.getMessage()));
+            } catch (RuntimeException ex) {
+                String message = String.valueOf(ex.getMessage());
+                if (message.startsWith("Salary structure not found")) errors.add(payrollProblem(profile, "No salary structure"));
+                else {
+                    PAYROLL_LOG.error("Payroll generation failed for profile {}", profile.getId(), ex);
+                    errors.add(payrollProblem(profile, "Could not be generated; the administrator can see the reason in the server log"));
+                }
+            }
+        }
         return Map.of(
             "month", month,
             "year", year,
             "generated", generated.size(),
-            "skipped", 0,
+            "skipped", alreadyDone + errors.size(),
+            "alreadyGenerated", alreadyDone,
             "records", generated,
-            "errors", java.util.List.of());
+            "errors", errors);
+    }
+
+    private static final org.slf4j.Logger PAYROLL_LOG = org.slf4j.LoggerFactory.getLogger("EmployeeManagementSystem.payroll");
+
+    private Map<String, Object> payrollProblem(EmployeeProfile profile, String reason) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("profileId", profile.getId());
+        m.put("userId", profile.getUserId());
+        m.put("employeeName", profile.getFullName());
+        m.put("reason", reason == null || reason.isBlank() ? "Not ready for payroll" : reason);
+        return m;
     }
 
     @PostMapping("/salaries/generate/{profileId}")

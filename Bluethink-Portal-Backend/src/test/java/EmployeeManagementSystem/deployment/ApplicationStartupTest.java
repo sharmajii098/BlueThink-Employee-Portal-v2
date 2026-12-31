@@ -124,6 +124,25 @@ class ApplicationStartupTest {
   assertEquals(200,todayView.statusCode(),todayView.body());
   assertTrue(json.readTree(todayView.body()).path("people").asInt()>=1);
  }
+ @org.springframework.beans.factory.annotation.Autowired EmployeeManagementSystem.repository.EmployeeProfileRepository payrollProfiles;
+ @Test void payrollGenerationSkipsEmployeesWhoAreNotReadyAndSaysWhy() throws Exception {
+  if(offices.findByOfficeName("Main Office").isEmpty()) offices.save(EmployeeManagementSystem.entity.OfficeLocation.builder().officeName("Main Office").latitude(28.61).longitude(77.21).allowedRadius(200.0).build());
+  var json=new com.fasterxml.jackson.databind.ObjectMapper();
+  String hr=login("PAY_HR","HR"), emp=login("PAY_EMP","EMPLOYEE");
+  var profile=new EmployeeManagementSystem.entity.EmployeeProfile();
+  profile.setUserId("PAY_NOSTRUCT");profile.setFullName("No Structure Nina");profile.setEmail("no.structure@example.invalid");
+  profile.setDob(java.time.LocalDate.of(1994,4,4));profile.setStatus("ACTIVE");
+  payrollProfiles.save(profile);
+  assertEquals(403,send("/api/salaries/generate","POST",emp,"{\"month\":\"September\",\"year\":2026}").statusCode());
+  var run=send("/api/salaries/generate","POST",hr,"{\"month\":\"September\",\"year\":2026}");
+  assertEquals(200,run.statusCode(),run.body());
+  var body=json.readTree(run.body());
+  boolean reported=false;
+  for(var e:body.path("errors")) if("PAY_NOSTRUCT".equals(e.path("userId").asText())){reported=true;assertEquals("No salary structure",e.path("reason").asText(),e.toString());}
+  assertTrue(reported,run.body());
+  for(var r:body.path("records")) assertNotEquals("PAY_NOSTRUCT",r.path("employeeCode").asText());
+  assertTrue(body.path("skipped").asInt()>=1,run.body());
+ }
  @Test void companyFeedPostsLikesCommentsPollsSharesAndModeration() throws Exception {
   if(offices.findByOfficeName("Main Office").isEmpty()) offices.save(EmployeeManagementSystem.entity.OfficeLocation.builder().officeName("Main Office").latitude(28.61).longitude(77.21).allowedRadius(200.0).build());
   var json=new com.fasterxml.jackson.databind.ObjectMapper();

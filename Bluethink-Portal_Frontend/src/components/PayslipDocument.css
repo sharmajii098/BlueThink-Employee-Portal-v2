@@ -101,3 +101,4 @@ html body .ps-sheet.ps-sheet .ps-period h3{color:#fff!important;-webkit-text-fil
 html body .ps-sheet.ps-sheet .ps-pay thead th{background:#0042a4!important;color:#fff!important;-webkit-text-fill-color:#fff!important;text-transform:none!important;letter-spacing:0!important;font-size:11px!important}
 html body .ps-sheet.ps-sheet .ps-pay tr.ps-total>*{background:#eaf1fd!important;color:#00307a!important}
 html body .ps-sheet.ps-sheet[class] .ps-pay[class] thead[class] th,html body .ps-sheet.ps-sheet .ps-pay thead th[scope]{background:#0042a4!important;background-image:none!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+.ps-sheet .ps-note{margin:0 1px 16px;padding:8px 10px;border-left:3px solid #c77700;background:#fff8ec;font-size:10px;font-weight:600;color:#6b4300}
