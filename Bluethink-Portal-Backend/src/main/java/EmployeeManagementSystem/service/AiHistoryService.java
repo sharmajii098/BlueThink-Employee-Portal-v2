@@ -44,8 +44,9 @@ public class AiHistoryService {
     public Long saveAndGetId(String question, String answer) {
         String account = owner();
         if (question == null || answer == null) return null;
-        return repo.save(new AiChatEntry(account, AiChatDataPolicy.requireQuestion(question),
-                AiChatDataPolicy.capAnswer(answer))).getId();
+        AiChatEntry saved = repo.save(new AiChatEntry(account, AiChatDataPolicy.requireQuestion(question),
+                AiChatDataPolicy.capAnswer(answer)));
+        return saved == null ? null : saved.getId();
     }
 
     @Transactional(readOnly = true)
