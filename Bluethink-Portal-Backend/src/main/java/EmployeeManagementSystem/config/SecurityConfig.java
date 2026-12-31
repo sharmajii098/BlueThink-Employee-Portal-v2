@@ -69,6 +69,9 @@ public class SecurityConfig {
                 // AI diagnostics expose aggregate workflow telemetry and are admin-only.
                 .requestMatchers(HttpMethod.GET, "/api/ai/actions/monitor", "/api/ai/actions/diagnostics", "/api/ai/model-health").hasRole("ADMIN")
 
+                // Ratings of AI answers across the company are for HR and Admin; anyone may rate their own answers.
+                .requestMatchers(HttpMethod.GET, "/api/ai/feedback/summary").hasAnyRole("ADMIN", "HR")
+
                 // Manager team directory must be matched before the admin/HR employee rule.
                 .requestMatchers(HttpMethod.GET, "/api/employees/team").hasRole("MANAGER")
 

@@ -1,3 +1,4 @@
+import { AiAnswerExtras, AiText } from "./AiAnswerParts";
 import { useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -10,7 +11,7 @@ import AiActionLauncher from "./AiActionLauncher";
 export default function AiChatWidget() {
   const session = useSelector((state: RootState) => state.auth.session);
   const role = String(session?.role || "EMPLOYEE").replace(/^ROLE_/i, "").toUpperCase();
-  const { messages, prompt, setPrompt, busy, cooldownSeconds, error, elapsedSeconds, setError, sendMessage, resetChat, cancelMessage } = useAiChat();
+  const { streamStatus, updateMessage, messages, prompt, setPrompt, busy, cooldownSeconds, error, elapsedSeconds, setError, sendMessage, resetChat, cancelMessage } = useAiChat();
   const [open, setOpen] = useState(false);
   const [maximized, setMaximized] = useState(false);
   const [showFirstLoginHint, setShowFirstLoginHint] = useState(false);
@@ -127,9 +128,10 @@ export default function AiChatWidget() {
           {messages.map(message => <Box key={message.id} sx={{ alignSelf: message.role === "user" ? "flex-end" : "flex-start", maxWidth: "92%" }}>
             <Typography variant="caption" color="text.secondary" sx={{ px: .5 }}>{message.role === "user" ? "You" : "BlueThink AI"}</Typography>
             <Box sx={{ p: 1.3, borderRadius: 2, whiteSpace: "pre-wrap", overflowWrap: "anywhere", fontSize: 14, lineHeight: 1.6,
-              bgcolor: message.role === "user" ? "primary.main" : "background.paper", color: message.role === "user" ? "primary.contrastText" : "text.primary", border: "1px solid", borderColor: "divider" }}>{message.text}</Box>
+              bgcolor: message.role === "user" ? "primary.main" : "background.paper", color: message.role === "user" ? "primary.contrastText" : "text.primary", border: "1px solid", borderColor: "divider" }}>{message.role === "assistant" ? <AiText text={message.text} /> : message.text}
+              <AiAnswerExtras message={message} onUpdate={change => updateMessage(message.id, change)} /></Box>
           </Box>)}
-          {busy && <Stack direction="row" alignItems="center" spacing={1} role="status"><CircularProgress size={16} /><Typography variant="body2">{elapsedSeconds < 8 ? "Checking your question…" : `Still working · ${elapsedSeconds}s. You can stop and retry.`}</Typography><Button size="small" onClick={cancelMessage}>Stop</Button></Stack>}
+          {busy && <Stack direction="row" alignItems="center" spacing={1} role="status"><CircularProgress size={16} /><Typography variant="body2">{streamStatus || (messages.some(m => m.streaming && m.text) ? "Writing the answer…" : elapsedSeconds < 8 ? "Checking your question…" : `Still working · ${elapsedSeconds}s. You can stop and retry.`)}</Typography><Button size="small" onClick={cancelMessage}>Stop</Button></Stack>}
           {error && <Alert severity="error" onClose={() => setError("")}>{error}</Alert>}
                     {cooldownSeconds > 0 && (
             <Alert severity="warning" role="note">

@@ -36,11 +36,16 @@ public class AiHistoryService {
 
     @Transactional
     public void save(String question, String answer) {
+        saveAndGetId(question, answer);
+    }
+
+    /** Saves the exchange and returns its id, so the answer can be rated; null when nothing was saved. */
+    @Transactional
+    public Long saveAndGetId(String question, String answer) {
         String account = owner();
-        if (question != null && answer != null) {
-            repo.save(new AiChatEntry(account, AiChatDataPolicy.requireQuestion(question),
-                    AiChatDataPolicy.capAnswer(answer)));
-        }
+        if (question == null || answer == null) return null;
+        return repo.save(new AiChatEntry(account, AiChatDataPolicy.requireQuestion(question),
+                AiChatDataPolicy.capAnswer(answer))).getId();
     }
 
     @Transactional(readOnly = true)

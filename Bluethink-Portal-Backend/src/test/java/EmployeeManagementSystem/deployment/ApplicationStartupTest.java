@@ -63,6 +63,35 @@ class ApplicationStartupTest {
   assertEquals(200,response.statusCode(),"Login status for "+id);
   return new com.fasterxml.jackson.databind.ObjectMapper().readTree(response.body()).path("token").asText();
  }
+ @Test void aiChatStreamsAnswersAndAnswersCanBeRated() throws Exception {
+  if(offices.findByOfficeName("Main Office").isEmpty()) offices.save(EmployeeManagementSystem.entity.OfficeLocation.builder().officeName("Main Office").latitude(28.61).longitude(77.21).allowedRadius(200.0).build());
+  var json=new com.fasterxml.jackson.databind.ObjectMapper();
+  assertEquals(401,send("/api/ai/chat/stream","POST",null,"{\"message\":\"hello\"}").statusCode());
+  String emp=login("AI_EMPLOYEE","EMPLOYEE"), hr=login("AI_HR","HR");
+  var streamed=send("/api/ai/chat/stream","POST",emp,"{\"message\":\"What is my leave balance?\"}");
+  assertEquals(200,streamed.statusCode(),streamed.body());
+  assertTrue(streamed.headers().firstValue("Content-Type").orElse("").startsWith("text/event-stream"));
+  String body=streamed.body();
+  assertTrue(body.contains("event: status"),body);
+  assertTrue(body.contains("event: done")||body.contains("event: error"),body);
+  var invalid=send("/api/ai/chat/stream","POST",emp,"{\"message\":\"\"}");
+  assertTrue(invalid.body().contains("event: error"),invalid.body());
+  assertTrue(invalid.body().contains("\"status\":400"),invalid.body());
+  if(body.contains("event: done")){
+   String done=body.substring(body.indexOf("event: done"));
+   long entryId=json.readTree(done.substring(done.indexOf("data: ")+6,done.indexOf("\n",done.indexOf("data: ")))).path("entryId").asLong();
+   assertTrue(entryId>0,done);
+   assertEquals(200,send("/api/ai/feedback","POST",emp,"{\"entryId\":"+entryId+",\"rating\":-1,\"comment\":\"Missing my sick leave\"}").statusCode());
+   assertEquals(200,send("/api/ai/feedback","POST",emp,"{\"entryId\":"+entryId+",\"rating\":-1}").statusCode());
+   assertTrue(send("/api/ai/feedback","POST",hr,"{\"entryId\":"+entryId+",\"rating\":1}").statusCode()>=400,"Only the person who asked may rate an answer");
+   var summary=json.readTree(send("/api/ai/feedback/summary","GET",hr,null).body());
+   assertEquals(1,summary.path("notHelpful").asLong());
+   assertTrue(summary.path("recentNotHelpful").path(0).path("question").asText().toLowerCase().contains("leave"),summary.toString());
+  }
+  assertTrue(send("/api/ai/feedback","POST",emp,"{\"entryId\":1,\"rating\":5}").statusCode()>=400);
+  assertEquals(403,send("/api/ai/feedback/summary","GET",emp,null).statusCode());
+  assertEquals(200,send("/api/ai/feedback/summary","GET",hr,null).statusCode());
+ }
  @Test void companyFeedPostsLikesCommentsPollsSharesAndModeration() throws Exception {
   if(offices.findByOfficeName("Main Office").isEmpty()) offices.save(EmployeeManagementSystem.entity.OfficeLocation.builder().officeName("Main Office").latitude(28.61).longitude(77.21).allowedRadius(200.0).build());
   var json=new com.fasterxml.jackson.databind.ObjectMapper();

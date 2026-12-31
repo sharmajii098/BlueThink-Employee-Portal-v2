@@ -1,0 +1,11 @@
+/* BlueThink AI answers: light formatting, confirm cards, sources */
+.bt-ai-text { white-space: normal; }
+.bt-ai-text p { margin: 0 0 .55em; }
+.bt-ai-text p:last-child { margin-bottom: 0; }
+.bt-ai-text ul, .bt-ai-text ol { margin: .2em 0 .6em; padding-left: 1.3em; }
+.bt-ai-text li { margin: .15em 0; }
+.bt-ai-text strong { font-weight: 700; }
+.bt-ai-extras { white-space: normal; }
+.bt-ai-action-card dt { font-weight: 600; }
+.bt-ai-action-card.done { background: rgba(46, 125, 50, .06); }
+.bt-ai-action-card.cancelled, .bt-ai-action-card.failed { opacity: .85; }

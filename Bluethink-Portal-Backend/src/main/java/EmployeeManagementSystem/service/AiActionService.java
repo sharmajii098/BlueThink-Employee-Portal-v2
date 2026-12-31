@@ -41,7 +41,7 @@ public class AiActionService {
     private static final Set<String> PRIORITIES = Set.of("LOW", "MEDIUM", "HIGH", "URGENT");
     private static final Set<String> DURATIONS = Set.of("FULL_DAY", "FIRST_HALF", "SECOND_HALF");
     private static final Set<String> EXPENSE_CATEGORIES = Set.of("Travel", "Food", "Accommodation", "Medical", "Office Supplies", "Internet/Phone", "Other");
-    private static final Set<String> TYPES = Set.of("SUPPORT_TICKET", "LEAVE_REQUEST", "TIMESHEET_ENTRY", "EXPENSE_CLAIM", "HR_SERVICE_REQUEST", "OVERTIME_REQUEST", "REVIEW_LEAVE", "REVIEW_TIMESHEET");
+    private static final Set<String> TYPES = Set.of("SUPPORT_TICKET", "LEAVE_REQUEST", "TIMESHEET_ENTRY", "EXPENSE_CLAIM", "HR_SERVICE_REQUEST", "OVERTIME_REQUEST", "REVIEW_LEAVE", "REVIEW_TIMESHEET", "FEED_POST");
     private final SecureRandom random = new SecureRandom();
     private final EmployeeRepository employees;
     private final SupportTicketService tickets;
@@ -52,6 +52,11 @@ public class AiActionService {
     private final AiAuditRepository auditRepository;
     private final HrServiceRequestService hrRequests;
     private final OvertimeRequestService overtimeRequests;
+    private EmployeeManagementSystem.service.feed.FeedService feed;
+
+    /** Company Feed posts prepared by BlueThink AI; optional so older wiring and tests keep working. */
+    @Autowired(required = false)
+    void setFeed(EmployeeManagementSystem.service.feed.FeedService feed) { this.feed = feed; }
 
     // Legacy constructor supports existing direct unit tests; production Spring wiring uses the annotated constructor.
     public AiActionService(EmployeeRepository employees, SupportTicketService tickets, ExpenseService expenses,
@@ -321,6 +326,13 @@ public class AiActionService {
                     Map<String,Object> saved = portal.createTimesheet(me.auth(), payload);
                     result = new Result(action.type(), "SUBMITTED", String.valueOf(saved.get("id")), "Timesheet submitted for regular review.");
                 }
+                case "FEED_POST" -> {
+                    if (feed == null) throw new IllegalStateException("Company Feed unavailable");
+                    String role = me.role().replaceFirst("^ROLE_", "");
+                    var post = feed.create(new EmployeeManagementSystem.service.feed.FeedService.Actor(me.username(), role),
+                            new EmployeeManagementSystem.service.feed.FeedService.CreateRequest(f.get("text"), List.of(), null, null));
+                    result = new Result(action.type(), "POSTED", String.valueOf(post.id()), "Posted to the Company Feed.");
+                }
                 case "REVIEW_LEAVE" -> {
                     Long id = Long.valueOf(f.get("recordId"));
                     Map<String,String> body = Map.of("status", f.get("decision"), "approvalComment", f.get("comment"));
@@ -392,6 +404,7 @@ public class AiActionService {
             case "LEAVE_REQUEST" -> Set.of("startDate", "endDate", "leaveType", "leaveDurationType", "reason");
             case "TIMESHEET_ENTRY" -> Set.of("date", "hoursWorked", "taskDescription", "workMode");
             case "REVIEW_LEAVE", "REVIEW_TIMESHEET" -> Set.of("recordId", "decision", "comment");
+            case "FEED_POST" -> Set.of("text");
             default -> throw bad("Unsupported action.");
         };
         if (!allowed.containsAll(original.keySet())) throw bad("Unexpected fields in the action draft.");
@@ -463,6 +476,7 @@ public class AiActionService {
                     throw bad("Choose Approve or Reject.");
                 length(f.get("comment"), 3, 1000, "Review rationale");
             }
+            case "FEED_POST" -> length(f.get("text"), 3, 2000, "Post text");
             case "TIMESHEET_ENTRY" -> {
                 LocalDate date = date(f.get("date"), "Timesheet date");
                 if (date.isAfter(LocalDate.now()) || date.isBefore(LocalDate.now().minusDays(62)))
@@ -486,6 +500,7 @@ public class AiActionService {
             case "OVERTIME_REQUEST" -> "Submit " + f.get("hours") + " overtime hours on " + f.get("workDate") + " for regular approval";
             case "EXPENSE_CLAIM" -> "Submit expense claim: INR " + f.get("amount") + " for " + f.get("category") + " dated " + f.get("expenseDate");
             case "LEAVE_REQUEST" -> "Submit " + f.get("leaveDurationType") + " leave (" + f.get("leaveType") + ") from " + f.get("startDate") + " to " + f.get("endDate");
+            case "FEED_POST" -> "Post to the Company Feed: " + (f.get("text").length() > 120 ? f.get("text").substring(0, 120) + "…" : f.get("text"));
             case "TIMESHEET_ENTRY" -> "Submit " + f.get("hoursWorked") + " hours on " + f.get("date") + " (" + f.get("workMode") + ")";
             default -> "Unsupported";
         };

@@ -78,6 +78,11 @@ import java.util.concurrent.Flow;
  }
  /** One chat completion with optional tools, for the agent. Messages are already privacy-checked by the caller. */
  public JsonNode chatCompletion(List<Map<String,Object>> messages,List<Map<String,Object>> tools){
+  AgentCall call=agentCall(messages,tools,false);
+  return post(call.endpoint(),call.key(),call.body());
+ }
+ private record AgentCall(String endpoint,String key,Map<String,Object> body){}
+ private AgentCall agentCall(List<Map<String,Object>> messages,List<Map<String,Object>> tools,boolean stream){
   if(!agentEnabled())throw unavailable("The AI agent is not switched on");
   boolean groq="groq".equals(provider());
   String key=env.getProperty(groq?"bluethink.ai.groq-key":"bluethink.ai.openai-key","");
@@ -91,7 +96,99 @@ import java.util.concurrent.Flow;
   // Low randomness: answers must follow the looked-up records.
   body.put("temperature",0.2);
   if(tools!=null&&!tools.isEmpty()){body.put("tools",tools);body.put("tool_choice","auto");}
-  return post(groq?"https://api.groq.com/openai/v1/chat/completions":"https://api.openai.com/v1/chat/completions",key,body);
+  if(stream)body.put("stream",true);
+  return new AgentCall(groq?"https://api.groq.com/openai/v1/chat/completions":"https://api.openai.com/v1/chat/completions",key,body);
+ }
+ /**
+  * The same call as chatCompletion, streamed: answer text is handed to onText as it arrives, tool calls are
+  * collected. Returns the assembled reply in the non-streamed shape, so callers handle both alike.
+  */
+ public JsonNode streamChatCompletion(List<Map<String,Object>> messages,List<Map<String,Object>> tools,java.util.function.Consumer<String> onText){
+  AgentCall call=agentCall(messages,tools,true);
+  if(call.key().isBlank())throw new AiProviderFailure(AiProviderFailure.Kind.CONFIGURATION);
+  ScheduledExecutorService watchdog=null;
+  try{
+   byte[] payload=json.writeValueAsBytes(call.body());
+   Duration limit=AiExternalRequestBudget.limit(Duration.ofSeconds(requestTimeoutSeconds(call.endpoint())));
+   var req=HttpRequest.newBuilder(URI.create(call.endpoint())).timeout(limit).header("Authorization","Bearer "+call.key())
+       .header("Content-Type","application/json").header("Accept","text/event-stream").POST(HttpRequest.BodyPublishers.ofByteArray(payload)).build();
+   HttpResponse<InputStream> response=client.send(req,HttpResponse.BodyHandlers.ofInputStream());
+   InputStream in=response.body();
+   if(response.statusCode()!=200){in.close();throw AiProviderFailure.fromHttp(response.statusCode());}
+   // A stalled stream must not hold the request thread: close it when the whole reply runs past the time left for this request.
+   watchdog=Executors.newSingleThreadScheduledExecutor(r->{Thread t=new Thread(r,"ai-stream-watchdog");t.setDaemon(true);return t;});
+   AtomicBooleanHolder expired=new AtomicBooleanHolder();
+   watchdog.schedule(()->{expired.value=true;try{in.close();}catch(IOException ignored){}},limit.toMillis(),TimeUnit.MILLISECONDS);
+   StreamAssembler assembler=new StreamAssembler(json,onText);
+   try(BufferedReader reader=new BufferedReader(new InputStreamReader(in,java.nio.charset.StandardCharsets.UTF_8))){
+    String line;
+    while((line=reader.readLine())!=null){
+     if(!line.startsWith("data:"))continue;
+     String data=line.substring(5).trim();
+     if(data.equals("[DONE]"))break;
+     if(data.isEmpty())continue;
+     assembler.accept(data);
+    }
+   }catch(IOException e){
+    if(expired.value)throw new AiProviderFailure(AiProviderFailure.Kind.TIMEOUT);
+    throw e;
+   }
+   return assembler.result();
+  }catch(InterruptedException e){
+   Thread.currentThread().interrupt();
+   throw new AiProviderFailure(AiProviderFailure.Kind.INTERRUPTED);
+  }catch(BadStream|IllegalArgumentException e){
+   throw new AiProviderFailure(AiProviderFailure.Kind.INVALID_RESPONSE);
+  }catch(IOException e){
+   throw AiProviderFailure.fromTransport(e);
+  }finally{
+   if(watchdog!=null)watchdog.shutdownNow();
+  }
+ }
+ private static final class AtomicBooleanHolder{volatile boolean value;}
+ /** A reply that arrived but could not be read, as opposed to a broken connection. */
+ static final class BadStream extends IOException{BadStream(String m){super(m);}}
+ /** Builds one reply from streamed chunks: text is passed on at once, tool-call pieces are joined by index. */
+ static final class StreamAssembler{
+  private static final int MAX_CHARS=200_000;
+  private final ObjectMapper json;private final java.util.function.Consumer<String> onText;
+  private final StringBuilder content=new StringBuilder();
+  private final java.util.TreeMap<Integer,String[]> calls=new java.util.TreeMap<>();
+  StreamAssembler(ObjectMapper json,java.util.function.Consumer<String> onText){this.json=json;this.onText=onText==null?t->{}:onText;}
+  void accept(String data)throws IOException{
+   JsonNode chunk;
+   try{chunk=json.readTree(data);}catch(IOException e){throw new BadStream("Invalid stream chunk");}
+   if(chunk==null||!chunk.isObject())throw new BadStream("Invalid stream chunk");
+   if(chunk.has("error"))throw new BadStream("Provider stream error");
+   JsonNode delta=chunk.path("choices").path(0).path("delta");
+   String text=delta.path("content").isTextual()?delta.path("content").asText():"";
+   if(!text.isEmpty()){
+    if(content.length()+text.length()>MAX_CHARS)throw new BadStream("AI response exceeded the limit");
+    content.append(text);onText.accept(text);
+   }
+   for(JsonNode piece:delta.path("tool_calls")){
+    int index=piece.path("index").asInt(calls.size());
+    String[] call=calls.computeIfAbsent(index,i->new String[]{"","",""});
+    if(piece.path("id").isTextual())call[0]=piece.path("id").asText();
+    JsonNode fn=piece.path("function");
+    if(fn.path("name").isTextual())call[1]=call[1]+fn.path("name").asText();
+    if(fn.path("arguments").isTextual())call[2]=call[2]+fn.path("arguments").asText();
+    if(call[2].length()>MAX_CHARS)throw new BadStream("Tool call exceeded the limit");
+   }
+  }
+  JsonNode result(){
+   var message=json.createObjectNode();
+   message.put("content",content.toString());
+   if(!calls.isEmpty()){
+    var list=message.putArray("tool_calls");
+    for(String[] call:calls.values()){
+     var c=list.addObject();c.put("id",call[0]);c.put("type","function");
+     var fn=c.putObject("function");fn.put("name",call[1]);fn.put("arguments",call[2]);
+    }
+   }
+   var root=json.createObjectNode();root.putArray("choices").addObject().set("message",message);
+   return root;
+  }
  }
  public boolean cloudApproved(){return env.getProperty("bluethink.ai.external-data-approved",Boolean.class,false);}
  public boolean knowledgeEnabled(){return env.getProperty("bluethink.ai.knowledge-enabled",Boolean.class,false)&&cloudApproved();}

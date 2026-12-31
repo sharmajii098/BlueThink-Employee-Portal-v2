@@ -9,8 +9,11 @@ import type { RootState } from "../store";
 import { api } from "../services/api";
 import { AiChatCooldown } from "../utils/aiRetryAfter";
 import { safeAiChatError } from "../utils/aiSafeError";
+import { streamAiChat, type AiActionCard, type AiDownload, type AiSource } from "../utils/aiStream";
 
-export type AiMessage = { id: string; role: "user" | "assistant"; text: string };
+export type AiMessage = { id: string; role: "user" | "assistant"; text: string;
+  /** Streamed answers: where it came from, confirm cards, report buttons, and the saved entry that can be rated. */
+  sources?: AiSource[]; actions?: AiActionCard[]; downloads?: AiDownload[]; entryId?: number; rating?: 1 | -1; streaming?: boolean };
 type AiChatState = {
   messages: AiMessage[];
   actionDraft: ActionDraft | null;
@@ -26,6 +29,9 @@ type AiChatState = {
   sendMessage: (value?: string) => Promise<void>;
   resetChat: () => void;
   cancelMessage: () => void;
+  /** What BlueThink AI is doing right now while an answer streams, e.g. "Checking your portal records…". */
+  streamStatus: string;
+  updateMessage: (id: string, change: Partial<AiMessage>) => void;
 };
 const AiChatContext = createContext<AiChatState | null>(null);
 
@@ -60,6 +66,15 @@ function SessionAiChatProvider({ children }: { children: ReactNode }) {
   }
   const [prompt, setPrompt] = useState("");
   const [busy, setBusy] = useState(false);
+  const [streamStatus, setStreamStatus] = useState("");
+  // When the server's AI can prepare requests itself, plain-language requests go to it instead of the step-by-step drafts.
+  const agentActions = useRef(false);
+  useEffect(() => {
+    if (!session?.token) return;
+    let cancelled = false;
+    api.get("/ai/capabilities").then(r => { if (!cancelled) agentActions.current = r.data?.actions === true; }).catch(() => { agentActions.current = false; });
+    return () => { cancelled = true; };
+  }, [session?.token]);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
 
   useEffect(() => {
@@ -176,13 +191,15 @@ function SessionAiChatProvider({ children }: { children: ReactNode }) {
         setMessages(current => [...current, {id: `${id}-a`, role: "assistant", text: draftRef.current ? "That field could not be applied to your current draft. " + draftPrompt(draftRef.current) : "There is no active chat draft. If you opened an action form, continue in that form; otherwise start a new request. Nothing has been submitted."}]);
         return;
       }
-      const permissionMessage = actionPermissionMessage(text, String(session.role || ""));
+      const permissionMessage = agentActions.current ? null : actionPermissionMessage(text, String(session.role || ""));
       if (permissionMessage) {
         setActionDraft(null);
         setMessages(current => [...current, {id: `${id}-a`, role: "assistant", text: permissionMessage}]);
         return;
       }
-      const draft = actionIntent(text, String(session.role || ""));
+      const matched = actionIntent(text, String(session.role || ""));
+      // Reviews of other people's requests stay in the step-by-step flow; everything else goes to the AI when it can.
+      const draft = agentActions.current && matched && !matched.startsWith("REVIEW_") ? null : matched;
       if (draft) {
         const hints = suggestDraftFields(text, draft);
         const collected = newDraft(draft, hints);
@@ -199,28 +216,54 @@ function SessionAiChatProvider({ children }: { children: ReactNode }) {
         }
         return;
       }
-      const response = await api.post("/ai/chat", { message: query }, {
-        headers: { Authorization: `Bearer ${session.token}` },
-        signal: controller.signal,
-        timeout: 150000, // Longer than server model read timeout to show its real error.
+      const answerId = `${id}-a`;
+      const live = () => active.current && request.current === controller && !controller.signal.aborted;
+      const patch = (change: (m: AiMessage) => AiMessage) => setMessages(current => {
+        if (!current.some(m => m.id === answerId)) current = [...current, { id: answerId, role: "assistant", text: "", streaming: true }];
+        return current.map(m => m.id === answerId ? change(m) : m);
       });
-      if (active.current && request.current === controller && !controller.signal.aborted) {
-        const answer = getAiAnswer(response.data);
-        if (answer === null) {
-          throw Object.assign(
-            new Error("Invalid AI response"),
-            { code: "AI_INVALID_RESPONSE" }
-          );
+      let streamedText = "";
+      const streamed = await streamAiChat(String(api.defaults.baseURL || "/api"), session.token, query, controller.signal, item => {
+        if (!live()) return;
+        switch (item.event) {
+          case "status": setStreamStatus(item.data.text); break;
+          case "token": streamedText += item.data.text; setStreamStatus(""); patch(m => ({ ...m, text: streamedText })); break;
+          case "reset": streamedText = ""; patch(m => ({ ...m, text: "" })); break;
+          case "source": patch(m => ({ ...m, sources: [...(m.sources || []).filter(s => s.title + s.detail !== item.data.title + item.data.detail), item.data] })); break;
+          case "action": patch(m => ({ ...m, actions: [...(m.actions || []), { ...item.data, state: "open" }] })); break;
+          case "download": patch(m => ({ ...m, downloads: [...(m.downloads || []), item.data] })); break;
+          case "done": patch(m => ({ ...m, streaming: false, entryId: item.data.entryId })); break;
         }
-        intentContext.current = completedIntent(query, answer);
-        setMessages(current => [...current, { id: `${id}-a`, role: "assistant", text: answer }]);
+      });
+      if (!streamed) {
+        // Older server without streaming: ask the plain endpoint.
+        const response = await api.post("/ai/chat", { message: query }, {
+          headers: { Authorization: `Bearer ${session.token}` },
+          signal: controller.signal,
+          timeout: 150000, // Longer than server model read timeout to show its real error.
+        });
+        if (live()) {
+          const answer = getAiAnswer(response.data);
+          if (answer === null) {
+            throw Object.assign(
+              new Error("Invalid AI response"),
+              { code: "AI_INVALID_RESPONSE" }
+            );
+          }
+          streamedText = answer;
+          setMessages(current => [...current, { id: answerId, role: "assistant", text: answer }]);
+        }
+      }
+      if (live()) {
+        if (!streamedText.trim()) throw Object.assign(new Error("Invalid AI response"), { code: "AI_INVALID_RESPONSE" });
+        intentContext.current = completedIntent(query, streamedText);
       }
     } catch (failure: unknown) {
       if (!active.current || request.current !== controller || controller.signal.aborted) return;
       intentContext.current = previous;
       // A failed read-only chat request should be easy to retry without an orphan user bubble.
       // Do not overwrite a new draft typed while waiting for the response.
-      setMessages(current => current.filter(item => item.id !== `${id}-u`));
+      setMessages(current => current.filter(item => item.id !== `${id}-u` && item.id !== `${id}-a`));
       setPrompt(current => current.trim() ? current : text);
       const problem = failure as {
         code?: string;
@@ -247,7 +290,7 @@ function SessionAiChatProvider({ children }: { children: ReactNode }) {
       setError(safeAiChatError(status, problem?.response?.data?.code ?? problem?.code));
     } finally {
       if (active.current && request.current === controller) {
-        pending.current = false; pendingText.current = ""; setBusy(false); request.current = null;
+        pending.current = false; pendingText.current = ""; setBusy(false); setStreamStatus(""); request.current = null;
       }
     }
   }
@@ -259,10 +302,17 @@ function SessionAiChatProvider({ children }: { children: ReactNode }) {
     // Explicit cancel is not a failed server request; the user can edit/retry their draft.
     const text = pendingText.current;
     pending.current = false; pendingText.current = ""; request.current = null;
-    setBusy(false);
-    setMessages(current => current.filter(m => !(m.role === "user" && m.text === text && m.id === current[current.length - 1]?.id)));
+    setBusy(false); setStreamStatus("");
+    setMessages(current => {
+      const kept = current.filter(m => !(m.role === "assistant" && m.streaming));
+      return kept.filter(m => !(m.role === "user" && m.text === text && m.id === kept[kept.length - 1]?.id));
+    });
     setPrompt(current => current.trim() ? current : text);
     setError("Request cancelled. Your question is preserved in the input.");
+  }
+
+  function updateMessage(messageId: string, change: Partial<AiMessage>) {
+    setMessages(current => current.map(m => m.id === messageId ? { ...m, ...change } : m));
   }
 
   function resetChat() {
@@ -272,7 +322,7 @@ function SessionAiChatProvider({ children }: { children: ReactNode }) {
     setMessages([]); setPrompt(""); setError("");
   }
 
-  return <AiChatContext.Provider value={{ messages, actionDraft, clearActionDraft: () => setActionDraft(null), setMessages: value => { intentContext.current = null; setActionDraft(null); setMessages(value); }, prompt, setPrompt, busy, elapsedSeconds, cooldownSeconds, error, setError, sendMessage, resetChat, cancelMessage }}>
+  return <AiChatContext.Provider value={{ streamStatus, updateMessage, messages, actionDraft, clearActionDraft: () => setActionDraft(null), setMessages: value => { intentContext.current = null; setActionDraft(null); setMessages(value); }, prompt, setPrompt, busy, elapsedSeconds, cooldownSeconds, error, setError, sendMessage, resetChat, cancelMessage }}>
     {children}
   </AiChatContext.Provider>;
 }
