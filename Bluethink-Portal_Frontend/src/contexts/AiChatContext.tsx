@@ -10,7 +10,7 @@ import { api } from "../services/api";
 import { AiChatCooldown } from "../utils/aiRetryAfter";
 import { safeAiChatError } from "../utils/aiSafeError";
 import { preparePhoto } from "../pages/feed/PhotoEditor";
-import { ATTACH_MAX_BYTES, streamAiChat, type AiActionCard, type AiAttachment, type AiDownload, type AiSource } from "../utils/aiStream";
+import { ATTACH_MAX_BYTES, chatHistory, streamAiChat, type AiActionCard, type AiAttachment, type AiDownload, type AiSource } from "../utils/aiStream";
 
 export type AiMessage = { id: string; role: "user" | "assistant"; text: string;
   /** Streamed answers: where it came from, confirm cards, report buttons, and the saved entry that can be rated. */
@@ -66,6 +66,8 @@ export function AiChatProvider({ children }: { children: ReactNode }) {
 function SessionAiChatProvider({ children }: { children: ReactNode }) {
   const session = useSelector((state: RootState) => state.auth.session);
   const [messages, setMessages] = useState<AiMessage[]>([]);
+  const messagesRef = useRef<AiMessage[]>([]);
+  messagesRef.current = messages;
   const [actionDraft, renderActionDraft] = useState<ActionDraft | null>(null);
   const draftRef = useRef<ActionDraft | null>(null);
   function setActionDraft(value: ActionDraft | null) {
@@ -176,6 +178,7 @@ function SessionAiChatProvider({ children }: { children: ReactNode }) {
       return;
     }
     const files = attachmentsRef.current;
+    const history = chatHistory(messagesRef.current);
     const previous = intentContext.current;
     const query = resolveFollowUp(text, previous);
     const exportRequest = reportDownload(text, previous);
@@ -248,7 +251,7 @@ function SessionAiChatProvider({ children }: { children: ReactNode }) {
           case "download": patch(m => ({ ...m, downloads: [...(m.downloads || []), item.data] })); break;
           case "done": patch(m => ({ ...m, streaming: false, entryId: item.data.entryId })); break;
         }
-      }, files.map(f => f.id));
+      }, files.map(f => f.id), history);
       if (!streamed && files.length) throw Object.assign(new Error("No file support"), { response: { status: 501 } });
       if (!streamed) {
         // Older server without streaming: ask the plain endpoint.

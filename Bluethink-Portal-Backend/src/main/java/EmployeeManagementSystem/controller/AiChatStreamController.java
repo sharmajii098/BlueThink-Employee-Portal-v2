@@ -37,7 +37,8 @@ public class AiChatStreamController {
     @Autowired(required = false) private AiAttachmentService attachments;
 
     /** The chat request, with the ids of files attached in this chat (optional). */
-    public record StreamRequest(String message, String prompt, String contextQuestion, java.util.List<String> attachmentIds) { }
+    public record StreamRequest(String message, String prompt, String contextQuestion, java.util.List<String> attachmentIds,
+                                java.util.List<AiAgentService.Turn> history) { }
 
     public AiChatStreamController(AiAssistantService service, AiHistoryService history, AiAuditService audit,
                                   AiRequestDiagnostics diagnostics, AiFeedbackService feedback) {
@@ -106,7 +107,9 @@ public class AiChatStreamController {
             if (!files.isEmpty() && (agent == null || !agent.enabled()))
                 throw new IllegalArgumentException("Questions about attached files need the smart AI, which is switched off on this server.");
             sse.status(files.isEmpty() ? "Thinking…" : "Reading your " + (files.size() == 1 ? "file" : files.size() + " files") + "…");
-            String answer = AiExternalRequestBudget.execute(() -> files.isEmpty() ? answer(question, resolved, sse) : agent.answer(question, sse, files));
+            java.util.List<AiAgentService.Turn> turns = request == null || request.history() == null ? java.util.List.of()
+                    : request.history().stream().limit(40).toList();
+            String answer = AiExternalRequestBudget.execute(() -> files.isEmpty() ? answer(question, resolved, sse, turns) : agent.answer(question, sse, files, turns));
             if (!sse.visible.toString().equals(answer)) {
                 // The verified router answers in one piece; replace anything shown before it.
                 if (sse.showedText()) sse.reset();
@@ -146,10 +149,10 @@ public class AiChatStreamController {
     }
 
     /** Agent first when switched on; the verified keyword router stays as the fallback, as on the plain endpoint. */
-    private String answer(String question, String resolved, Sse sse) {
+    private String answer(String question, String resolved, Sse sse, java.util.List<AiAgentService.Turn> turns) {
         if (agent == null || !agent.enabled()) return service.reply(resolved);
         try {
-            return agent.answer(question, sse);
+            return agent.answer(question, sse, java.util.List.of(), turns);
         } catch (AiPrivacyGuard.PrivacyRejectedException | AccessDeniedException | IllegalArgumentException | ClientGone rejected) {
             throw rejected;
         } catch (RuntimeException unavailable) {

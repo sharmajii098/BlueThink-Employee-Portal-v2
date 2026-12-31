@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import ts from 'typescript';
 const code=readFileSync(new URL('../src/utils/aiStream.ts',import.meta.url),'utf8');
 const js=ts.transpileModule(code,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
-const { parseSse, allowedDownload, textBlocks, boldParts, streamFailure, orderedFields, speechText, ATTACH_ACCEPT }=await import(`data:text/javascript;base64,${Buffer.from(js).toString('base64')}`);
+const { parseSse, allowedDownload, textBlocks, boldParts, streamFailure, orderedFields, speechText, ATTACH_ACCEPT, chatHistory }=await import(`data:text/javascript;base64,${Buffer.from(js).toString('base64')}`);
 const context=readFileSync(new URL('../src/contexts/AiChatContext.tsx',import.meta.url),'utf8');
 const parts=readFileSync(new URL('../src/components/AiAnswerParts.tsx',import.meta.url),'utf8');
 
@@ -74,4 +74,18 @@ test('the chat accepts only the file types the server reads, and sends them with
   const tools=readFileSync(new URL('../src/components/AiComposerTools.tsx',import.meta.url),'utf8');
   assert.match(tools,/\/ai\/transcribe/);
   assert.match(tools,/MAX_SECONDS = 120/);
+});
+
+test('tables in answers become real tables',()=>{
+  const b=textBlocks('What you can do:\n| Area | What |\n|------|------|\n| Leave | Check **balance** |\n| Feed | Post |\nDone');
+  assert.deepEqual(b.map(x=>x.kind),['p','table','p']);
+  assert.deepEqual(b[1].rows,[['Area','What'],['Leave','Check **balance**'],['Feed','Post']]);
+});
+
+test('the chat so far goes with each question so follow-ups keep their details',()=>{
+  const h=chatHistory([{role:'user',text:'apply leave tomorrow'},{role:'assistant',text:'Which type?'},{role:'assistant',text:'',streaming:true}]);
+  assert.deepEqual(h,[{role:'user',text:'apply leave tomorrow'},{role:'assistant',text:'Which type?'}]);
+  assert.equal(chatHistory(Array.from({length:20},(_,i)=>({role:'user',text:'q'+i}))).length,8);
+  const tools=readFileSync(new URL('../src/components/AiComposerTools.tsx',import.meta.url),'utf8');
+  assert.match(tools,/\/ai\/transcribe\?language=\$\{lang\}/);
 });

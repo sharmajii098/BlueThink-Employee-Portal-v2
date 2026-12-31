@@ -107,12 +107,24 @@ public class AiAgentService {
 
     /** As above, with files the person attached: their text (already cleaned) or photos go with the question. */
     public String answer(String question, Events events, List<AiAttachmentService.Attachment> files) {
+        return answer(question, events, files, List.of());
+    }
+
+    /** One earlier message of the chat on screen, so details the person already gave are not asked again. */
+    public record Turn(String role, String text) { }
+    static final int MAX_TURNS = 8, MAX_TURN_CHARS = 1500;
+
+    /** As above, with the chat's earlier messages (from the screen) instead of only the saved earlier questions. */
+    public String answer(String question, Events events, List<AiAttachmentService.Attachment> files, List<Turn> turns) {
         AiPrivacyGuard.requireSafe(question);
+        List<Map<String, Object>> earlier = chatTurns(turns);
         Events out = events == null ? Events.NONE : events;
         List<AiAttachmentService.Attachment> attached = files == null ? List.of() : files;
         boolean vision = attached.stream().anyMatch(f -> "image".equals(f.kind()));
         List<Map<String, Object>> messages = new ArrayList<>();
-        messages.add(message("system", systemPrompt(out.rich()) + (attached.isEmpty() ? "" : FILE_RULES) + earlierQuestions()));
+        messages.add(message("system", systemPrompt(out.rich()) + (attached.isEmpty() ? "" : FILE_RULES)
+                + (earlier.isEmpty() ? earlierQuestions() : CHAT_RULES)));
+        messages.addAll(earlier);
         messages.add(attached.isEmpty() ? message("user", question) : userTurnWithFiles(question, attached));
         for (int round = 0; round <= MAX_TOOL_ROUNDS; round++) {
             List<Map<String, Object>> offered = round < MAX_TOOL_ROUNDS ? toolSchemas(out.rich() && preparer != null, out.rich()) : List.of();
@@ -143,6 +155,30 @@ public class AiAgentService {
             }
         }
         throw new AiModelUnavailableException("The AI needed too many lookups for this question. Please ask something more specific.", null);
+    }
+
+    static final String CHAT_RULES = "- The earlier messages of this chat come before the user's new message. Use them to understand follow-ups "
+            + "and details the user already gave (dates, leave type, reason). Look records up again instead of reusing old numbers.\n";
+
+    /** Earlier chat messages, newest last, cleaned of ID and contact numbers; unusable ones are left out. */
+    static List<Map<String, Object>> chatTurns(List<Turn> turns) {
+        if (turns == null || turns.isEmpty()) return List.of();
+        List<Turn> recent = turns.subList(Math.max(0, turns.size() - MAX_TURNS), turns.size());
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (Turn t : recent) {
+            if (t == null || t.text() == null || t.text().isBlank()) continue;
+            String role = "assistant".equals(t.role()) ? "assistant" : "user";
+            String text = AiPrivacyGuard.mask(shorten(t.text().strip(), MAX_TURN_CHARS));
+            try {
+                if (!AiPrivacyGuard.inspect(text).isEmpty()) continue;
+            } catch (RuntimeException tooLarge) {
+                continue;
+            }
+            out.add(message(role, text));
+        }
+        // The conversation must start with the person, not with an answer.
+        while (!out.isEmpty() && "assistant".equals(out.get(0).get("role"))) out.remove(0);
+        return out;
     }
 
     static final String FILE_RULES = "- The user attached files. Their text appears between ===FILE and ===END FILE lines, "

@@ -165,7 +165,9 @@ import java.util.concurrent.Flow;
   String boundary="----BlueThink"+java.util.UUID.randomUUID().toString().replace("-","");
   ByteArrayOutputStream body=new ByteArrayOutputStream();
   java.util.function.BiConsumer<String,String> field=(name,value)->body.writeBytes(("--"+boundary+"\r\nContent-Disposition: form-data; name=\""+name+"\"\r\n\r\n"+value+"\r\n").getBytes(java.nio.charset.StandardCharsets.UTF_8));
-  field.accept("model",env.getProperty("bluethink.ai.groq-transcribe-model","whisper-large-v3-turbo"));
+  field.accept("model",env.getProperty("bluethink.ai.groq-transcribe-model","whisper-large-v3"));
+  // A short hint of the words people use here helps Whisper with Hindi, Hinglish and HR terms.
+  field.accept("prompt","BlueThink HR portal. Chutti, leave, casual leave, sick leave, attendance, timesheet, payslip, salary, apply kar do, kal, parso, reason, family function, Company Feed.");
   field.accept("response_format","json");
   field.accept("temperature","0");
   if(language!=null&&language.matches("[a-z]{2}"))field.accept("language",language);

@@ -58,11 +58,12 @@ export function streamFailure(status: number, code?: string, retryAfter?: number
  * Resolves false when the server has no streaming endpoint (an older backend), so the caller can use the plain one.
  */
 export async function streamAiChat(baseUrl: string, token: string, message: string, signal: AbortSignal,
-                                   onEvent: (event: AiStreamEvent) => void, attachmentIds: string[] = []): Promise<boolean> {
+                                   onEvent: (event: AiStreamEvent) => void, attachmentIds: string[] = [],
+                                   history: Array<{ role: "user" | "assistant"; text: string }> = []): Promise<boolean> {
   const response = await fetch(`${baseUrl.replace(/\/$/, "")}/ai/chat/stream`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "text/event-stream", Authorization: `Bearer ${token}` },
-    body: JSON.stringify(attachmentIds.length ? { message, attachmentIds } : { message }),
+    body: JSON.stringify({ message, ...(attachmentIds.length ? { attachmentIds } : {}), ...(history.length ? { history } : {}) }),
     signal,
     cache: "no-store",
   });
@@ -98,10 +99,20 @@ export async function streamAiChat(baseUrl: string, token: string, message: stri
 }
 
 /** Light formatting for answers: **bold**, and lines starting with "- ", "* " or "1. " as list items. */
-export type AiTextBlock = { kind: "p" | "ul" | "ol"; lines: string[] };
+export type AiTextBlock = { kind: "p" | "ul" | "ol" | "table"; lines: string[]; rows?: string[][] };
+const tableRow = (line: string) => /^\s*\|.*\|\s*$/.test(line);
+const tableRule = (line: string) => /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(line);
 export function textBlocks(text: string): AiTextBlock[] {
   const blocks: AiTextBlock[] = [];
   for (const raw of text.split("\n")) {
+    if (tableRow(raw) || (tableRule(raw) && blocks[blocks.length - 1]?.kind === "table")) {
+      const last = blocks[blocks.length - 1];
+      const cells = raw.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(c => c.trim());
+      if (tableRule(raw)) continue;
+      if (last && last.kind === "table") last.rows!.push(cells);
+      else blocks.push({ kind: "table", lines: [raw], rows: [cells] });
+      continue;
+    }
     const bullet = raw.match(/^\s*[-*•]\s+(.*)$/);
     const number = raw.match(/^\s*\d+[.)]\s+(.*)$/);
     const kind: AiTextBlock["kind"] = bullet ? "ul" : number ? "ol" : "p";
@@ -112,7 +123,7 @@ export function textBlocks(text: string): AiTextBlock[] {
     else if (kind === "p" && line.trim() === "") blocks.push({ kind: "p", lines: [] });
     else blocks.push({ kind, lines: [line] });
   }
-  return blocks.filter(b => b.lines.length > 0);
+  return blocks.filter(b => b.lines.length > 0 && (b.kind !== "table" || (b.rows?.length ?? 0) > 0));
 }
 export function boldParts(line: string): Array<{ text: string; bold: boolean }> {
   const parts: Array<{ text: string; bold: boolean }> = [];
@@ -164,3 +175,8 @@ export function speechText(text: string): { text: string; lang: string } {
 export const ATTACH_ACCEPT = ".pdf,.docx,.xlsx,.csv,.txt,.md,.jpg,.jpeg,.png,.webp";
 export const ATTACH_MAX_BYTES = 10 * 1024 * 1024;
 export type AiAttachment = { id: string; name: string; kind: "text" | "image"; characters: number; note?: string | null; expiresAt: string };
+
+/** The chat so far, for the AI to follow up: the last 8 finished messages, each shortened. */
+export function chatHistory(messages: Array<{ role: "user" | "assistant"; text: string; streaming?: boolean }>) {
+  return messages.filter(m => !m.streaming && m.text.trim()).slice(-8).map(m => ({ role: m.role, text: m.text.slice(0, 1500) }));
+}

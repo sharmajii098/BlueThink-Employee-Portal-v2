@@ -10,7 +10,12 @@ import type { AiMessage } from "../contexts/AiChatContext";
 export function AiText({ text }: { text: string }) {
   const line = (value: string, key: number) => <span key={key}>{boldParts(value).map((part, i) => part.bold ? <strong key={i}>{part.text}</strong> : <span key={i}>{part.text}</span>)}</span>;
   return <div className="bt-ai-text">
-    {textBlocks(text).map((block, b) => block.kind === "p"
+    {textBlocks(text).map((block, b) => block.kind === "table"
+      ? <div key={b} className="bt-ai-table-wrap"><table className="bt-ai-table">
+          <thead><tr>{block.rows![0].map((c, i) => <th key={i}>{line(c, i)}</th>)}</tr></thead>
+          <tbody>{block.rows!.slice(1).map((r, ri) => <tr key={ri}>{r.map((c, i) => <td key={i}>{line(c, i)}</td>)}</tr>)}</tbody>
+        </table></div>
+      : block.kind === "p"
       ? <p key={b}>{block.lines.map((value, i) => <span key={i}>{i > 0 && <br />}{line(value, i)}</span>)}</p>
       : block.kind === "ul"
         ? <ul key={b}>{block.lines.map((value, i) => <li key={i}>{line(value, i)}</li>)}</ul>

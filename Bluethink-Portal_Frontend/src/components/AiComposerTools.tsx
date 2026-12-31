@@ -16,6 +16,9 @@ export function AiComposerButtons({ disabled }: { disabled?: boolean }) {
   const timer = useRef<number | null>(null);
   const [seconds, setSeconds] = useState(0);
   const [state, setState] = useState<"idle" | "recording" | "working">("idle");
+  // Which language you speak; telling the speech service gives much better Hindi than letting it guess.
+  const [lang, setLang] = useState<"hi" | "en">(() => { try { return localStorage.getItem("bt-ai-voice-lang") === "en" ? "en" : "hi"; } catch { return "hi"; } });
+  function switchLang() { const next = lang === "hi" ? "en" : "hi"; setLang(next); try { localStorage.setItem("bt-ai-voice-lang", next); } catch { /* remembered for this visit only */ } }
 
   useEffect(() => () => { stopTimer(); recorder.current?.stream.getTracks().forEach(t => t.stop()); }, []);
   function stopTimer() { if (timer.current !== null) { window.clearInterval(timer.current); timer.current = null; } }
@@ -59,7 +62,7 @@ export function AiComposerButtons({ disabled }: { disabled?: boolean }) {
     const form = new FormData();
     form.append("audio", blob, `speech.${ext}`);
     try {
-      const result = await api.post("/ai/transcribe", form, { headers: { "Content-Type": "multipart/form-data" }, timeout: 60000 });
+      const result = await api.post(`/ai/transcribe?language=${lang}`, form, { headers: { "Content-Type": "multipart/form-data" }, timeout: 60000 });
       const text = String(result.data?.text || "").trim();
       if (!text) setError("Nothing was heard. Please try again.");
       else setPrompt(current => (current.trim() ? current.trimEnd() + " " : "") + text);
@@ -85,6 +88,9 @@ export function AiComposerButtons({ disabled }: { disabled?: boolean }) {
           <IconButton aria-label="Speak your question" disabled={disabled || state === "working"} onClick={() => void startRecording()}>
             {state === "working" ? <CircularProgress size={20} /> : <MicRounded />}
           </IconButton></span></Tooltip>}
+    {state !== "recording" && <Tooltip title={lang === "hi" ? "You speak Hindi (or Hinglish). Click for English." : "You speak English. Click for Hindi."}>
+      <Chip size="small" variant="outlined" label={lang === "hi" ? "हिं" : "EN"} onClick={switchLang} aria-label="Voice language" sx={{ ml: -.5, height: 22, fontSize: 11 }} />
+    </Tooltip>}
     {state === "recording" && <Typography variant="caption" color="error" sx={{ minWidth: 38 }} aria-live="polite">
       {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}
     </Typography>}

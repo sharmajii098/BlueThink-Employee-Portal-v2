@@ -243,4 +243,20 @@ class AiAgentServiceTest {
         assertEquals("{\"query\":\"my leave\"}", message.path("tool_calls").path(0).path("function").path("arguments").asText());
         assertThrows(java.io.IOException.class, () -> assembler.accept("{\"error\":{\"message\":\"bad\"}}"));
     }
+
+    @Test void theChatOnScreenIsSentSoDetailsAreNotAskedAgain() {
+        ScriptedProvider provider = new ScriptedProvider(text("Done."));
+        AiAgentService agent = new AiAgentService(provider, Map.of(), n -> List.of(new String[]{"old saved question", "old"}));
+        agent.answer("family function", new Screen(), List.of(), List.of(
+                new AiAgentService.Turn("assistant", "Hello!"),
+                new AiAgentService.Turn("user", "apply leave for tomorrow"),
+                new AiAgentService.Turn("assistant", "Which leave type and reason?"),
+                new AiAgentService.Turn("user", "casual leave, call me on 9876543210")));
+        List<Map<String, Object>> sent = provider.requests.get(0);
+        assertEquals(List.of("system", "user", "assistant", "user", "user"), sent.stream().map(m -> m.get("role")).toList());
+        assertEquals("apply leave for tomorrow", sent.get(1).get("content"));
+        assertFalse(sent.get(3).get("content").toString().contains("9876543210"));
+        assertFalse(sent.get(0).get("content").toString().contains("old saved question"));
+        assertEquals("family function", sent.get(4).get("content"));
+    }
 }
