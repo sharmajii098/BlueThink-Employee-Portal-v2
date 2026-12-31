@@ -246,7 +246,7 @@ class AiAgentServiceTest {
 
     @Test void theChatOnScreenIsSentSoDetailsAreNotAskedAgain() {
         ScriptedProvider provider = new ScriptedProvider(text("Done."));
-        AiAgentService agent = new AiAgentService(provider, Map.of(), n -> List.of(new String[]{"old saved question", "old"}));
+        AiAgentService agent = new AiAgentService(provider, Map.of(), n -> List.<String[]>of(new String[]{"old saved question", "old"}));
         agent.answer("family function", new Screen(), List.of(), List.of(
                 new AiAgentService.Turn("assistant", "Hello!"),
                 new AiAgentService.Turn("user", "apply leave for tomorrow"),
